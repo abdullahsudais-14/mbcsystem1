@@ -30,7 +30,7 @@ export function GRNForm() {
       .eq("tenant_id", tenantId)
       .order("received_date", { ascending: false })
       .limit(20)
-      .then(({ data }) => { setGrns((data || []) as GRNRecord[]); setLoading(false); });
+      .then(({ data }) => { setGrns((data || []) as unknown as GRNRecord[]); setLoading(false); });
   }, [tenantId, supabase]);
 
   return (

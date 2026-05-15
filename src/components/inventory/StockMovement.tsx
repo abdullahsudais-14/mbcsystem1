@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,7 @@ export function StockMovement({ material, onClose, onSuccess }: StockMovementPro
   const isNew = !material;
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormData>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as unknown as Resolver<FormData>,
     defaultValues: {
       material_name: material?.name || "",
       material_code: material?.code || "",
@@ -106,13 +106,13 @@ export function StockMovement({ material, onClose, onSuccess }: StockMovementPro
       : ["stock_out", "damage"].includes(data.type) ? -data.quantity : 0;
 
     if (qtyChange !== 0) {
-      await supabase.rpc("increment_material_quantity" as string, {
-        material_id: materialId,
-        delta: qtyChange,
-      }).catch(async () => {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await (supabase as any).rpc("increment_material_quantity", { material_id: materialId, delta: qtyChange });
+      } catch {
         const { data: current } = await supabase.from("materials").select("quantity").eq("id", materialId!).single();
         await supabase.from("materials").update({ quantity: Math.max(0, (current?.quantity || 0) + qtyChange) }).eq("id", materialId!);
-      });
+      }
     }
 
     setLoading(false);

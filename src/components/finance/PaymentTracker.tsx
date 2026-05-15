@@ -31,7 +31,7 @@ export function PaymentTracker() {
       .eq("tenant_id", tenantId)
       .order("payment_date", { ascending: false })
       .limit(30)
-      .then(({ data }) => setPayments((data || []) as PaymentRecord[]));
+      .then(({ data }) => setPayments((data || []) as unknown as PaymentRecord[]));
   }, [tenantId, supabase]);
 
   return (

@@ -35,12 +35,12 @@ export function EmployeeList() {
       .eq("tenant_id", tenantId)
       .order("full_name");
 
-    if (statusFilter !== "all") query = query.eq("status", statusFilter);
+    if (statusFilter !== "all") query = query.eq("status", statusFilter as "active" | "inactive" | "terminated");
     if (search) query = query.ilike("full_name", `%${search}%`);
 
     const { data, error } = await query;
     if (error) toast.error("Failed to load employees");
-    else setEmployees(data as Employee[]);
+    else setEmployees((data as unknown) as Employee[]);
     setLoading(false);
   };
 

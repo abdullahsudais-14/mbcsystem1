@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
         };
 
         await supabase.from("tenants").update({
-          subscription_plan: planId,
+          subscription_plan: planId as "trial" | "starter" | "professional" | "enterprise",
           subscription_status: "active",
           stripe_customer_id: session.customer as string,
           stripe_subscription_id: session.subscription as string,
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
 
       await supabase.from("tenants").update({
         subscription_status: status === "active" ? "active" : status === "past_due" ? "past_due" : "expired",
-        subscription_ends_at: status === "canceled" ? new Date(subscription.current_period_end * 1000).toISOString() : null,
+        subscription_ends_at: status === "canceled" ? new Date(((subscription as unknown as { current_period_end?: number }).current_period_end ?? 0) * 1000).toISOString() : null,
       }).eq("stripe_customer_id", customerId);
       break;
     }

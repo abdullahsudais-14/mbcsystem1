@@ -37,11 +37,11 @@ export function ProjectList() {
       .eq("tenant_id", tenantId)
       .order("created_at", { ascending: false });
 
-    if (statusFilter !== "all") query = query.eq("status", statusFilter);
+    if (statusFilter !== "all") query = query.eq("status", statusFilter as "planning" | "active" | "on_hold" | "completed" | "cancelled");
     if (search) query = query.ilike("name", `%${search}%`);
 
     const { data } = await query;
-    setProjects((data || []) as ProjectRecord[]);
+    setProjects((data || []) as unknown as ProjectRecord[]);
     setLoading(false);
   };
 

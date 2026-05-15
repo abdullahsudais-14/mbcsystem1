@@ -35,7 +35,7 @@ export function MaterialRequest() {
       .eq("tenant_id", tenantId)
       .order("created_at", { ascending: false })
       .limit(20);
-    setRequests((data || []) as MRRecord[]);
+    setRequests((data || []) as unknown as MRRecord[]);
     setLoading(false);
   };
 

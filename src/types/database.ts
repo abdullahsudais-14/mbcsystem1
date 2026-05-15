@@ -198,6 +198,179 @@ export type Database = {
         }
         Relationships: []
       }
+      departments: {
+        Row: {
+          id: string
+          tenant_id: string
+          name: string
+          description: string | null
+          manager_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string | undefined
+          tenant_id: string
+          name: string
+          description?: string | null | undefined
+          manager_id?: string | null | undefined
+          created_at?: string | undefined
+        }
+        Update: {
+          id?: string | undefined
+          tenant_id?: string | undefined
+          name?: string | undefined
+          description?: string | null | undefined
+          manager_id?: string | null | undefined
+          created_at?: string | undefined
+        }
+        Relationships: []
+      }
+      material_requests: {
+        Row: {
+          id: string
+          tenant_id: string
+          requested_by: string | null
+          site_id: string | null
+          status: "pending" | "approved" | "rejected" | "cancelled"
+          urgency: "low" | "normal" | "high" | "urgent"
+          notes: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string | undefined
+          tenant_id: string
+          requested_by?: string | null | undefined
+          site_id?: string | null | undefined
+          status?: "pending" | "approved" | "rejected" | "cancelled" | undefined
+          urgency?: "low" | "normal" | "high" | "urgent" | undefined
+          notes?: string | null | undefined
+          created_at?: string | undefined
+        }
+        Update: {
+          id?: string | undefined
+          tenant_id?: string | undefined
+          requested_by?: string | null | undefined
+          site_id?: string | null | undefined
+          status?: "pending" | "approved" | "rejected" | "cancelled" | undefined
+          urgency?: "low" | "normal" | "high" | "urgent" | undefined
+          notes?: string | null | undefined
+          created_at?: string | undefined
+        }
+        Relationships: [
+          {
+            foreignKeyName: "material_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "material_requests_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      grns: {
+        Row: {
+          id: string
+          tenant_id: string
+          grn_number: string
+          po_id: string | null
+          vendor_id: string | null
+          warehouse_id: string | null
+          received_date: string
+          status: "draft" | "verified" | "posted"
+          notes: string | null
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string | undefined
+          tenant_id: string
+          grn_number: string
+          po_id?: string | null | undefined
+          vendor_id?: string | null | undefined
+          warehouse_id?: string | null | undefined
+          received_date: string
+          status?: "draft" | "verified" | "posted" | undefined
+          notes?: string | null | undefined
+          created_by?: string | null | undefined
+          created_at?: string | undefined
+        }
+        Update: {
+          id?: string | undefined
+          tenant_id?: string | undefined
+          grn_number?: string | undefined
+          po_id?: string | null | undefined
+          vendor_id?: string | null | undefined
+          warehouse_id?: string | null | undefined
+          received_date?: string | undefined
+          status?: "draft" | "verified" | "posted" | undefined
+          notes?: string | null | undefined
+          created_by?: string | null | undefined
+          created_at?: string | undefined
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grns_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grns_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      invoice_items: {
+        Row: {
+          id: string
+          invoice_id: string
+          description: string
+          quantity: number
+          unit_price: number
+          total_price: number
+          tax_rate: number
+          created_at: string
+        }
+        Insert: {
+          id?: string | undefined
+          invoice_id: string
+          description: string
+          quantity: number
+          unit_price: number
+          total_price: number
+          tax_rate?: number | undefined
+          created_at?: string | undefined
+        }
+        Update: {
+          id?: string | undefined
+          invoice_id?: string | undefined
+          description?: string | undefined
+          quantity?: number | undefined
+          unit_price?: number | undefined
+          total_price?: number | undefined
+          tax_rate?: number | undefined
+          created_at?: string | undefined
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_items_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       attendance: {
         Row: {
           id: string
@@ -268,7 +441,15 @@ export type Database = {
           created_at?: string | undefined
           updated_at?: string | undefined
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "attendance_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          }
+        ]
       }
       payroll: {
         Row: {
@@ -349,7 +530,15 @@ export type Database = {
           created_at?: string | undefined
           updated_at?: string | undefined
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "payroll_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          }
+        ]
       }
       materials: {
         Row: {
@@ -529,7 +718,22 @@ export type Database = {
           created_at?: string | undefined
           updated_at?: string | undefined
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          }
+        ]
       }
       invoices: {
         Row: {
@@ -601,7 +805,22 @@ export type Database = {
           created_at?: string | undefined
           updated_at?: string | undefined
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "invoices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          }
+        ]
       }
       projects: {
         Row: {
@@ -661,7 +880,22 @@ export type Database = {
           created_at?: string | undefined
           updated_at?: string | undefined
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "projects_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          }
+        ]
       }
       sites: {
         Row: {
@@ -913,7 +1147,15 @@ export type Database = {
           created_by?: string | null | undefined
           created_at?: string | undefined
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "payments_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          }
+        ]
       }
       boq_items: {
         Row: {

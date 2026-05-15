@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,7 @@ export function InvoiceForm({ onClose, onSuccess }: InvoiceFormProps) {
   const [lineItems, setLineItems] = useState<LineItem[]>([{ description: "", quantity: 1, unit_price: 0 }]);
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<InvoiceInput>({
-    resolver: zodResolver(invoiceSchema),
+    resolver: zodResolver(invoiceSchema) as unknown as Resolver<InvoiceInput>,
     defaultValues: {
       type: "invoice",
       issue_date: new Date().toISOString().split("T")[0],

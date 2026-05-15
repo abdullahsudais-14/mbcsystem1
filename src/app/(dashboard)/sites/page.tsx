@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Plus, MapPin } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +26,7 @@ export default function SitesPage() {
   const [showForm, setShowForm] = useState(false);
 
   const { register, handleSubmit, setValue, reset, formState: { errors } } = useForm<SiteInput>({
-    resolver: zodResolver(siteSchema),
+    resolver: zodResolver(siteSchema) as unknown as Resolver<SiteInput>,
     defaultValues: { status: "active", radius_meters: 100 },
   });
 

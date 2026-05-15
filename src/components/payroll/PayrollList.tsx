@@ -49,7 +49,7 @@ export function PayrollList() {
       .eq("month", Number(selectedMonth))
       .eq("year", Number(selectedYear))
       .order("created_at", { ascending: false });
-    setRecords((data || []) as PayrollRecord[]);
+    setRecords((data || []) as unknown as PayrollRecord[]);
     setLoading(false);
   };
 

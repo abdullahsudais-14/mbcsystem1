@@ -38,10 +38,10 @@ export function InvoiceList() {
       .order("created_at", { ascending: false })
       .limit(50);
 
-    if (statusFilter !== "all") query = query.eq("status", statusFilter);
+    if (statusFilter !== "all") query = query.eq("status", statusFilter as "draft" | "sent" | "partial" | "paid" | "overdue" | "cancelled");
 
     const { data } = await query;
-    setInvoices((data || []) as InvoiceRecord[]);
+    setInvoices((data || []) as unknown as InvoiceRecord[]);
     setLoading(false);
   };
 

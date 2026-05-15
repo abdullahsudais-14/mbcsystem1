@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +29,7 @@ export function PayrollForm({ month, year, onClose, onSuccess }: PayrollFormProp
   const [calculating, setCalculating] = useState(false);
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<PayrollInput>({
-    resolver: zodResolver(payrollSchema),
+    resolver: zodResolver(payrollSchema) as unknown as Resolver<PayrollInput>,
     defaultValues: {
       month, year,
       basic_salary: 0, present_days: 0, absent_days: 0,

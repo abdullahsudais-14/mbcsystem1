@@ -50,10 +50,10 @@ export function AttendanceReport() {
         .order("date", { ascending: false })
         .limit(100);
 
-      if (statusFilter !== "all") query = query.eq("status", statusFilter);
+      if (statusFilter !== "all") query = query.eq("status", statusFilter as "present" | "absent" | "half_day" | "late" | "holiday" | "leave");
 
       const { data } = await query;
-      setRecords((data || []) as AttendanceRecord[]);
+      setRecords((data || []) as unknown as AttendanceRecord[]);
       setLoading(false);
     };
     fetch();

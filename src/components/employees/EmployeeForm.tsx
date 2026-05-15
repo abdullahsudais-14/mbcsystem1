@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +29,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
   const [sites, setSites] = useState<Site[]>([]);
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<EmployeeInput>({
-    resolver: zodResolver(employeeSchema),
+    resolver: zodResolver(employeeSchema) as unknown as Resolver<EmployeeInput>,
     defaultValues: employee ? {
       full_name: employee.full_name,
       employee_code: employee.employee_code,

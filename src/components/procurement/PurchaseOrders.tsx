@@ -31,7 +31,7 @@ export function PurchaseOrders() {
       .eq("tenant_id", tenantId)
       .order("created_at", { ascending: false })
       .limit(50);
-    setOrders((data || []) as PORecord[]);
+    setOrders((data || []) as unknown as PORecord[]);
     setLoading(false);
   };
 

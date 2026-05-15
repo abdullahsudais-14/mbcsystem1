@@ -40,12 +40,12 @@ export function ApprovalWorkflow() {
           amount: po.total_amount,
           date: po.order_date,
         })),
-        ...(mrRes.data || []).map((mr) => ({
+        ...((mrRes.data || []) as unknown as Array<{ id: string; created_at: string; notes: string | null; profiles: { full_name: string } | null }>).map((mr) => ({
           id: mr.id,
           type: "material_request" as const,
           title: `Material Request`,
           date: mr.created_at,
-          requestedBy: (mr.profiles as { full_name: string } | null)?.full_name,
+          requestedBy: mr.profiles?.full_name,
         })),
       ];
       setPendingItems(items);
@@ -55,14 +55,14 @@ export function ApprovalWorkflow() {
   }, [tenantId, isAdmin, supabase]);
 
   const handleApprove = async (item: PendingItem) => {
-    const table = item.type === "po" ? "purchase_orders" : "material_requests";
+    const table = (item.type === "po" ? "purchase_orders" : "material_requests") as "purchase_orders" | "material_requests";
     await supabase.from(table).update({ status: "approved" }).eq("id", item.id);
     toast.success("Approved!");
     setPendingItems(prev => prev.filter(i => i.id !== item.id));
   };
 
   const handleReject = async (item: PendingItem) => {
-    const table = item.type === "po" ? "purchase_orders" : "material_requests";
+    const table = (item.type === "po" ? "purchase_orders" : "material_requests") as "purchase_orders" | "material_requests";
     await supabase.from(table).update({ status: "cancelled" }).eq("id", item.id);
     toast.success("Rejected");
     setPendingItems(prev => prev.filter(i => i.id !== item.id));

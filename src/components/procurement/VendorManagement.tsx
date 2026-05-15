@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Search, Edit, Trash2 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +27,7 @@ export function VendorManagement() {
   const [editVendor, setEditVendor] = useState<Vendor | null>(null);
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm<VendorInput>({
-    resolver: zodResolver(vendorSchema),
+    resolver: zodResolver(vendorSchema) as unknown as Resolver<VendorInput>,
     defaultValues: { credit_limit: 0, payment_terms: 30 },
   });
 
