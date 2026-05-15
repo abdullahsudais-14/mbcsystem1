@@ -1,0 +1,143 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Plus, Search, AlertTriangle, Package } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { useSupabase } from "@/hooks/useSupabase";
+import { useAuth } from "@/hooks/useAuth";
+import { formatCurrency } from "@/lib/utils";
+import { StockMovement } from "./StockMovement";
+import { toast } from "sonner";
+import type { Material } from "@/types";
+
+export function InventoryList() {
+  const supabase = useSupabase();
+  const { tenantId, isAdmin, isSupervisor } = useAuth();
+  const [materials, setMaterials] = useState<Material[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [showMovement, setShowMovement] = useState(false);
+  const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
+
+  const fetchMaterials = async () => {
+    if (!tenantId) return;
+    setLoading(true);
+    let query = supabase.from("materials").select("*").eq("tenant_id", tenantId).eq("is_active", true).order("name");
+    if (search) query = query.ilike("name", `%${search}%`);
+    const { data } = await query;
+    setMaterials((data || []) as Material[]);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchMaterials(); }, [tenantId, search]);
+
+  const handleAddStock = (material: Material) => {
+    setSelectedMaterial(material);
+    setShowMovement(true);
+  };
+
+  const lowStockCount = materials.filter((m) => m.quantity <= m.min_quantity).length;
+
+  return (
+    <div className="space-y-4">
+      {lowStockCount > 0 && (
+        <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <AlertTriangle className="h-4 w-4 text-red-500" />
+          <p className="text-sm text-red-700">
+            <strong>{lowStockCount}</strong> items are below minimum stock level
+          </p>
+        </div>
+      )}
+
+      <div className="flex gap-3 items-center justify-between">
+        <Input
+          placeholder="Search materials..."
+          leftIcon={<Search className="h-4 w-4" />}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="max-w-sm"
+        />
+        {(isAdmin() || isSupervisor()) && (
+          <Button onClick={() => { setSelectedMaterial(null); setShowMovement(true); }} className="gap-2">
+            <Plus className="h-4 w-4" />
+            Add Material
+          </Button>
+        )}
+      </div>
+
+      <Card>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Material</TableHead>
+              <TableHead>Code</TableHead>
+              <TableHead>Unit</TableHead>
+              <TableHead>Qty</TableHead>
+              <TableHead>Min Qty</TableHead>
+              <TableHead>Unit Cost</TableHead>
+              <TableHead>Total Value</TableHead>
+              <TableHead>Stock Status</TableHead>
+              {(isAdmin() || isSupervisor()) && <TableHead className="text-right">Actions</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              <TableRow><TableCell colSpan={9} className="text-center py-8">Loading...</TableCell></TableRow>
+            ) : materials.length === 0 ? (
+              <TableRow><TableCell colSpan={9} className="text-center py-8 text-slate-500">No materials found</TableCell></TableRow>
+            ) : materials.map((mat) => {
+              const isLow = mat.quantity <= mat.min_quantity;
+              return (
+                <TableRow key={mat.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Package className="h-4 w-4 text-slate-400" />
+                      <span className="font-medium text-sm">{mat.name}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm font-mono text-slate-500">{mat.code || "—"}</TableCell>
+                  <TableCell className="text-sm">{mat.unit}</TableCell>
+                  <TableCell className={`font-semibold text-sm ${isLow ? "text-red-600" : "text-slate-900"}`}>
+                    {mat.quantity}
+                  </TableCell>
+                  <TableCell className="text-sm text-slate-500">{mat.min_quantity}</TableCell>
+                  <TableCell className="text-sm">{formatCurrency(mat.unit_cost)}</TableCell>
+                  <TableCell className="text-sm font-medium">{formatCurrency(mat.quantity * mat.unit_cost)}</TableCell>
+                  <TableCell>
+                    {isLow ? (
+                      <Badge variant="destructive" className="text-xs gap-1">
+                        <AlertTriangle className="h-3 w-3" />
+                        Low Stock
+                      </Badge>
+                    ) : (
+                      <Badge variant="success" className="text-xs">In Stock</Badge>
+                    )}
+                  </TableCell>
+                  {(isAdmin() || isSupervisor()) && (
+                    <TableCell className="text-right">
+                      <Button size="sm" variant="outline" onClick={() => handleAddStock(mat)} className="h-7 text-xs">
+                        Stock Movement
+                      </Button>
+                    </TableCell>
+                  )}
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </Card>
+
+      {showMovement && (
+        <StockMovement
+          material={selectedMaterial}
+          onClose={() => setShowMovement(false)}
+          onSuccess={() => { setShowMovement(false); fetchMaterials(); }}
+        />
+      )}
+    </div>
+  );
+}
