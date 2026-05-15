@@ -1,0 +1,66 @@
+import { createClient } from "@/lib/supabase/server";
+import { notFound } from "next/navigation";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { BOQManager } from "@/components/projects/BOQManager";
+import { MilestoneTracker } from "@/components/projects/MilestoneTracker";
+import { DailyProgress } from "@/components/projects/DailyProgress";
+import { BudgetTracker } from "@/components/projects/BudgetTracker";
+import { formatDate, formatCurrency, getStatusColor } from "@/lib/utils";
+import type { Project } from "@/types";
+
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+export default async function ProjectDetailPage({ params }: PageProps) {
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const { data: project, error } = await supabase
+    .from("projects")
+    .select("*,clients(name),sites(name)")
+    .eq("id", id)
+    .single();
+
+  if (error || !project) notFound();
+
+  const p = project as Project & { clients: { name: string } | null; sites: { name: string } | null };
+
+  return (
+    <div className="space-y-4 max-w-5xl">
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900">{p.name}</h1>
+          <p className="text-sm text-slate-500">{(p as any).clients?.name || "Internal"} • {(p as any).sites?.name || "No site"}</p>
+        </div>
+        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(p.status)}`}>
+          {p.status.replace("_", " ")}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <BudgetTracker project={p} />
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-xs font-medium text-slate-500">Timeline</CardTitle></CardHeader>
+          <CardContent>
+            <p className="text-xs text-slate-500">Start: <span className="font-medium text-slate-700">{formatDate(p.start_date)}</span></p>
+            <p className="text-xs text-slate-500 mt-1">End: <span className="font-medium text-slate-700">{formatDate(p.end_date)}</span></p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Tabs defaultValue="boq">
+        <TabsList>
+          <TabsTrigger value="boq">BOQ</TabsTrigger>
+          <TabsTrigger value="milestones">Milestones</TabsTrigger>
+          <TabsTrigger value="progress">Daily Progress</TabsTrigger>
+        </TabsList>
+        <TabsContent value="boq" className="mt-4"><BOQManager projectId={id} /></TabsContent>
+        <TabsContent value="milestones" className="mt-4"><MilestoneTracker projectId={id} /></TabsContent>
+        <TabsContent value="progress" className="mt-4"><DailyProgress projectId={id} /></TabsContent>
+      </Tabs>
+    </div>
+  );
+}

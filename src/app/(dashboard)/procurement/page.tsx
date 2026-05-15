@@ -1,0 +1,31 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PurchaseOrders } from "@/components/procurement/PurchaseOrders";
+import { VendorManagement } from "@/components/procurement/VendorManagement";
+import { GRNForm } from "@/components/procurement/GRNForm";
+import { ApprovalWorkflow } from "@/components/procurement/ApprovalWorkflow";
+
+export const metadata = { title: "Procurement - BuildCore Pro" };
+
+export default function ProcurementPage() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-xl font-bold text-slate-900">Procurement</h1>
+        <p className="text-sm text-slate-500">Manage purchase orders, vendors, and deliveries</p>
+      </div>
+
+      <ApprovalWorkflow />
+
+      <Tabs defaultValue="po">
+        <TabsList>
+          <TabsTrigger value="po">Purchase Orders</TabsTrigger>
+          <TabsTrigger value="vendors">Vendors</TabsTrigger>
+          <TabsTrigger value="grn">GRN / Receipts</TabsTrigger>
+        </TabsList>
+        <TabsContent value="po" className="mt-4"><PurchaseOrders /></TabsContent>
+        <TabsContent value="vendors" className="mt-4"><VendorManagement /></TabsContent>
+        <TabsContent value="grn" className="mt-4"><GRNForm /></TabsContent>
+      </Tabs>
+    </div>
+  );
+}
