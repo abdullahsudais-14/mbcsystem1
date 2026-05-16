@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, Mail, Lock, User, Phone, Eye, EyeOff } from "lucide-react";
+import { Building2, Mail, Lock, User, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { registerSchema, type RegisterInput } from "@/lib/validations";
 import { useSupabase } from "@/hooks/useSupabase";
@@ -21,7 +22,7 @@ export default function RegisterPage() {
   const supabase = useSupabase();
   const router = useRouter();
 
-  const { register, handleSubmit, formState: { errors } } = useForm<RegisterInput>({
+  const { register, handleSubmit, control, formState: { errors } } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
   });
 
@@ -51,44 +52,29 @@ export default function RegisterPage() {
 
       const slug = generateSlug(data.companyName) + "-" + Math.random().toString(36).slice(2, 6);
 
-      const { data: tenantData, error: tenantError } = await supabase
-        .from("tenants")
-        .insert({
-          name: data.companyName,
-          slug,
-          email: data.email,
-          phone: data.phone || null,
-          subscription_plan: "trial",
-          subscription_status: "active",
-          max_employees: 5,
-        })
-        .select()
-        .single();
+      const { error: regError } = await supabase.rpc("register_company", {
+        p_user_id:   authData.user.id,
+        p_full_name: data.fullName,
+        p_email:     data.email,
+        p_phone:     data.phone ?? "",
+        p_company:   data.companyName,
+        p_slug:      slug,
+      });
 
-      if (tenantError) {
-        toast.error("Failed to create company account");
-        return;
-      }
-
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .insert({
-          id: authData.user.id,
-          tenant_id: tenantData.id,
-          full_name: data.fullName,
-          email: data.email,
-          phone: data.phone || null,
-          role: "admin",
-          is_active: true,
-        });
-
-      if (profileError) {
-        toast.error("Failed to create profile");
+      if (regError) {
+        toast.error(regError.message || "Failed to create company account");
         return;
       }
 
       toast.success("Account created! Please check your email to verify.");
       router.push("/dashboard");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Something went wrong";
+      if (msg.toLowerCase().includes("fetch") || msg.toLowerCase().includes("network")) {
+        toast.error("Cannot connect to server. Check your Supabase URL and internet connection.");
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setLoading(false);
     }
@@ -138,12 +124,15 @@ export default function RegisterPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="phone">Phone (Optional)</Label>
-            <Input
-              id="phone"
-              type="tel"
-              placeholder="+1 234 567 8900"
-              leftIcon={<Phone className="h-4 w-4" />}
-              {...register("phone")}
+            <Controller
+              name="phone"
+              control={control}
+              render={({ field }) => (
+                <PhoneInput
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
             />
           </div>
 
