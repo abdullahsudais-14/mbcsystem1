@@ -29,7 +29,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   const p = project as Project & { clients: { name: string } | null; sites: { name: string } | null };
 
   return (
-    <div className="space-y-4 max-w-5xl">
+    <div className="space-y-4 w-full">
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-xl font-bold text-slate-900">{p.name}</h1>
@@ -40,8 +40,10 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <BudgetTracker project={p} />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2">
+          <BudgetTracker project={p} />
+        </div>
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-xs font-medium text-slate-500">Timeline</CardTitle></CardHeader>
           <CardContent>
@@ -51,15 +53,15 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </Card>
       </div>
 
-      <Tabs defaultValue="boq">
-        <TabsList>
+      <Tabs defaultValue="boq" className="w-full">
+        <TabsList className="w-full justify-start">
           <TabsTrigger value="boq">BOQ</TabsTrigger>
           <TabsTrigger value="milestones">Milestones</TabsTrigger>
           <TabsTrigger value="progress">Daily Progress</TabsTrigger>
         </TabsList>
-        <TabsContent value="boq" className="mt-4"><BOQManager projectId={id} /></TabsContent>
-        <TabsContent value="milestones" className="mt-4"><MilestoneTracker projectId={id} /></TabsContent>
-        <TabsContent value="progress" className="mt-4"><DailyProgress projectId={id} /></TabsContent>
+        <TabsContent value="boq" className="mt-4 w-full"><BOQManager projectId={id} /></TabsContent>
+        <TabsContent value="milestones" className="mt-4 w-full"><MilestoneTracker projectId={id} /></TabsContent>
+        <TabsContent value="progress" className="mt-4 w-full"><DailyProgress projectId={id} /></TabsContent>
       </Tabs>
     </div>
   );

@@ -58,18 +58,18 @@ export function UserSettings() {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <Label>Full Name</Label>
-              <Input value={form.full_name} onChange={(e) => setForm(p => ({ ...p, full_name: e.target.value }))} />
+              <Input suppressHydrationWarning value={form.full_name} onChange={(e) => setForm(p => ({ ...p, full_name: e.target.value }))} />
             </div>
             <div className="space-y-1">
               <Label>Phone</Label>
-              <Input value={form.phone} onChange={(e) => setForm(p => ({ ...p, phone: e.target.value }))} />
+              <Input suppressHydrationWarning value={form.phone} onChange={(e) => setForm(p => ({ ...p, phone: e.target.value }))} />
             </div>
             <div className="space-y-1 col-span-2">
               <Label>Email (read-only)</Label>
-              <Input value={profile?.email || ""} disabled className="bg-slate-50" />
+              <Input suppressHydrationWarning value={profile?.email || ""} disabled className="bg-slate-50" />
             </div>
           </div>
-          <Button onClick={handleSaveProfile} loading={loading}>Save Profile</Button>
+          <Button suppressHydrationWarning onClick={handleSaveProfile} loading={loading}>Save Profile</Button>
         </CardContent>
       </Card>
 
@@ -80,13 +80,13 @@ export function UserSettings() {
         <CardContent className="space-y-3">
           <div className="space-y-1">
             <Label>New Password</Label>
-            <Input type="password" value={passwordForm.new} onChange={(e) => setPasswordForm(p => ({ ...p, new: e.target.value }))} />
+            <Input suppressHydrationWarning type="password" value={passwordForm.new} onChange={(e) => setPasswordForm(p => ({ ...p, new: e.target.value }))} />
           </div>
           <div className="space-y-1">
             <Label>Confirm New Password</Label>
-            <Input type="password" value={passwordForm.confirm} onChange={(e) => setPasswordForm(p => ({ ...p, confirm: e.target.value }))} />
+            <Input suppressHydrationWarning type="password" value={passwordForm.confirm} onChange={(e) => setPasswordForm(p => ({ ...p, confirm: e.target.value }))} />
           </div>
-          <Button onClick={handleChangePassword} loading={loading} variant="outline">Change Password</Button>
+          <Button suppressHydrationWarning onClick={handleChangePassword} loading={loading} variant="outline">Change Password</Button>
         </CardContent>
       </Card>
     </div>

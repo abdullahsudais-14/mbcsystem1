@@ -11,6 +11,7 @@ import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { formatCurrency } from "@/lib/utils";
 import { StockMovement } from "./StockMovement";
+import { InventoryImport } from "./InventoryImport";
 import { toast } from "sonner";
 import type { Material } from "@/types";
 
@@ -40,7 +41,7 @@ export function InventoryList() {
     setShowMovement(true);
   };
 
-  const lowStockCount = materials.filter((m) => m.quantity <= m.min_quantity).length;
+  const lowStockCount = materials.filter((m) => m.min_quantity > 0 && m.quantity <= m.min_quantity).length;
 
   return (
     <div className="space-y-4">
@@ -62,10 +63,13 @@ export function InventoryList() {
           className="max-w-sm"
         />
         {(isAdmin() || isSupervisor()) && (
-          <Button onClick={() => { setSelectedMaterial(null); setShowMovement(true); }} className="gap-2">
-            <Plus className="h-4 w-4" />
-            Add Material
-          </Button>
+          <div className="flex items-center gap-2">
+            <InventoryImport onSuccess={fetchMaterials} />
+            <Button onClick={() => { setSelectedMaterial(null); setShowMovement(true); }} className="gap-2">
+              <Plus className="h-4 w-4" />
+              Add Material
+            </Button>
+          </div>
         )}
       </div>
 
@@ -90,7 +94,7 @@ export function InventoryList() {
             ) : materials.length === 0 ? (
               <TableRow><TableCell colSpan={9} className="text-center py-8 text-slate-500">No materials found</TableCell></TableRow>
             ) : materials.map((mat) => {
-              const isLow = mat.quantity <= mat.min_quantity;
+              const isLow = mat.min_quantity > 0 && mat.quantity <= mat.min_quantity;
               return (
                 <TableRow key={mat.id}>
                   <TableCell>

@@ -1,30 +1,48 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Search, Filter, Edit, Trash2, Eye, QrCode } from "lucide-react";
+import { Plus, Search, Edit, Trash2, Eye, Lock, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { usePlan } from "@/hooks/usePlan";
 import { getInitials, getStatusColor, formatDate } from "@/lib/utils";
 import { EmployeeForm } from "./EmployeeForm";
+import { EmployeeImport } from "./EmployeeImport";
 import { toast } from "sonner";
 import type { Employee } from "@/types";
 
 export function EmployeeList() {
   const supabase = useSupabase();
   const { tenantId, isAdmin } = useAuth();
+  const { canAddEmployee, maxEmployees } = usePlan();
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [editEmployee, setEditEmployee] = useState<Employee | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const fetchTotalCount = async () => {
+    if (!tenantId) return;
+    const { count } = await supabase
+      .from("employees")
+      .select("*", { count: "exact", head: true })
+      .eq("tenant_id", tenantId);
+    setTotalCount(count ?? 0);
+  };
 
   const fetchEmployees = async () => {
     if (!tenantId) return;
@@ -44,16 +62,48 @@ export function EmployeeList() {
     setLoading(false);
   };
 
+  useEffect(() => { fetchTotalCount(); }, [tenantId]);
   useEffect(() => { fetchEmployees(); }, [tenantId, search, statusFilter]);
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this employee?")) return;
-    const { error } = await supabase.from("employees").delete().eq("id", id);
-    if (error) toast.error("Failed to delete employee");
-    else {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const { error, count } = await supabase
+      .from("employees")
+      .delete({ count: "exact" })
+      .eq("id", deleteTarget.id)
+      .eq("tenant_id", tenantId!);
+
+    setDeleting(false);
+    setDeleteTarget(null);
+
+    if (error) {
+      toast.error(`Delete failed: ${error.message}`);
+    } else if ((count ?? 0) === 0) {
+      toast.error("Employee not found — it may have already been deleted.");
+    } else {
       toast.success("Employee deleted");
-      fetchEmployees();
+      await Promise.all([fetchEmployees(), fetchTotalCount()]);
     }
+  };
+
+  const atLimit = !canAddEmployee(totalCount);
+
+  const handleAddClick = () => {
+    if (atLimit) {
+      toast.error(
+        `Employee limit reached (${totalCount}/${maxEmployees}). Upgrade your plan to add more.`,
+        {
+          action: {
+            label: "Upgrade",
+            onClick: () => (window.location.href = "/settings?tab=billing"),
+          },
+        }
+      );
+      return;
+    }
+    setEditEmployee(null);
+    setShowForm(true);
   };
 
   return (
@@ -67,7 +117,7 @@ export function EmployeeList() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center flex-wrap">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-32">
               <SelectValue placeholder="Status" />
@@ -79,11 +129,40 @@ export function EmployeeList() {
               <SelectItem value="terminated">Terminated</SelectItem>
             </SelectContent>
           </Select>
+
+          {maxEmployees !== -1 && (
+            <span className={`text-xs font-medium whitespace-nowrap ${atLimit ? "text-red-600" : "text-slate-500"}`}>
+              {totalCount}/{maxEmployees} used
+            </span>
+          )}
+
           {isAdmin() && (
-            <Button onClick={() => { setEditEmployee(null); setShowForm(true); }} className="gap-2">
-              <Plus className="h-4 w-4" />
-              Add Employee
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => setShowImport(true)}
+              >
+                <Upload className="h-4 w-4" />
+                Import
+              </Button>
+
+              {atLimit ? (
+                <Button
+                  variant="outline"
+                  className="gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
+                  onClick={handleAddClick}
+                >
+                  <Lock className="h-4 w-4" />
+                  Limit Reached
+                </Button>
+              ) : (
+                <Button onClick={handleAddClick} className="gap-2">
+                  <Plus className="h-4 w-4" />
+                  Add Employee
+                </Button>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -154,7 +233,7 @@ export function EmployeeList() {
                         <Button variant="ghost" size="icon" onClick={() => { setEditEmployee(employee); setShowForm(true); }}>
                           <Edit className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="text-red-500" onClick={() => handleDelete(employee.id)}>
+                        <Button variant="ghost" size="icon" className="text-red-500" onClick={() => setDeleteTarget(employee)}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -171,9 +250,49 @@ export function EmployeeList() {
         <EmployeeForm
           employee={editEmployee}
           onClose={() => setShowForm(false)}
-          onSuccess={() => { setShowForm(false); fetchEmployees(); }}
+          onSuccess={() => {
+            setShowForm(false);
+            fetchEmployees();
+            fetchTotalCount();
+          }}
         />
       )}
+
+      {showImport && (
+        <EmployeeImport
+          onClose={() => setShowImport(false)}
+          onSuccess={() => {
+            setShowImport(false);
+            fetchEmployees();
+            fetchTotalCount();
+          }}
+        />
+      )}
+
+      <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open && !deleting) setDeleteTarget(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-red-600">Delete Employee</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-slate-600">
+            Are you sure you want to delete <span className="font-semibold">{deleteTarget?.full_name}</span>?
+            This action cannot be undone.
+          </p>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setDeleteTarget(null)} disabled={deleting}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={deleting}
+              className="gap-2"
+            >
+              {deleting ? <><Loader2 className="h-4 w-4 animate-spin" /> Deleting…</> : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

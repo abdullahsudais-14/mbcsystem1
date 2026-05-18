@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { employeeSchema, type EmployeeInput } from "@/lib/validations";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { usePlan } from "@/hooks/usePlan";
 import { toast } from "sonner";
 import type { Employee, Department, Site } from "@/types";
 
@@ -24,6 +25,7 @@ interface EmployeeFormProps {
 export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps) {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
+  const { canAddEmployee, maxEmployees } = usePlan();
   const [loading, setLoading] = useState(false);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [sites, setSites] = useState<Site[]>([]);
@@ -72,6 +74,26 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
 
   const onSubmit = async (data: EmployeeInput) => {
     if (!tenantId) return;
+
+    if (!employee) {
+      const { count } = await supabase
+        .from("employees")
+        .select("*", { count: "exact", head: true })
+        .eq("tenant_id", tenantId);
+      if (!canAddEmployee(count ?? 0)) {
+        toast.error(
+          `Employee limit reached (${maxEmployees}). Upgrade your plan to add more.`,
+          {
+            action: {
+              label: "Upgrade",
+              onClick: () => (window.location.href = "/settings?tab=billing"),
+            },
+          }
+        );
+        return;
+      }
+    }
+
     setLoading(true);
 
     const payload = {

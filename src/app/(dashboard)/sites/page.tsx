@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, MapPin } from "lucide-react";
+import { Plus, MapPin, Lock } from "lucide-react";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { siteSchema, type SiteInput } from "@/lib/validations";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { usePlan } from "@/hooks/usePlan";
+import { PlanGate } from "@/components/plan/PlanGate";
 import { formatDate, getStatusColor } from "@/lib/utils";
 import { toast } from "sonner";
 import type { Site } from "@/types";
@@ -21,6 +22,7 @@ import type { Site } from "@/types";
 export default function SitesPage() {
   const supabase = useSupabase();
   const { tenantId, isAdmin } = useAuth();
+  const { canAddSite, maxSites } = usePlan();
   const [sites, setSites] = useState<Site[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -47,17 +49,43 @@ export default function SitesPage() {
   };
 
   return (
+    <PlanGate requiredPlan="starter" feature="Sites">
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Construction Sites</h1>
-          <p className="text-sm text-slate-500">Manage project sites and GPS boundaries</p>
+          <p className="text-sm text-slate-500">
+            Manage project sites and GPS boundaries
+            {maxSites !== -1 && (
+              <span className="ml-2 text-orange-600 font-medium">
+                ({sites.length}/{maxSites} sites used)
+              </span>
+            )}
+          </p>
         </div>
         {isAdmin() && (
-          <Button onClick={() => setShowForm(true)} className="gap-2">
-            <Plus className="h-4 w-4" />
-            Add Site
-          </Button>
+          canAddSite(sites.length) ? (
+            <Button onClick={() => setShowForm(true)} className="gap-2">
+              <Plus className="h-4 w-4" />
+              Add Site
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              className="gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
+              onClick={() =>
+                toast.error(`Site limit reached (${maxSites}/${maxSites}). Upgrade your plan to add more.`, {
+                  action: {
+                    label: "Upgrade",
+                    onClick: () => (window.location.href = "/settings?tab=billing"),
+                  },
+                })
+              }
+            >
+              <Lock className="h-4 w-4" />
+              Limit Reached
+            </Button>
+          )
         )}
       </div>
 
@@ -160,5 +188,6 @@ export default function SitesPage() {
         </Dialog>
       )}
     </div>
+    </PlanGate>
   );
 }

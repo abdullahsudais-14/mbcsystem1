@@ -26,11 +26,11 @@ export function LowStockAlert() {
       .select("id,name,quantity,min_quantity,unit")
       .eq("tenant_id", tenantId)
       .eq("is_active", true)
+      .gt("min_quantity", 0)
       .order("quantity")
-      .limit(20)
       .then(({ data }) => {
         const low = (data || []).filter((m) => m.quantity <= m.min_quantity) as LowStockItem[];
-        setItems(low);
+        setItems(low.slice(0, 20));
       });
   }, [tenantId, supabase]);
 

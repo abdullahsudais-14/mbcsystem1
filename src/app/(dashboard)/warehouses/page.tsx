@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { PlanGate } from "@/components/plan/PlanGate";
 import { toast } from "sonner";
 import type { Warehouse } from "@/types";
 
@@ -37,6 +38,7 @@ export default function WarehousesPage() {
   };
 
   return (
+    <PlanGate requiredPlan="starter" feature="Warehouses">
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
@@ -97,5 +99,6 @@ export default function WarehousesPage() {
         </Dialog>
       )}
     </div>
+    </PlanGate>
   );
 }
