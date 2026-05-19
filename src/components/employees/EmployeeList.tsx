@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Search, Edit, Trash2, Eye, Lock, Upload } from "lucide-react";
+import {
+  Plus, Search, Edit, Trash2, Eye, Lock, Upload,
+  Filter, SlidersHorizontal, Download,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +21,7 @@ import { getInitials, getStatusColor, formatDate } from "@/lib/utils";
 import { EmployeeForm } from "./EmployeeForm";
 import { EmployeeImport } from "./EmployeeImport";
 import { toast } from "sonner";
+import { exportToCsv } from "@/lib/csvExport";
 import type { Employee } from "@/types";
 
 export function EmployeeList() {
@@ -25,10 +29,12 @@ export function EmployeeList() {
   const { tenantId, isAdmin } = useAuth();
   const { canAddEmployee, maxEmployees } = usePlan();
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const [filtered, setFiltered] = useState<Employee[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [editEmployee, setEditEmployee] = useState<Employee | null>(null);
@@ -47,23 +53,27 @@ export function EmployeeList() {
   const fetchEmployees = async () => {
     if (!tenantId) return;
     setLoading(true);
-    let query = supabase
+    const { data, error } = await supabase
       .from("employees")
       .select("*")
       .eq("tenant_id", tenantId)
       .order("full_name");
-
-    if (statusFilter !== "all") query = query.eq("status", statusFilter as "active" | "inactive" | "terminated");
-    if (search) query = query.ilike("full_name", `%${search}%`);
-
-    const { data, error } = await query;
     if (error) toast.error("Failed to load employees");
     else setEmployees((data as unknown) as Employee[]);
     setLoading(false);
   };
 
   useEffect(() => { fetchTotalCount(); }, [tenantId]);
-  useEffect(() => { fetchEmployees(); }, [tenantId, search, statusFilter]);
+  useEffect(() => { fetchEmployees(); }, [tenantId]);
+
+  // ── Client-side filters ────────────────────────────────────────
+  useEffect(() => {
+    let result = employees;
+    if (statusFilter !== "all") result = result.filter((e) => e.status === statusFilter);
+    if (typeFilter !== "all")   result = result.filter((e) => e.employment_type === typeFilter);
+    if (search) result = result.filter((e) => e.full_name.toLowerCase().includes(search.toLowerCase()));
+    setFiltered(result);
+  }, [employees, statusFilter, typeFilter, search]);
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
@@ -89,15 +99,27 @@ export function EmployeeList() {
 
   const atLimit = !canAddEmployee(totalCount);
 
+  const handleExport = () => {
+    exportToCsv(`employees_${new Date().toISOString().split("T")[0]}`, filtered.map((e) => ({
+      "Full Name":        e.full_name,
+      "Employee Code":    e.employee_code,
+      "Phone":            e.phone ?? "",
+      "Designation":      e.designation ?? "",
+      "Employment Type":  e.employment_type,
+      "Status":           e.status,
+      "Joining Date":     e.joining_date ?? "",
+      "Basic Salary":     e.basic_salary ?? "",
+      "CNIC":             e.cnic ?? "",
+      "Address":          e.address ?? "",
+    })));
+  };
+
   const handleAddClick = () => {
     if (atLimit) {
       toast.error(
         `Employee limit reached (${totalCount}/${maxEmployees}). Upgrade your plan to add more.`,
         {
-          action: {
-            label: "Upgrade",
-            onClick: () => (window.location.href = "/settings?tab=billing"),
-          },
+          action: { label: "Upgrade", onClick: () => (window.location.href = "/settings?tab=billing") },
         }
       );
       return;
@@ -108,19 +130,25 @@ export function EmployeeList() {
 
   return (
     <div className="space-y-4">
+
+      {/* ── Toolbar ─────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-        <div className="flex gap-2 flex-1 max-w-sm">
-          <Input
-            placeholder="Search employees..."
-            leftIcon={<Search className="h-4 w-4" />}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+        {/* Left: search + filters */}
         <div className="flex gap-2 items-center flex-wrap">
+          <div className="relative">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+            <Input
+              placeholder="Search employees..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-8 h-8 w-52 text-sm border-slate-200"
+            />
+          </div>
+
+          {/* Status filter */}
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-32">
-              <SelectValue placeholder="Status" />
+            <SelectTrigger className="h-8 w-30 text-xs border-slate-200">
+              <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
@@ -130,35 +158,56 @@ export function EmployeeList() {
             </SelectContent>
           </Select>
 
+          {/* Employment type filter */}
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="h-8 w-32 text-xs border-slate-200">
+              <SelectValue placeholder="All Types" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="permanent">Permanent</SelectItem>
+              <SelectItem value="contract">Contract</SelectItem>
+              <SelectItem value="daily_wage">Daily Wage</SelectItem>
+              <SelectItem value="intern">Intern</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-slate-200 text-slate-500">
+            <Filter className="h-3.5 w-3.5" />
+            Filter
+          </Button>
+          <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-slate-200 text-slate-500">
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Sort
+          </Button>
+        </div>
+
+        {/* Right: count + actions */}
+        <div className="flex items-center gap-2 flex-wrap">
           {maxEmployees !== -1 && (
-            <span className={`text-xs font-medium whitespace-nowrap ${atLimit ? "text-red-600" : "text-slate-500"}`}>
-              {totalCount}/{maxEmployees} used
+            <span className={`text-xs font-medium whitespace-nowrap px-2 py-0.5 rounded-full ${atLimit ? "bg-red-50 text-red-500" : "bg-slate-100 text-slate-500"}`}>
+              {totalCount}/{maxEmployees} employees
             </span>
           )}
 
           {isAdmin() && (
             <>
-              <Button
-                variant="outline"
-                className="gap-2"
-                onClick={() => setShowImport(true)}
-              >
-                <Upload className="h-4 w-4" />
+              <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-slate-200 text-slate-500" onClick={handleExport}>
+                <Download className="h-3.5 w-3.5" />
+                Export
+              </Button>
+              <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-slate-200 text-slate-500" onClick={() => setShowImport(true)}>
+                <Upload className="h-3.5 w-3.5" />
                 Import
               </Button>
-
               {atLimit ? (
-                <Button
-                  variant="outline"
-                  className="gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
-                  onClick={handleAddClick}
-                >
-                  <Lock className="h-4 w-4" />
+                <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-orange-300 text-orange-600 hover:bg-orange-50" onClick={handleAddClick}>
+                  <Lock className="h-3.5 w-3.5" />
                   Limit Reached
                 </Button>
               ) : (
-                <Button onClick={handleAddClick} className="gap-2">
-                  <Plus className="h-4 w-4" />
+                <Button size="sm" onClick={handleAddClick} className="h-8 gap-1.5 text-xs">
+                  <Plus className="h-3.5 w-3.5" />
                   Add Employee
                 </Button>
               )}
@@ -167,17 +216,20 @@ export function EmployeeList() {
         </div>
       </div>
 
-      <Card>
+      {/* ── Table ───────────────────────────────────────────────── */}
+      <Card className="border-slate-100">
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Code</TableHead>
-              <TableHead>Designation</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Joined</TableHead>
-              {isAdmin() && <TableHead className="text-right">Actions</TableHead>}
+            <TableRow className="bg-slate-50/80 hover:bg-slate-50/80">
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Employee</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Code</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Designation</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Type</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Status</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Joined</TableHead>
+              {isAdmin() && (
+                <TableHead className="text-right text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Actions</TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -189,59 +241,57 @@ export function EmployeeList() {
                   ))}
                 </TableRow>
               ))
-            ) : employees.length === 0 ? (
+            ) : filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-8 text-slate-500">
+                <TableCell colSpan={7} className="text-center py-10 text-slate-400 text-sm">
                   No employees found. {isAdmin() && "Click 'Add Employee' to get started."}
                 </TableCell>
               </TableRow>
-            ) : (
-              employees.map((employee) => (
-                <TableRow key={employee.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-orange-100 text-orange-700 text-xs">
-                          {getInitials(employee.full_name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="font-medium text-sm">{employee.full_name}</p>
-                        <p className="text-xs text-slate-400">{employee.phone}</p>
-                      </div>
+            ) : filtered.map((employee) => (
+              <TableRow key={employee.id} className="hover:bg-slate-50/60 transition-colors">
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="bg-orange-100 text-orange-700 text-xs font-semibold">
+                        {getInitials(employee.full_name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-medium text-sm text-slate-800">{employee.full_name}</p>
+                      <p className="text-xs text-slate-400">{employee.phone}</p>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="text-xs font-mono text-slate-500">{employee.employee_code}</TableCell>
+                <TableCell className="text-sm text-slate-600">{employee.designation || "—"}</TableCell>
+                <TableCell>
+                  <Badge variant="secondary" className="capitalize text-xs">
+                    {employee.employment_type}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(employee.status)}`}>
+                    {employee.status}
+                  </span>
+                </TableCell>
+                <TableCell className="text-sm text-slate-400">{formatDate(employee.joining_date)}</TableCell>
+                {isAdmin() && (
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-400 hover:text-slate-600" asChild>
+                        <a href={`/employees/${employee.id}`}><Eye className="h-3.5 w-3.5" /></a>
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-400 hover:text-slate-600" onClick={() => { setEditEmployee(employee); setShowForm(true); }}>
+                        <Edit className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-red-400 hover:text-red-600" onClick={() => setDeleteTarget(employee)}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm font-mono">{employee.employee_code}</TableCell>
-                  <TableCell className="text-sm">{employee.designation || "—"}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className="capitalize text-xs">
-                      {employee.employment_type}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(employee.status)}`}>
-                      {employee.status}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-sm text-slate-500">{formatDate(employee.joining_date)}</TableCell>
-                  {isAdmin() && (
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon" asChild>
-                          <a href={`/employees/${employee.id}`}><Eye className="h-4 w-4" /></a>
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => { setEditEmployee(employee); setShowForm(true); }}>
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="text-red-500" onClick={() => setDeleteTarget(employee)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))
-            )}
+                )}
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
       </Card>
@@ -250,22 +300,14 @@ export function EmployeeList() {
         <EmployeeForm
           employee={editEmployee}
           onClose={() => setShowForm(false)}
-          onSuccess={() => {
-            setShowForm(false);
-            fetchEmployees();
-            fetchTotalCount();
-          }}
+          onSuccess={() => { setShowForm(false); fetchEmployees(); fetchTotalCount(); }}
         />
       )}
 
       {showImport && (
         <EmployeeImport
           onClose={() => setShowImport(false)}
-          onSuccess={() => {
-            setShowImport(false);
-            fetchEmployees();
-            fetchTotalCount();
-          }}
+          onSuccess={() => { setShowImport(false); fetchEmployees(); fetchTotalCount(); }}
         />
       )}
 
@@ -279,15 +321,8 @@ export function EmployeeList() {
             This action cannot be undone.
           </p>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setDeleteTarget(null)} disabled={deleting}>
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDelete}
-              disabled={deleting}
-              className="gap-2"
-            >
+            <Button variant="outline" onClick={() => setDeleteTarget(null)} disabled={deleting}>Cancel</Button>
+            <Button variant="destructive" onClick={confirmDelete} disabled={deleting} className="gap-2">
               {deleting ? <><Loader2 className="h-4 w-4 animate-spin" /> Deleting…</> : "Delete"}
             </Button>
           </DialogFooter>
