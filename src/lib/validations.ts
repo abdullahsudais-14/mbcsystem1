@@ -5,6 +5,17 @@ export const loginSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
+export const phoneLoginSchema = z.object({
+  phone: z.string().min(7, "Enter a valid phone number"),
+  password: z.string().min(1, "Password is required"),
+});
+
+export const portalLoginSchema = z.object({
+  email: z.string().email("Enter a valid email address"),
+  password: z.string().min(1, "Password is required"),
+});
+export type PortalLoginInput = z.infer<typeof portalLoginSchema>;
+
 export const registerSchema = z.object({
   companyName: z.string().min(2, "Company name must be at least 2 characters"),
   fullName: z.string().min(2, "Full name must be at least 2 characters"),
@@ -133,6 +144,7 @@ export const siteSchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+export type PhoneLoginInput = z.infer<typeof phoneLoginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type EmployeeInput = z.infer<typeof employeeSchema>;
 export type AttendanceInput = z.infer<typeof attendanceSchema>;

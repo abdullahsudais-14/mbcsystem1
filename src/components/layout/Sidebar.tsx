@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, Clock, DollarSign, Package,
   ShoppingCart, FileText, FolderOpen, MapPin, Warehouse,
   BarChart3, Settings, LogOut, HardHat, Building2,
-  ChevronRight, Lock, TrendingUp, Briefcase,
+  ChevronRight, Lock, TrendingUp, Briefcase, MonitorSmartphone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -97,6 +97,13 @@ const NAV_ITEMS: NavItem[] = [
     icon: <BarChart3 className="h-4 w-4" />,
     feature: "reports",
     roles: ["super_admin", "admin", "accountant"],
+  },
+  {
+    title: "Field Monitor",
+    href: "/monitor",
+    icon: <MonitorSmartphone className="h-4 w-4" />,
+    feature: "monitor",
+    roles: ["super_admin", "admin", "supervisor"],
   },
 
   // ── Professional+ ───────────────────────────────────────────────
@@ -220,6 +227,24 @@ export function Sidebar({ className }: SidebarProps) {
             />
           );
         })}
+
+        {/* Employee portal shortcut */}
+        {profile?.employee_id && (
+          <Link
+            href="/employee"
+            className={cn(
+              "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all",
+              pathname.startsWith("/employee")
+                ? "bg-orange-500 text-white"
+                : "text-slate-300 hover:bg-slate-800 hover:text-white",
+              collapsed && "justify-center px-2"
+            )}
+            title={collapsed ? "My Portal" : undefined}
+          >
+            <Clock className="h-4 w-4 flex-shrink-0" />
+            {!collapsed && <span>My Portal</span>}
+          </Link>
+        )}
 
         {/* Super-admin portal */}
         {hasRole("super_admin") && (

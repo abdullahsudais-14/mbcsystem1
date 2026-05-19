@@ -1,4 +1,30 @@
 export * from "./database";
+import type { Database } from "./database";
+
+// Convenience row-type aliases so the rest of the app can import from "@/types"
+export type Employee         = Database["public"]["Tables"]["employees"]["Row"];
+export type Attendance       = Database["public"]["Tables"]["attendance"]["Row"];
+export type Department       = Database["public"]["Tables"]["departments"]["Row"];
+export type Site             = Database["public"]["Tables"]["sites"]["Row"];
+export type Project          = Database["public"]["Tables"]["projects"]["Row"];
+export type Tenant           = Database["public"]["Tables"]["tenants"]["Row"];
+export type Warehouse        = Database["public"]["Tables"]["warehouses"]["Row"];
+export type Client           = Database["public"]["Tables"]["clients"]["Row"];
+export type Invoice          = Database["public"]["Tables"]["invoices"]["Row"];
+export type Material         = Database["public"]["Tables"]["materials"]["Row"];
+export type MaterialCategory = Database["public"]["Tables"]["material_categories"]["Row"];
+export type Payroll          = Database["public"]["Tables"]["payroll"]["Row"];
+export type Vendor           = Database["public"]["Tables"]["vendors"]["Row"];
+export type Profile          = Database["public"]["Tables"]["profiles"]["Row"];
+export type PurchaseOrder    = Database["public"]["Tables"]["purchase_orders"]["Row"];
+export type BOQItem          = Database["public"]["Tables"]["boq_items"]["Row"];
+export type DailyProgress    = Database["public"]["Tables"]["daily_progress"]["Row"];
+export type Milestone        = Database["public"]["Tables"]["milestones"]["Row"];
+export type Notification     = Database["public"]["Tables"]["notifications"]["Row"];
+export type SalaryAdvance    = Database["public"]["Tables"]["salary_advances"]["Row"];
+export type Expense          = Database["public"]["Tables"]["expenses"]["Row"];
+export type Payment          = Database["public"]["Tables"]["payments"]["Row"];
+export type EmployeeLocation = Database["public"]["Tables"]["employee_locations"]["Row"];
 
 export interface NavItem {
   title: string;

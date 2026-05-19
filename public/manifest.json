@@ -2,7 +2,7 @@
   "name": "BuildCore Pro",
   "short_name": "BuildCore",
   "description": "Smart Construction ERP & Field Operations Platform",
-  "start_url": "/dashboard",
+  "start_url": "/login",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#f97316",
@@ -19,6 +19,22 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Employee Portal",
+      "short_name": "Employee",
+      "description": "Clock in, attendance and salary",
+      "url": "/employee",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Admin Dashboard",
+      "short_name": "Admin",
+      "description": "Dashboard, payroll and reports",
+      "url": "/dashboard",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     }
   ],
   "categories": ["business", "productivity"],

@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -7,313 +7,715 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.5"
+  }
   public: {
     Tables: {
-      tenants: {
+      activity_logs: {
         Row: {
-          id: string
-          name: string
-          slug: string
-          email: string
-          phone: string | null
-          address: string | null
-          logo_url: string | null
-          subscription_plan: "trial" | "starter" | "professional" | "enterprise"
-          subscription_status: "active" | "cancelled" | "expired" | "past_due"
-          trial_ends_at: string | null
-          subscription_ends_at: string | null
-          stripe_customer_id: string | null
-          stripe_subscription_id: string | null
-          max_employees: number
-          settings: Json
+          action: string
           created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          name: string
-          slug: string
-          email: string
-          phone?: string | null | undefined
-          address?: string | null | undefined
-          logo_url?: string | null | undefined
-          subscription_plan?: "trial" | "starter" | "professional" | "enterprise" | undefined
-          subscription_status?: "active" | "cancelled" | "expired" | "past_due" | undefined
-          trial_ends_at?: string | null | undefined
-          subscription_ends_at?: string | null | undefined
-          stripe_customer_id?: string | null | undefined
-          stripe_subscription_id?: string | null | undefined
-          max_employees?: number | undefined
-          settings?: Json | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          name?: string | undefined
-          slug?: string | undefined
-          email?: string | undefined
-          phone?: string | null | undefined
-          address?: string | null | undefined
-          logo_url?: string | null | undefined
-          subscription_plan?: "trial" | "starter" | "professional" | "enterprise" | undefined
-          subscription_status?: "active" | "cancelled" | "expired" | "past_due" | undefined
-          trial_ends_at?: string | null | undefined
-          subscription_ends_at?: string | null | undefined
-          stripe_customer_id?: string | null | undefined
-          stripe_subscription_id?: string | null | undefined
-          max_employees?: number | undefined
-          settings?: Json | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Relationships: []
-      }
-      profiles: {
-        Row: {
           id: string
+          ip_address: string | null
+          new_data: Json
+          old_data: Json
+          resource_id: string | null
+          resource_type: string | null
           tenant_id: string | null
-          employee_id: string | null
-          full_name: string
-          email: string
-          phone: string | null
-          role: "super_admin" | "admin" | "accountant" | "supervisor" | "employee"
-          avatar_url: string | null
-          is_active: boolean
-          last_login_at: string | null
-          created_at: string
-          updated_at: string
+          user_agent: string | null
+          user_id: string | null
         }
         Insert: {
-          id: string
-          tenant_id?: string | null | undefined
-          employee_id?: string | null | undefined
-          full_name: string
-          email: string
-          phone?: string | null | undefined
-          role?: "super_admin" | "admin" | "accountant" | "supervisor" | "employee" | undefined
-          avatar_url?: string | null | undefined
-          is_active?: boolean | undefined
-          last_login_at?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
+          action: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          new_data?: Json
+          old_data?: Json
+          resource_id?: string | null
+          resource_type?: string | null
+          tenant_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
         }
         Update: {
-          id?: string | undefined
-          tenant_id?: string | null | undefined
-          employee_id?: string | null | undefined
-          full_name?: string | undefined
-          email?: string | undefined
-          phone?: string | null | undefined
-          role?: "super_admin" | "admin" | "accountant" | "supervisor" | "employee" | undefined
-          avatar_url?: string | null | undefined
-          is_active?: boolean | undefined
-          last_login_at?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Relationships: []
-      }
-      employees: {
-        Row: {
-          id: string
-          tenant_id: string
-          profile_id: string | null
-          employee_code: string
-          full_name: string
-          email: string | null
-          phone: string
-          cnic: string | null
-          designation: string | null
-          department_id: string | null
-          site_id: string | null
-          employment_type: "monthly" | "daily" | "hourly"
-          basic_salary: number
-          daily_wage: number
-          joining_date: string
-          end_date: string | null
-          bank_name: string | null
-          bank_account: string | null
-          emergency_contact: string | null
-          emergency_phone: string | null
-          address: string | null
-          status: "active" | "inactive" | "terminated"
-          qr_code: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          profile_id?: string | null | undefined
-          employee_code: string
-          full_name: string
-          email?: string | null | undefined
-          phone: string
-          cnic?: string | null | undefined
-          designation?: string | null | undefined
-          department_id?: string | null | undefined
-          site_id?: string | null | undefined
-          employment_type?: "monthly" | "daily" | "hourly" | undefined
-          basic_salary?: number | undefined
-          daily_wage?: number | undefined
-          joining_date: string
-          end_date?: string | null | undefined
-          bank_name?: string | null | undefined
-          bank_account?: string | null | undefined
-          emergency_contact?: string | null | undefined
-          emergency_phone?: string | null | undefined
-          address?: string | null | undefined
-          status?: "active" | "inactive" | "terminated" | undefined
-          qr_code?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          profile_id?: string | null | undefined
-          employee_code?: string | undefined
-          full_name?: string | undefined
-          email?: string | null | undefined
-          phone?: string | undefined
-          cnic?: string | null | undefined
-          designation?: string | null | undefined
-          department_id?: string | null | undefined
-          site_id?: string | null | undefined
-          employment_type?: "monthly" | "daily" | "hourly" | undefined
-          basic_salary?: number | undefined
-          daily_wage?: number | undefined
-          joining_date?: string | undefined
-          end_date?: string | null | undefined
-          bank_name?: string | null | undefined
-          bank_account?: string | null | undefined
-          emergency_contact?: string | null | undefined
-          emergency_phone?: string | null | undefined
-          address?: string | null | undefined
-          status?: "active" | "inactive" | "terminated" | undefined
-          qr_code?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Relationships: []
-      }
-      departments: {
-        Row: {
-          id: string
-          tenant_id: string
-          name: string
-          description: string | null
-          manager_id: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          name: string
-          description?: string | null | undefined
-          manager_id?: string | null | undefined
-          created_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          name?: string | undefined
-          description?: string | null | undefined
-          manager_id?: string | null | undefined
-          created_at?: string | undefined
-        }
-        Relationships: []
-      }
-      material_requests: {
-        Row: {
-          id: string
-          tenant_id: string
-          requested_by: string | null
-          site_id: string | null
-          status: "pending" | "approved" | "rejected" | "cancelled"
-          urgency: "low" | "normal" | "high" | "urgent"
-          notes: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          requested_by?: string | null | undefined
-          site_id?: string | null | undefined
-          status?: "pending" | "approved" | "rejected" | "cancelled" | undefined
-          urgency?: "low" | "normal" | "high" | "urgent" | undefined
-          notes?: string | null | undefined
-          created_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          requested_by?: string | null | undefined
-          site_id?: string | null | undefined
-          status?: "pending" | "approved" | "rejected" | "cancelled" | undefined
-          urgency?: "low" | "normal" | "high" | "urgent" | undefined
-          notes?: string | null | undefined
-          created_at?: string | undefined
+          action?: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          new_data?: Json
+          old_data?: Json
+          resource_id?: string | null
+          resource_type?: string | null
+          tenant_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "material_requests_requested_by_fkey"
-            columns: ["requested_by"]
+            foreignKeyName: "activity_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attendance: {
+        Row: {
+          approved_by: string | null
+          clock_in: string | null
+          clock_in_lat: number | null
+          clock_in_lng: number | null
+          clock_in_method: string
+          clock_out: string | null
+          clock_out_lat: number | null
+          clock_out_lng: number | null
+          clock_out_method: string | null
+          created_at: string
+          date: string
+          employee_id: string
+          id: string
+          is_synced: boolean
+          notes: string | null
+          overtime_hours: number
+          site_id: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+          working_hours: number | null
+        }
+        Insert: {
+          approved_by?: string | null
+          clock_in?: string | null
+          clock_in_lat?: number | null
+          clock_in_lng?: number | null
+          clock_in_method?: string
+          clock_out?: string | null
+          clock_out_lat?: number | null
+          clock_out_lng?: number | null
+          clock_out_method?: string | null
+          created_at?: string
+          date: string
+          employee_id: string
+          id?: string
+          is_synced?: boolean
+          notes?: string | null
+          overtime_hours?: number
+          site_id?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          working_hours?: number | null
+        }
+        Update: {
+          approved_by?: string | null
+          clock_in?: string | null
+          clock_in_lat?: number | null
+          clock_in_lng?: number | null
+          clock_in_method?: string
+          clock_out?: string | null
+          clock_out_lat?: number | null
+          clock_out_lng?: number | null
+          clock_out_method?: string | null
+          created_at?: string
+          date?: string
+          employee_id?: string
+          id?: string
+          is_synced?: boolean
+          notes?: string | null
+          overtime_hours?: number
+          site_id?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          working_hours?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      boq_items: {
+        Row: {
+          actual_amount: number
+          actual_quantity: number
+          category: string | null
+          created_at: string
+          description: string
+          id: string
+          item_no: string | null
+          project_id: string
+          quantity: number
+          tenant_id: string
+          total_amount: number
+          unit: string
+          unit_rate: number
+        }
+        Insert: {
+          actual_amount?: number
+          actual_quantity?: number
+          category?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          item_no?: string | null
+          project_id: string
+          quantity?: number
+          tenant_id: string
+          total_amount?: number
+          unit: string
+          unit_rate?: number
+        }
+        Update: {
+          actual_amount?: number
+          actual_quantity?: number
+          category?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          item_no?: string | null
+          project_id?: string
+          quantity?: number
+          tenant_id?: string
+          total_amount?: number
+          unit?: string
+          unit_rate?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boq_items_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boq_items_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clients: {
+        Row: {
+          address: string | null
+          contact_person: string | null
+          created_at: string
+          credit_limit: number
+          email: string | null
+          id: string
+          is_active: boolean
+          name: string
+          ntn: string | null
+          phone: string | null
+          tenant_id: string
+        }
+        Insert: {
+          address?: string | null
+          contact_person?: string | null
+          created_at?: string
+          credit_limit?: number
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          ntn?: string | null
+          phone?: string | null
+          tenant_id: string
+        }
+        Update: {
+          address?: string | null
+          contact_person?: string | null
+          created_at?: string
+          credit_limit?: number
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          ntn?: string | null
+          phone?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clients_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_progress: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          date: string
+          id: string
+          issues: string | null
+          photos: Json
+          progress_percentage: number
+          project_id: string
+          site_id: string | null
+          tenant_id: string
+          weather: string | null
+          work_done: string | null
+          workers_count: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          date: string
+          id?: string
+          issues?: string | null
+          photos?: Json
+          progress_percentage?: number
+          project_id: string
+          site_id?: string | null
+          tenant_id: string
+          weather?: string | null
+          work_done?: string | null
+          workers_count?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          id?: string
+          issues?: string | null
+          photos?: Json
+          progress_percentage?: number
+          project_id?: string
+          site_id?: string | null
+          tenant_id?: string
+          weather?: string | null
+          work_done?: string | null
+          workers_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_progress_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_progress_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_progress_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      departments: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          manager_id: string | null
+          name: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          manager_id?: string | null
+          name: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          manager_id?: string | null
+          name?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "departments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_locations: {
+        Row: {
+          accuracy: number | null
+          created_at: string
+          employee_id: string
+          id: string
+          lat: number
+          lng: number
+          recorded_at: string
+        }
+        Insert: {
+          accuracy?: number | null
+          created_at?: string
+          employee_id: string
+          id?: string
+          lat: number
+          lng: number
+          recorded_at?: string
+        }
+        Update: {
+          accuracy?: number | null
+          created_at?: string
+          employee_id?: string
+          id?: string
+          lat?: number
+          lng?: number
+          recorded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_locations_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employees: {
+        Row: {
+          address: string | null
+          bank_account: string | null
+          bank_name: string | null
+          basic_salary: number
+          cnic: string | null
+          created_at: string
+          daily_wage: number
+          department_id: string | null
+          designation: string | null
+          email: string | null
+          emergency_contact: string | null
+          emergency_phone: string | null
+          employee_code: string
+          employment_type: string
+          end_date: string | null
+          full_name: string
+          id: string
+          joining_date: string
+          phone: string
+          profile_id: string | null
+          qr_code: string | null
+          site_id: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          bank_account?: string | null
+          bank_name?: string | null
+          basic_salary?: number
+          cnic?: string | null
+          created_at?: string
+          daily_wage?: number
+          department_id?: string | null
+          designation?: string | null
+          email?: string | null
+          emergency_contact?: string | null
+          emergency_phone?: string | null
+          employee_code: string
+          employment_type?: string
+          end_date?: string | null
+          full_name: string
+          id?: string
+          joining_date: string
+          phone: string
+          profile_id?: string | null
+          qr_code?: string | null
+          site_id?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          bank_account?: string | null
+          bank_name?: string | null
+          basic_salary?: number
+          cnic?: string | null
+          created_at?: string
+          daily_wage?: number
+          department_id?: string | null
+          designation?: string | null
+          email?: string | null
+          emergency_contact?: string | null
+          emergency_phone?: string | null
+          employee_code?: string
+          employment_type?: string
+          end_date?: string | null
+          full_name?: string
+          id?: string
+          joining_date?: string
+          phone?: string
+          profile_id?: string | null
+          qr_code?: string | null
+          site_id?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employees_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employees_profile_id_fkey"
+            columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "material_requests_site_id_fkey"
+            foreignKeyName: "employees_site_id_fkey"
             columns: ["site_id"]
             isOneToOne: false
             referencedRelation: "sites"
             referencedColumns: ["id"]
-          }
+          },
+          {
+            foreignKeyName: "employees_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      enterprise_inquiries: {
+        Row: {
+          assigned_to: string | null
+          company_name: string
+          contact_person: string
+          created_at: string
+          email: string
+          estimated_budget: string | null
+          id: string
+          notes: string | null
+          num_sites: string
+          phone: string
+          preferred_timeline: string | null
+          requirements: string
+          status: string
+          team_size: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          company_name: string
+          contact_person: string
+          created_at?: string
+          email: string
+          estimated_budget?: string | null
+          id?: string
+          notes?: string | null
+          num_sites: string
+          phone: string
+          preferred_timeline?: string | null
+          requirements: string
+          status?: string
+          team_size: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          company_name?: string
+          contact_person?: string
+          created_at?: string
+          email?: string
+          estimated_budget?: string | null
+          id?: string
+          notes?: string | null
+          num_sites?: string
+          phone?: string
+          preferred_timeline?: string | null
+          requirements?: string
+          status?: string
+          team_size?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      expenses: {
+        Row: {
+          amount: number
+          approved_by: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string
+          expense_date: string
+          id: string
+          payment_method: string
+          project_id: string | null
+          receipt_url: string | null
+          site_id: string | null
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          amount: number
+          approved_by?: string | null
+          category: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          expense_date: string
+          id?: string
+          payment_method: string
+          project_id?: string | null
+          receipt_url?: string | null
+          site_id?: string | null
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          amount?: number
+          approved_by?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          expense_date?: string
+          id?: string
+          payment_method?: string
+          project_id?: string | null
+          receipt_url?: string | null
+          site_id?: string | null
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
         ]
       }
       grns: {
         Row: {
-          id: string
-          tenant_id: string
+          created_at: string
+          created_by: string | null
           grn_number: string
+          id: string
+          notes: string | null
           po_id: string | null
+          received_date: string
+          status: string
+          tenant_id: string
           vendor_id: string | null
           warehouse_id: string | null
-          received_date: string
-          status: "draft" | "verified" | "posted"
-          notes: string | null
-          created_by: string | null
-          created_at: string
         }
         Insert: {
-          id?: string | undefined
-          tenant_id: string
+          created_at?: string
+          created_by?: string | null
           grn_number: string
-          po_id?: string | null | undefined
-          vendor_id?: string | null | undefined
-          warehouse_id?: string | null | undefined
+          id?: string
+          notes?: string | null
+          po_id?: string | null
           received_date: string
-          status?: "draft" | "verified" | "posted" | undefined
-          notes?: string | null | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
+          status?: string
+          tenant_id: string
+          vendor_id?: string | null
+          warehouse_id?: string | null
         }
         Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          grn_number?: string | undefined
-          po_id?: string | null | undefined
-          vendor_id?: string | null | undefined
-          warehouse_id?: string | null | undefined
-          received_date?: string | undefined
-          status?: "draft" | "verified" | "posted" | undefined
-          notes?: string | null | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
+          created_at?: string
+          created_by?: string | null
+          grn_number?: string
+          id?: string
+          notes?: string | null
+          po_id?: string | null
+          received_date?: string
+          status?: string
+          tenant_id?: string
+          vendor_id?: string | null
+          warehouse_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "grns_po_id_fkey"
+            columns: ["po_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grns_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "grns_vendor_id_fkey"
             columns: ["vendor_id"]
@@ -327,39 +729,39 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "warehouses"
             referencedColumns: ["id"]
-          }
+          },
         ]
       }
       invoice_items: {
         Row: {
+          created_at: string
+          description: string
           id: string
           invoice_id: string
-          description: string
           quantity: number
-          unit_price: number
-          total_price: number
           tax_rate: number
-          created_at: string
+          total_price: number
+          unit_price: number
         }
         Insert: {
-          id?: string | undefined
-          invoice_id: string
+          created_at?: string
           description: string
-          quantity: number
-          unit_price: number
-          total_price: number
-          tax_rate?: number | undefined
-          created_at?: string | undefined
+          id?: string
+          invoice_id: string
+          quantity?: number
+          tax_rate?: number
+          total_price?: number
+          unit_price?: number
         }
         Update: {
-          id?: string | undefined
-          invoice_id?: string | undefined
-          description?: string | undefined
-          quantity?: number | undefined
-          unit_price?: number | undefined
-          total_price?: number | undefined
-          tax_rate?: number | undefined
-          created_at?: string | undefined
+          created_at?: string
+          description?: string
+          id?: string
+          invoice_id?: string
+          quantity?: number
+          tax_rate?: number
+          total_price?: number
+          unit_price?: number
         }
         Relationships: [
           {
@@ -368,442 +770,78 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "invoices"
             referencedColumns: ["id"]
-          }
-        ]
-      }
-      attendance: {
-        Row: {
-          id: string
-          tenant_id: string
-          employee_id: string
-          site_id: string | null
-          date: string
-          clock_in: string | null
-          clock_out: string | null
-          clock_in_lat: number | null
-          clock_in_lng: number | null
-          clock_out_lat: number | null
-          clock_out_lng: number | null
-          clock_in_method: "gps" | "qr" | "manual" | "face"
-          clock_out_method: string | null
-          status: "present" | "absent" | "half_day" | "late" | "holiday" | "leave"
-          working_hours: number | null
-          overtime_hours: number
-          notes: string | null
-          approved_by: string | null
-          is_synced: boolean
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          employee_id: string
-          site_id?: string | null | undefined
-          date: string
-          clock_in?: string | null | undefined
-          clock_out?: string | null | undefined
-          clock_in_lat?: number | null | undefined
-          clock_in_lng?: number | null | undefined
-          clock_out_lat?: number | null | undefined
-          clock_out_lng?: number | null | undefined
-          clock_in_method?: "gps" | "qr" | "manual" | "face" | undefined
-          clock_out_method?: string | null | undefined
-          status?: "present" | "absent" | "half_day" | "late" | "holiday" | "leave" | undefined
-          working_hours?: number | null | undefined
-          overtime_hours?: number | undefined
-          notes?: string | null | undefined
-          approved_by?: string | null | undefined
-          is_synced?: boolean | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          employee_id?: string | undefined
-          site_id?: string | null | undefined
-          date?: string | undefined
-          clock_in?: string | null | undefined
-          clock_out?: string | null | undefined
-          clock_in_lat?: number | null | undefined
-          clock_in_lng?: number | null | undefined
-          clock_out_lat?: number | null | undefined
-          clock_out_lng?: number | null | undefined
-          clock_in_method?: "gps" | "qr" | "manual" | "face" | undefined
-          clock_out_method?: string | null | undefined
-          status?: "present" | "absent" | "half_day" | "late" | "holiday" | "leave" | undefined
-          working_hours?: number | null | undefined
-          overtime_hours?: number | undefined
-          notes?: string | null | undefined
-          approved_by?: string | null | undefined
-          is_synced?: boolean | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Relationships: [
-          {
-            foreignKeyName: "attendance_employee_id_fkey"
-            columns: ["employee_id"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          }
-        ]
-      }
-      payroll: {
-        Row: {
-          id: string
-          tenant_id: string
-          employee_id: string
-          month: number
-          year: number
-          basic_salary: number
-          present_days: number
-          absent_days: number
-          overtime_hours: number
-          overtime_amount: number
-          allowances: Json
-          deductions: Json
-          total_allowances: number
-          total_deductions: number
-          advance_deduction: number
-          net_salary: number
-          status: "draft" | "approved" | "paid"
-          payment_method: "cash" | "bank" | "cheque"
-          payment_date: string | null
-          payslip_url: string | null
-          approved_by: string | null
-          notes: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          employee_id: string
-          month: number
-          year: number
-          basic_salary: number
-          present_days?: number | undefined
-          absent_days?: number | undefined
-          overtime_hours?: number | undefined
-          overtime_amount?: number | undefined
-          allowances?: Json | undefined
-          deductions?: Json | undefined
-          total_allowances?: number | undefined
-          total_deductions?: number | undefined
-          advance_deduction?: number | undefined
-          net_salary: number
-          status?: "draft" | "approved" | "paid" | undefined
-          payment_method?: "cash" | "bank" | "cheque" | undefined
-          payment_date?: string | null | undefined
-          payslip_url?: string | null | undefined
-          approved_by?: string | null | undefined
-          notes?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          employee_id?: string | undefined
-          month?: number | undefined
-          year?: number | undefined
-          basic_salary?: number | undefined
-          present_days?: number | undefined
-          absent_days?: number | undefined
-          overtime_hours?: number | undefined
-          overtime_amount?: number | undefined
-          allowances?: Json | undefined
-          deductions?: Json | undefined
-          total_allowances?: number | undefined
-          total_deductions?: number | undefined
-          advance_deduction?: number | undefined
-          net_salary?: number | undefined
-          status?: "draft" | "approved" | "paid" | undefined
-          payment_method?: "cash" | "bank" | "cheque" | undefined
-          payment_date?: string | null | undefined
-          payslip_url?: string | null | undefined
-          approved_by?: string | null | undefined
-          notes?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Relationships: [
-          {
-            foreignKeyName: "payroll_employee_id_fkey"
-            columns: ["employee_id"]
-            isOneToOne: false
-            referencedRelation: "employees"
-            referencedColumns: ["id"]
-          }
-        ]
-      }
-      materials: {
-        Row: {
-          id: string
-          tenant_id: string
-          warehouse_id: string | null
-          category_id: string | null
-          name: string
-          code: string | null
-          description: string | null
-          unit: string
-          quantity: number
-          min_quantity: number
-          unit_cost: number
-          qr_code: string | null
-          barcode: string | null
-          is_active: boolean
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          warehouse_id?: string | null | undefined
-          category_id?: string | null | undefined
-          name: string
-          code?: string | null | undefined
-          description?: string | null | undefined
-          unit: string
-          quantity?: number | undefined
-          min_quantity?: number | undefined
-          unit_cost?: number | undefined
-          qr_code?: string | null | undefined
-          barcode?: string | null | undefined
-          is_active?: boolean | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          warehouse_id?: string | null | undefined
-          category_id?: string | null | undefined
-          name?: string | undefined
-          code?: string | null | undefined
-          description?: string | null | undefined
-          unit?: string | undefined
-          quantity?: number | undefined
-          min_quantity?: number | undefined
-          unit_cost?: number | undefined
-          qr_code?: string | null | undefined
-          barcode?: string | null | undefined
-          is_active?: boolean | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Relationships: []
-      }
-      vendors: {
-        Row: {
-          id: string
-          tenant_id: string
-          name: string
-          contact_person: string | null
-          email: string | null
-          phone: string
-          address: string | null
-          ntn: string | null
-          bank_name: string | null
-          bank_account: string | null
-          credit_limit: number
-          payment_terms: number
-          is_active: boolean
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          name: string
-          contact_person?: string | null | undefined
-          email?: string | null | undefined
-          phone: string
-          address?: string | null | undefined
-          ntn?: string | null | undefined
-          bank_name?: string | null | undefined
-          bank_account?: string | null | undefined
-          credit_limit?: number | undefined
-          payment_terms?: number | undefined
-          is_active?: boolean | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          name?: string | undefined
-          contact_person?: string | null | undefined
-          email?: string | null | undefined
-          phone?: string | undefined
-          address?: string | null | undefined
-          ntn?: string | null | undefined
-          bank_name?: string | null | undefined
-          bank_account?: string | null | undefined
-          credit_limit?: number | undefined
-          payment_terms?: number | undefined
-          is_active?: boolean | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Relationships: []
-      }
-      purchase_orders: {
-        Row: {
-          id: string
-          tenant_id: string
-          po_number: string
-          vendor_id: string
-          site_id: string | null
-          project_id: string | null
-          status: "draft" | "pending_approval" | "approved" | "ordered" | "partial" | "received" | "cancelled"
-          order_date: string
-          expected_delivery: string | null
-          subtotal: number
-          tax_amount: number
-          discount_amount: number
-          total_amount: number
-          paid_amount: number
-          notes: string | null
-          terms: string | null
-          approved_by: string | null
-          created_by: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          po_number: string
-          vendor_id: string
-          site_id?: string | null | undefined
-          project_id?: string | null | undefined
-          status?: "draft" | "pending_approval" | "approved" | "ordered" | "partial" | "received" | "cancelled" | undefined
-          order_date: string
-          expected_delivery?: string | null | undefined
-          subtotal?: number | undefined
-          tax_amount?: number | undefined
-          discount_amount?: number | undefined
-          total_amount?: number | undefined
-          paid_amount?: number | undefined
-          notes?: string | null | undefined
-          terms?: string | null | undefined
-          approved_by?: string | null | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          po_number?: string | undefined
-          vendor_id?: string | undefined
-          site_id?: string | null | undefined
-          project_id?: string | null | undefined
-          status?: "draft" | "pending_approval" | "approved" | "ordered" | "partial" | "received" | "cancelled" | undefined
-          order_date?: string | undefined
-          expected_delivery?: string | null | undefined
-          subtotal?: number | undefined
-          tax_amount?: number | undefined
-          discount_amount?: number | undefined
-          total_amount?: number | undefined
-          paid_amount?: number | undefined
-          notes?: string | null | undefined
-          terms?: string | null | undefined
-          approved_by?: string | null | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Relationships: [
-          {
-            foreignKeyName: "purchase_orders_vendor_id_fkey"
-            columns: ["vendor_id"]
-            isOneToOne: false
-            referencedRelation: "vendors"
-            referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "purchase_orders_site_id_fkey"
-            columns: ["site_id"]
-            isOneToOne: false
-            referencedRelation: "sites"
-            referencedColumns: ["id"]
-          }
         ]
       }
       invoices: {
         Row: {
-          id: string
-          tenant_id: string
-          invoice_number: string
-          client_id: string | null
-          project_id: string | null
-          type: "invoice" | "bill" | "credit_note" | "debit_note"
-          status: "draft" | "sent" | "partial" | "paid" | "overdue" | "cancelled"
-          issue_date: string
-          due_date: string | null
-          subtotal: number
-          tax_rate: number
-          tax_amount: number
-          discount_amount: number
-          total_amount: number
-          paid_amount: number
           balance: number
-          notes: string | null
-          terms: string | null
-          created_by: string | null
+          client_id: string | null
           created_at: string
+          created_by: string | null
+          discount_amount: number
+          due_date: string | null
+          id: string
+          invoice_number: string
+          issue_date: string
+          notes: string | null
+          paid_amount: number
+          project_id: string | null
+          status: string
+          subtotal: number
+          tax_amount: number
+          tax_rate: number
+          tenant_id: string
+          terms: string | null
+          total_amount: number
+          type: string
           updated_at: string
         }
         Insert: {
-          id?: string | undefined
-          tenant_id: string
+          balance?: number
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          discount_amount?: number
+          due_date?: string | null
+          id?: string
           invoice_number: string
-          client_id?: string | null | undefined
-          project_id?: string | null | undefined
-          type?: "invoice" | "bill" | "credit_note" | "debit_note" | undefined
-          status?: "draft" | "sent" | "partial" | "paid" | "overdue" | "cancelled" | undefined
           issue_date: string
-          due_date?: string | null | undefined
-          subtotal?: number | undefined
-          tax_rate?: number | undefined
-          tax_amount?: number | undefined
-          discount_amount?: number | undefined
-          total_amount?: number | undefined
-          paid_amount?: number | undefined
-          balance?: number | undefined
-          notes?: string | null | undefined
-          terms?: string | null | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
+          notes?: string | null
+          paid_amount?: number
+          project_id?: string | null
+          status?: string
+          subtotal?: number
+          tax_amount?: number
+          tax_rate?: number
+          tenant_id: string
+          terms?: string | null
+          total_amount?: number
+          type?: string
+          updated_at?: string
         }
         Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          invoice_number?: string | undefined
-          client_id?: string | null | undefined
-          project_id?: string | null | undefined
-          type?: "invoice" | "bill" | "credit_note" | "debit_note" | undefined
-          status?: "draft" | "sent" | "partial" | "paid" | "overdue" | "cancelled" | undefined
-          issue_date?: string | undefined
-          due_date?: string | null | undefined
-          subtotal?: number | undefined
-          tax_rate?: number | undefined
-          tax_amount?: number | undefined
-          discount_amount?: number | undefined
-          total_amount?: number | undefined
-          paid_amount?: number | undefined
-          balance?: number | undefined
-          notes?: string | null | undefined
-          terms?: string | null | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
+          balance?: number
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          discount_amount?: number
+          due_date?: string | null
+          id?: string
+          invoice_number?: string
+          issue_date?: string
+          notes?: string | null
+          paid_amount?: number
+          project_id?: string | null
+          status?: string
+          subtotal?: number
+          tax_amount?: number
+          tax_rate?: number
+          tenant_id?: string
+          terms?: string | null
+          total_amount?: number
+          type?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -819,66 +857,566 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
-          }
+          },
+          {
+            foreignKeyName: "invoices_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      material_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          tenant_id: string
+          unit: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          tenant_id: string
+          unit?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          tenant_id?: string
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "material_categories_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      material_requests: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          requested_by: string | null
+          site_id: string | null
+          status: string
+          tenant_id: string
+          urgency: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          requested_by?: string | null
+          site_id?: string | null
+          status?: string
+          tenant_id: string
+          urgency?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          requested_by?: string | null
+          site_id?: string | null
+          status?: string
+          tenant_id?: string
+          urgency?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "material_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "material_requests_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "material_requests_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      materials: {
+        Row: {
+          barcode: string | null
+          category_id: string | null
+          code: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          min_quantity: number
+          name: string
+          qr_code: string | null
+          quantity: number
+          tenant_id: string
+          unit: string
+          unit_cost: number
+          updated_at: string
+          warehouse_id: string | null
+        }
+        Insert: {
+          barcode?: string | null
+          category_id?: string | null
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          min_quantity?: number
+          name: string
+          qr_code?: string | null
+          quantity?: number
+          tenant_id: string
+          unit: string
+          unit_cost?: number
+          updated_at?: string
+          warehouse_id?: string | null
+        }
+        Update: {
+          barcode?: string | null
+          category_id?: string | null
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          min_quantity?: number
+          name?: string
+          qr_code?: string | null
+          quantity?: number
+          tenant_id?: string
+          unit?: string
+          unit_cost?: number
+          updated_at?: string
+          warehouse_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "materials_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "material_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "materials_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "materials_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      milestones: {
+        Row: {
+          completion_date: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          name: string
+          progress: number
+          project_id: string
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          completion_date?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          name: string
+          progress?: number
+          project_id: string
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          completion_date?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          name?: string
+          progress?: number
+          project_id?: string
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "milestones_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "milestones_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          category: string | null
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          reference_id: string | null
+          tenant_id: string
+          title: string
+          type: string
+          user_id: string | null
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          reference_id?: string | null
+          tenant_id: string
+          title: string
+          type?: string
+          user_id?: string | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          reference_id?: string | null
+          tenant_id?: string
+          title?: string
+          type?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          invoice_id: string | null
+          notes: string | null
+          payment_date: string
+          payment_method: string
+          po_id: string | null
+          reference_no: string | null
+          tenant_id: string
+          type: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_id?: string | null
+          notes?: string | null
+          payment_date: string
+          payment_method: string
+          po_id?: string | null
+          reference_no?: string | null
+          tenant_id: string
+          type: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_id?: string | null
+          notes?: string | null
+          payment_date?: string
+          payment_method?: string
+          po_id?: string | null
+          reference_no?: string | null
+          tenant_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_po_id_fkey"
+            columns: ["po_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll: {
+        Row: {
+          absent_days: number
+          advance_deduction: number
+          allowances: Json
+          approved_by: string | null
+          basic_salary: number
+          created_at: string
+          deductions: Json
+          employee_id: string
+          id: string
+          month: number
+          net_salary: number
+          notes: string | null
+          overtime_amount: number
+          overtime_hours: number
+          payment_date: string | null
+          payment_method: string
+          payslip_url: string | null
+          present_days: number
+          status: string
+          tenant_id: string
+          total_allowances: number
+          total_deductions: number
+          updated_at: string
+          year: number
+        }
+        Insert: {
+          absent_days?: number
+          advance_deduction?: number
+          allowances?: Json
+          approved_by?: string | null
+          basic_salary: number
+          created_at?: string
+          deductions?: Json
+          employee_id: string
+          id?: string
+          month: number
+          net_salary: number
+          notes?: string | null
+          overtime_amount?: number
+          overtime_hours?: number
+          payment_date?: string | null
+          payment_method?: string
+          payslip_url?: string | null
+          present_days?: number
+          status?: string
+          tenant_id: string
+          total_allowances?: number
+          total_deductions?: number
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          absent_days?: number
+          advance_deduction?: number
+          allowances?: Json
+          approved_by?: string | null
+          basic_salary?: number
+          created_at?: string
+          deductions?: Json
+          employee_id?: string
+          id?: string
+          month?: number
+          net_salary?: number
+          notes?: string | null
+          overtime_amount?: number
+          overtime_hours?: number
+          payment_date?: string | null
+          payment_method?: string
+          payslip_url?: string | null
+          present_days?: number
+          status?: string
+          tenant_id?: string
+          total_allowances?: number
+          total_deductions?: number
+          updated_at?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string
+          employee_id: string | null
+          full_name: string
+          id: string
+          is_active: boolean
+          last_login_at: string | null
+          phone: string | null
+          role: string
+          tenant_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email: string
+          employee_id?: string | null
+          full_name: string
+          id: string
+          is_active?: boolean
+          last_login_at?: string | null
+          phone?: string | null
+          role?: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string
+          employee_id?: string | null
+          full_name?: string
+          id?: string
+          is_active?: boolean
+          last_login_at?: string | null
+          phone?: string | null
+          role?: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
         ]
       }
       projects: {
         Row: {
-          id: string
-          tenant_id: string
-          client_id: string | null
-          site_id: string | null
-          name: string
-          code: string | null
-          description: string | null
-          status: "planning" | "active" | "on_hold" | "completed" | "cancelled"
-          start_date: string | null
-          end_date: string | null
-          contract_value: number
-          budget: number
           actual_cost: number
-          progress_percentage: number
-          manager_id: string | null
+          budget: number
+          client_id: string | null
+          code: string | null
+          contract_value: number
           created_at: string
+          description: string | null
+          end_date: string | null
+          id: string
+          manager_id: string | null
+          name: string
+          progress_percentage: number
+          site_id: string | null
+          start_date: string | null
+          status: string
+          tenant_id: string
           updated_at: string
         }
         Insert: {
-          id?: string | undefined
-          tenant_id: string
-          client_id?: string | null | undefined
-          site_id?: string | null | undefined
+          actual_cost?: number
+          budget?: number
+          client_id?: string | null
+          code?: string | null
+          contract_value?: number
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          manager_id?: string | null
           name: string
-          code?: string | null | undefined
-          description?: string | null | undefined
-          status?: "planning" | "active" | "on_hold" | "completed" | "cancelled" | undefined
-          start_date?: string | null | undefined
-          end_date?: string | null | undefined
-          contract_value?: number | undefined
-          budget?: number | undefined
-          actual_cost?: number | undefined
-          progress_percentage?: number | undefined
-          manager_id?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
+          progress_percentage?: number
+          site_id?: string | null
+          start_date?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
         }
         Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          client_id?: string | null | undefined
-          site_id?: string | null | undefined
-          name?: string | undefined
-          code?: string | null | undefined
-          description?: string | null | undefined
-          status?: "planning" | "active" | "on_hold" | "completed" | "cancelled" | undefined
-          start_date?: string | null | undefined
-          end_date?: string | null | undefined
-          contract_value?: number | undefined
-          budget?: number | undefined
-          actual_cost?: number | undefined
-          progress_percentage?: number | undefined
-          manager_id?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
+          actual_cost?: number
+          budget?: number
+          client_id?: string | null
+          code?: string | null
+          contract_value?: number
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          manager_id?: string | null
+          name?: string
+          progress_percentage?: number
+          site_id?: string | null
+          start_date?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -894,510 +1432,514 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "sites"
             referencedColumns: ["id"]
-          }
+          },
+          {
+            foreignKeyName: "projects_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_orders: {
+        Row: {
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          discount_amount: number
+          expected_delivery: string | null
+          id: string
+          notes: string | null
+          order_date: string
+          paid_amount: number
+          po_number: string
+          project_id: string | null
+          site_id: string | null
+          status: string
+          subtotal: number
+          tax_amount: number
+          tenant_id: string
+          terms: string | null
+          total_amount: number
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          discount_amount?: number
+          expected_delivery?: string | null
+          id?: string
+          notes?: string | null
+          order_date: string
+          paid_amount?: number
+          po_number: string
+          project_id?: string | null
+          site_id?: string | null
+          status?: string
+          subtotal?: number
+          tax_amount?: number
+          tenant_id: string
+          terms?: string | null
+          total_amount?: number
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          discount_amount?: number
+          expected_delivery?: string | null
+          id?: string
+          notes?: string | null
+          order_date?: string
+          paid_amount?: number
+          po_number?: string
+          project_id?: string | null
+          site_id?: string | null
+          status?: string
+          subtotal?: number
+          tax_amount?: number
+          tenant_id?: string
+          terms?: string | null
+          total_amount?: number
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      salary_advances: {
+        Row: {
+          amount: number
+          amount_per_month: number | null
+          approved_by: string | null
+          created_at: string
+          employee_id: string
+          id: string
+          reason: string | null
+          repayment_months: number
+          request_date: string
+          status: string
+          tenant_id: string
+          total_repaid: number
+        }
+        Insert: {
+          amount: number
+          amount_per_month?: number | null
+          approved_by?: string | null
+          created_at?: string
+          employee_id: string
+          id?: string
+          reason?: string | null
+          repayment_months?: number
+          request_date?: string
+          status?: string
+          tenant_id: string
+          total_repaid?: number
+        }
+        Update: {
+          amount?: number
+          amount_per_month?: number | null
+          approved_by?: string | null
+          created_at?: string
+          employee_id?: string
+          id?: string
+          reason?: string | null
+          repayment_months?: number
+          request_date?: string
+          status?: string
+          tenant_id?: string
+          total_repaid?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salary_advances_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salary_advances_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
         ]
       }
       sites: {
         Row: {
-          id: string
-          tenant_id: string
-          name: string
-          location: string | null
-          latitude: number | null
-          longitude: number | null
-          radius_meters: number
-          manager_id: string | null
-          status: "active" | "completed" | "on_hold"
-          start_date: string | null
-          end_date: string | null
           created_at: string
+          end_date: string | null
+          id: string
+          latitude: number | null
+          location: string | null
+          longitude: number | null
+          manager_id: string | null
+          name: string
+          radius_meters: number
+          start_date: string | null
+          status: string
+          tenant_id: string
           updated_at: string
         }
         Insert: {
-          id?: string | undefined
-          tenant_id: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          latitude?: number | null
+          location?: string | null
+          longitude?: number | null
+          manager_id?: string | null
           name: string
-          location?: string | null | undefined
-          latitude?: number | null | undefined
-          longitude?: number | null | undefined
-          radius_meters?: number | undefined
-          manager_id?: string | null | undefined
-          status?: "active" | "completed" | "on_hold" | undefined
-          start_date?: string | null | undefined
-          end_date?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
+          radius_meters?: number
+          start_date?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
         }
         Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          name?: string | undefined
-          location?: string | null | undefined
-          latitude?: number | null | undefined
-          longitude?: number | null | undefined
-          radius_meters?: number | undefined
-          manager_id?: string | null | undefined
-          status?: "active" | "completed" | "on_hold" | undefined
-          start_date?: string | null | undefined
-          end_date?: string | null | undefined
-          created_at?: string | undefined
-          updated_at?: string | undefined
-        }
-        Relationships: []
-      }
-      warehouses: {
-        Row: {
-          id: string
-          tenant_id: string
-          name: string
-          location: string | null
-          site_id: string | null
-          manager_id: string | null
-          is_active: boolean
-          created_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          name: string
-          location?: string | null | undefined
-          site_id?: string | null | undefined
-          manager_id?: string | null | undefined
-          is_active?: boolean | undefined
-          created_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          name?: string | undefined
-          location?: string | null | undefined
-          site_id?: string | null | undefined
-          manager_id?: string | null | undefined
-          is_active?: boolean | undefined
-          created_at?: string | undefined
-        }
-        Relationships: []
-      }
-      notifications: {
-        Row: {
-          id: string
-          tenant_id: string
-          user_id: string | null
-          title: string
-          message: string
-          type: "info" | "success" | "warning" | "error"
-          category: string | null
-          reference_id: string | null
-          is_read: boolean
-          created_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          user_id?: string | null | undefined
-          title: string
-          message: string
-          type?: "info" | "success" | "warning" | "error" | undefined
-          category?: string | null | undefined
-          reference_id?: string | null | undefined
-          is_read?: boolean | undefined
-          created_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          user_id?: string | null | undefined
-          title?: string | undefined
-          message?: string | undefined
-          type?: "info" | "success" | "warning" | "error" | undefined
-          category?: string | null | undefined
-          reference_id?: string | null | undefined
-          is_read?: boolean | undefined
-          created_at?: string | undefined
-        }
-        Relationships: []
-      }
-      activity_logs: {
-        Row: {
-          id: string
-          tenant_id: string | null
-          user_id: string | null
-          action: string
-          resource_type: string | null
-          resource_id: string | null
-          old_data: Json
-          new_data: Json
-          ip_address: string | null
-          user_agent: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id?: string | null | undefined
-          user_id?: string | null | undefined
-          action: string
-          resource_type?: string | null | undefined
-          resource_id?: string | null | undefined
-          old_data?: Json | undefined
-          new_data?: Json | undefined
-          ip_address?: string | null | undefined
-          user_agent?: string | null | undefined
-          created_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | null | undefined
-          user_id?: string | null | undefined
-          action?: string | undefined
-          resource_type?: string | null | undefined
-          resource_id?: string | null | undefined
-          old_data?: Json | undefined
-          new_data?: Json | undefined
-          ip_address?: string | null | undefined
-          user_agent?: string | null | undefined
-          created_at?: string | undefined
-        }
-        Relationships: []
-      }
-      stock_movements: {
-        Row: {
-          id: string
-          tenant_id: string
-          material_id: string
-          warehouse_id: string | null
-          site_id: string | null
-          type: "stock_in" | "stock_out" | "transfer" | "damage" | "return" | "adjustment"
-          quantity: number
-          unit_cost: number | null
-          reference_no: string | null
-          notes: string | null
-          created_by: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          material_id: string
-          warehouse_id?: string | null | undefined
-          site_id?: string | null | undefined
-          type: "stock_in" | "stock_out" | "transfer" | "damage" | "return" | "adjustment"
-          quantity: number
-          unit_cost?: number | null | undefined
-          reference_no?: string | null | undefined
-          notes?: string | null | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          material_id?: string | undefined
-          warehouse_id?: string | null | undefined
-          site_id?: string | null | undefined
-          type?: "stock_in" | "stock_out" | "transfer" | "damage" | "return" | "adjustment" | undefined
-          quantity?: number | undefined
-          unit_cost?: number | null | undefined
-          reference_no?: string | null | undefined
-          notes?: string | null | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
-        }
-        Relationships: []
-      }
-      payments: {
-        Row: {
-          id: string
-          tenant_id: string
-          invoice_id: string | null
-          po_id: string | null
-          type: "received" | "made" | "advance" | "refund"
-          amount: number
-          payment_date: string
-          payment_method: "cash" | "bank" | "cheque" | "online"
-          reference_no: string | null
-          notes: string | null
-          created_by: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          invoice_id?: string | null | undefined
-          po_id?: string | null | undefined
-          type: "received" | "made" | "advance" | "refund"
-          amount: number
-          payment_date: string
-          payment_method: "cash" | "bank" | "cheque" | "online"
-          reference_no?: string | null | undefined
-          notes?: string | null | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          invoice_id?: string | null | undefined
-          po_id?: string | null | undefined
-          type?: "received" | "made" | "advance" | "refund" | undefined
-          amount?: number | undefined
-          payment_date?: string | undefined
-          payment_method?: "cash" | "bank" | "cheque" | "online" | undefined
-          reference_no?: string | null | undefined
-          notes?: string | null | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          latitude?: number | null
+          location?: string | null
+          longitude?: number | null
+          manager_id?: string | null
+          name?: string
+          radius_meters?: number
+          start_date?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "payments_invoice_id_fkey"
-            columns: ["invoice_id"]
+            foreignKeyName: "sites_tenant_id_fkey"
+            columns: ["tenant_id"]
             isOneToOne: false
-            referencedRelation: "invoices"
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
-          }
+          },
         ]
       }
-      boq_items: {
+      stock_movements: {
         Row: {
+          created_at: string
+          created_by: string | null
           id: string
-          tenant_id: string
-          project_id: string
-          item_no: string | null
-          description: string
-          unit: string
+          material_id: string
+          notes: string | null
           quantity: number
-          unit_rate: number
-          total_amount: number
-          actual_quantity: number
-          actual_amount: number
-          category: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          project_id: string
-          item_no?: string | null | undefined
-          description: string
-          unit: string
-          quantity?: number | undefined
-          unit_rate?: number | undefined
-          total_amount?: number | undefined
-          actual_quantity?: number | undefined
-          actual_amount?: number | undefined
-          category?: string | null | undefined
-          created_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          project_id?: string | undefined
-          item_no?: string | null | undefined
-          description?: string | undefined
-          unit?: string | undefined
-          quantity?: number | undefined
-          unit_rate?: number | undefined
-          total_amount?: number | undefined
-          actual_quantity?: number | undefined
-          actual_amount?: number | undefined
-          category?: string | null | undefined
-          created_at?: string | undefined
-        }
-        Relationships: []
-      }
-      milestones: {
-        Row: {
-          id: string
-          tenant_id: string
-          project_id: string
-          name: string
-          description: string | null
-          due_date: string | null
-          completion_date: string | null
-          status: "pending" | "in_progress" | "completed" | "delayed"
-          progress: number
-          created_at: string
-        }
-        Insert: {
-          id?: string | undefined
-          tenant_id: string
-          project_id: string
-          name: string
-          description?: string | null | undefined
-          due_date?: string | null | undefined
-          completion_date?: string | null | undefined
-          status?: "pending" | "in_progress" | "completed" | "delayed" | undefined
-          progress?: number | undefined
-          created_at?: string | undefined
-        }
-        Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          project_id?: string | undefined
-          name?: string | undefined
-          description?: string | null | undefined
-          due_date?: string | null | undefined
-          completion_date?: string | null | undefined
-          status?: "pending" | "in_progress" | "completed" | "delayed" | undefined
-          progress?: number | undefined
-          created_at?: string | undefined
-        }
-        Relationships: []
-      }
-      daily_progress: {
-        Row: {
-          id: string
-          tenant_id: string
-          project_id: string
+          reference_no: string | null
           site_id: string | null
-          date: string
-          work_done: string | null
-          progress_percentage: number
-          weather: string | null
-          workers_count: number
-          issues: string | null
-          photos: Json
-          created_by: string | null
-          created_at: string
+          tenant_id: string
+          type: string
+          unit_cost: number | null
+          warehouse_id: string | null
         }
         Insert: {
-          id?: string | undefined
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          material_id: string
+          notes?: string | null
+          quantity: number
+          reference_no?: string | null
+          site_id?: string | null
           tenant_id: string
-          project_id: string
-          site_id?: string | null | undefined
-          date: string
-          work_done?: string | null | undefined
-          progress_percentage?: number | undefined
-          weather?: string | null | undefined
-          workers_count?: number | undefined
-          issues?: string | null | undefined
-          photos?: Json | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
+          type: string
+          unit_cost?: number | null
+          warehouse_id?: string | null
         }
         Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          project_id?: string | undefined
-          site_id?: string | null | undefined
-          date?: string | undefined
-          work_done?: string | null | undefined
-          progress_percentage?: number | undefined
-          weather?: string | null | undefined
-          workers_count?: number | undefined
-          issues?: string | null | undefined
-          photos?: Json | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          material_id?: string
+          notes?: string | null
+          quantity?: number
+          reference_no?: string | null
+          site_id?: string | null
+          tenant_id?: string
+          type?: string
+          unit_cost?: number | null
+          warehouse_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
-      clients: {
+      tenants: {
         Row: {
-          id: string
-          tenant_id: string
-          name: string
-          contact_person: string | null
-          email: string | null
-          phone: string | null
           address: string | null
-          ntn: string | null
-          credit_limit: number
-          is_active: boolean
           created_at: string
+          email: string
+          id: string
+          logo_url: string | null
+          max_employees: number
+          name: string
+          phone: string | null
+          settings: Json
+          slug: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          subscription_ends_at: string | null
+          subscription_plan: string
+          subscription_status: string
+          trial_ends_at: string | null
+          updated_at: string
         }
         Insert: {
-          id?: string | undefined
-          tenant_id: string
+          address?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          logo_url?: string | null
+          max_employees?: number
           name: string
-          contact_person?: string | null | undefined
-          email?: string | null | undefined
-          phone?: string | null | undefined
-          address?: string | null | undefined
-          ntn?: string | null | undefined
-          credit_limit?: number | undefined
-          is_active?: boolean | undefined
-          created_at?: string | undefined
+          phone?: string | null
+          settings?: Json
+          slug: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_ends_at?: string | null
+          subscription_plan?: string
+          subscription_status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
         }
         Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          name?: string | undefined
-          contact_person?: string | null | undefined
-          email?: string | null | undefined
-          phone?: string | null | undefined
-          address?: string | null | undefined
-          ntn?: string | null | undefined
-          credit_limit?: number | undefined
-          is_active?: boolean | undefined
-          created_at?: string | undefined
+          address?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          logo_url?: string | null
+          max_employees?: number
+          name?: string
+          phone?: string | null
+          settings?: Json
+          slug?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_ends_at?: string | null
+          subscription_plan?: string
+          subscription_status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
-      expenses: {
+      vendors: {
         Row: {
-          id: string
-          tenant_id: string
-          project_id: string | null
-          site_id: string | null
-          category: string
-          description: string
-          amount: number
-          expense_date: string
-          payment_method: string
-          receipt_url: string | null
-          approved_by: string | null
-          status: "pending" | "approved" | "rejected"
-          created_by: string | null
+          address: string | null
+          bank_account: string | null
+          bank_name: string | null
+          contact_person: string | null
           created_at: string
+          credit_limit: number
+          email: string | null
+          id: string
+          is_active: boolean
+          name: string
+          ntn: string | null
+          payment_terms: number
+          phone: string
+          tenant_id: string
+          updated_at: string
         }
         Insert: {
-          id?: string | undefined
+          address?: string | null
+          bank_account?: string | null
+          bank_name?: string | null
+          contact_person?: string | null
+          created_at?: string
+          credit_limit?: number
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          ntn?: string | null
+          payment_terms?: number
+          phone: string
           tenant_id: string
-          project_id?: string | null | undefined
-          site_id?: string | null | undefined
-          category: string
-          description: string
-          amount: number
-          expense_date: string
-          payment_method: string
-          receipt_url?: string | null | undefined
-          approved_by?: string | null | undefined
-          status?: "pending" | "approved" | "rejected" | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
+          updated_at?: string
         }
         Update: {
-          id?: string | undefined
-          tenant_id?: string | undefined
-          project_id?: string | null | undefined
-          site_id?: string | null | undefined
-          category?: string | undefined
-          description?: string | undefined
-          amount?: number | undefined
-          expense_date?: string | undefined
-          payment_method?: string | undefined
-          receipt_url?: string | null | undefined
-          approved_by?: string | null | undefined
-          status?: "pending" | "approved" | "rejected" | undefined
-          created_by?: string | null | undefined
-          created_at?: string | undefined
+          address?: string | null
+          bank_account?: string | null
+          bank_name?: string | null
+          contact_person?: string | null
+          created_at?: string
+          credit_limit?: number
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          ntn?: string | null
+          payment_terms?: number
+          phone?: string
+          tenant_id?: string
+          updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "vendors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      warehouses: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          location: string | null
+          manager_id: string | null
+          name: string
+          site_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          location?: string | null
+          manager_id?: string | null
+          name: string
+          site_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          location?: string | null
+          manager_id?: string | null
+          name?: string
+          site_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warehouses_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warehouses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      create_portal_user:
+        | {
+            Args: {
+              p_email?: string
+              p_employee_id?: string
+              p_full_name: string
+              p_password: string
+              p_phone: string
+              p_role?: string
+              p_tenant_id?: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_email?: string
+              p_employee_id?: string
+              p_full_name: string
+              p_password: string
+              p_phone: string
+              p_role?: string
+              p_tenant_id?: string
+            }
+            Returns: Json
+          }
+      get_email_by_phone: { Args: { p_phone: string }; Returns: string }
+      get_tenant_id: { Args: never; Returns: string }
       register_company: {
         Args: {
-          p_user_id:   string
+          p_company: string
+          p_email: string
           p_full_name: string
-          p_email:     string
-          p_phone:     string
-          p_company:   string
-          p_slug:      string
+          p_phone: string
+          p_slug: string
+          p_user_id: string
         }
         Returns: string
       }
@@ -1411,58 +1953,125 @@ export type Database = {
   }
 }
 
-// Named types for component use
-export type Tenant = Database["public"]["Tables"]["tenants"]["Row"]
-export type Profile = Database["public"]["Tables"]["profiles"]["Row"]
-export type Employee = Database["public"]["Tables"]["employees"]["Row"]
-export type Attendance = Database["public"]["Tables"]["attendance"]["Row"]
-export type Payroll = Database["public"]["Tables"]["payroll"]["Row"]
-export type Material = Database["public"]["Tables"]["materials"]["Row"]
-export type Vendor = Database["public"]["Tables"]["vendors"]["Row"]
-export type PurchaseOrder = Database["public"]["Tables"]["purchase_orders"]["Row"]
-export type Invoice = Database["public"]["Tables"]["invoices"]["Row"]
-export type Project = Database["public"]["Tables"]["projects"]["Row"]
-export type Site = Database["public"]["Tables"]["sites"]["Row"]
-export type Warehouse = Database["public"]["Tables"]["warehouses"]["Row"]
-export type Notification = Database["public"]["Tables"]["notifications"]["Row"]
-export type ActivityLog = Database["public"]["Tables"]["activity_logs"]["Row"]
-export type StockMovement = Database["public"]["Tables"]["stock_movements"]["Row"]
-export type Payment = Database["public"]["Tables"]["payments"]["Row"]
-export type BOQItem = Database["public"]["Tables"]["boq_items"]["Row"]
-export type Milestone = Database["public"]["Tables"]["milestones"]["Row"]
-export type DailyProgress = Database["public"]["Tables"]["daily_progress"]["Row"]
-export type Client = Database["public"]["Tables"]["clients"]["Row"]
-export type Expense = Database["public"]["Tables"]["expenses"]["Row"]
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-export type Department = {
-  id: string
-  tenant_id: string
-  name: string
-  description: string | null
-  manager_id: string | null
-  created_at: string
-}
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
-export type SalaryAdvance = {
-  id: string
-  tenant_id: string
-  employee_id: string
-  amount: number
-  reason: string | null
-  request_date: string
-  status: "pending" | "approved" | "rejected" | "paid"
-  approved_by: string | null
-  repayment_months: number
-  amount_per_month: number | null
-  total_repaid: number
-  created_at: string
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
 }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
 
-export type MaterialCategory = {
-  id: string
-  tenant_id: string
-  name: string
-  description: string | null
-  unit: string
-  created_at: string
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
 }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

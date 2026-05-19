@@ -23,7 +23,8 @@ export type Feature =
   | "warehouses"
   | "procurement"
   | "finance"
-  | "advanced_reports";
+  | "advanced_reports"
+  | "monitor";
 
 /** Hierarchy — index position determines "higher than" comparisons */
 export const PLAN_ORDER: SubscriptionPlan[] = [
@@ -71,6 +72,7 @@ export const FEATURE_CONFIG: Record<
   projects:        { requiredPlan: "starter",      label: "Projects",         route: "/projects" },
   clients:         { requiredPlan: "starter",      label: "Clients",          route: "/clients" },
   reports:         { requiredPlan: "starter",      label: "Reports",          route: "/reports" },
+  monitor:         { requiredPlan: "starter",      label: "Field Monitor",    route: "/monitor" },
 
   // ── Professional ─────────────────────────────────────────────────
   warehouses:      { requiredPlan: "professional", label: "Warehouses",       route: "/warehouses" },
@@ -86,16 +88,16 @@ export const PLAN_FEATURES: Record<SubscriptionPlan, Feature[]> = {
   ],
   starter: [
     "dashboard", "employees", "attendance", "settings",
-    "sites", "payroll", "inventory", "projects", "clients", "reports",
+    "sites", "payroll", "inventory", "projects", "clients", "reports", "monitor",
   ],
   professional: [
     "dashboard", "employees", "attendance", "settings",
-    "sites", "payroll", "inventory", "projects", "clients", "reports",
+    "sites", "payroll", "inventory", "projects", "clients", "reports", "monitor",
     "warehouses", "procurement", "finance", "advanced_reports",
   ],
   enterprise: [
     "dashboard", "employees", "attendance", "settings",
-    "sites", "payroll", "inventory", "projects", "clients", "reports",
+    "sites", "payroll", "inventory", "projects", "clients", "reports", "monitor",
     "warehouses", "procurement", "finance", "advanced_reports",
   ],
 };

@@ -6,6 +6,7 @@ import { CompanySettings } from "@/components/settings/CompanySettings";
 import { UserSettings } from "@/components/settings/UserSettings";
 import { BillingSettings } from "@/components/settings/BillingSettings";
 import { NotificationSettings } from "@/components/settings/NotificationSettings";
+import { TeamSettings } from "@/components/settings/TeamSettings";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function SettingsPage() {
@@ -24,11 +25,13 @@ export default function SettingsPage() {
         <TabsList>
           <TabsTrigger value="profile">Profile</TabsTrigger>
           {isAdmin() && <TabsTrigger value="company">Company</TabsTrigger>}
+          {isAdmin() && <TabsTrigger value="team">Team</TabsTrigger>}
           <TabsTrigger value="billing">Billing</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
         </TabsList>
         <TabsContent value="profile" className="mt-4"><UserSettings /></TabsContent>
         {isAdmin() && <TabsContent value="company" className="mt-4"><CompanySettings /></TabsContent>}
+        {isAdmin() && <TabsContent value="team" className="mt-4"><TeamSettings /></TabsContent>}
         <TabsContent value="billing" className="mt-4"><BillingSettings /></TabsContent>
         <TabsContent value="notifications" className="mt-4"><NotificationSettings /></TabsContent>
       </Tabs>

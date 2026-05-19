@@ -152,6 +152,23 @@ export function useAttendance() {
     }
   }, [supabase]);
 
+  const resumeWork = useCallback(async (attendanceId: string) => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("attendance")
+        .update({ clock_out: null, clock_out_lat: null, clock_out_lng: null, working_hours: null })
+        .eq("id", attendanceId)
+        .select()
+        .single();
+      if (error) { toast.error("Failed to resume: " + error.message); return null; }
+      toast.success("Work resumed!");
+      return data as Attendance;
+    } finally {
+      setLoading(false);
+    }
+  }, [supabase]);
+
   const getTodayAttendance = useCallback(async (employeeId: string) => {
     const today = new Date().toISOString().split("T")[0];
     const { data } = await supabase
@@ -164,5 +181,5 @@ export function useAttendance() {
     return data as Attendance | null;
   }, [supabase, tenantId]);
 
-  return { clockIn, clockOut, getTodayAttendance, loading, currentUser: profile };
+  return { clockIn, clockOut, resumeWork, getTodayAttendance, loading, currentUser: profile };
 }

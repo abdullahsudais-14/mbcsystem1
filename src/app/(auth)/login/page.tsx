@@ -2,94 +2,135 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Mail, Lock } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { loginSchema, type LoginInput } from "@/lib/validations";
-import { useAuth } from "@/hooks/useAuth";
+import { Users, LayoutDashboard, ShieldCheck, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 
+const DEMO_ACCOUNTS = {
+  employee:   { email: "demo.employee@buildcore.com",   password: "demo@1234", dest: "/employee" },
+  admin:      { email: "demo.admin@buildcore.com",      password: "demo@1234", dest: "/dashboard" },
+  superadmin: { email: "demo.superadmin@buildcore.com", password: "demo@1234", dest: "/superadmin/dashboard" },
+} as const;
+
+const PORTALS = [
+  {
+    key: "employee" as const,
+    icon: Users,
+    label: "Employee",
+    sub: "Clock in/out · Attendance · Salary",
+    iconBg: "bg-orange-500",
+    border: "border-orange-200 hover:border-orange-400",
+    bg: "hover:bg-orange-50",
+    badge: "bg-orange-100 text-orange-600",
+    loadingColor: "text-orange-500",
+  },
+  {
+    key: "admin" as const,
+    icon: LayoutDashboard,
+    label: "Admin",
+    sub: "Dashboard · Payroll · Projects · Reports",
+    iconBg: "bg-slate-700",
+    border: "border-slate-200 hover:border-slate-500",
+    bg: "hover:bg-slate-50",
+    badge: "bg-slate-100 text-slate-700",
+    loadingColor: "text-slate-600",
+  },
+  {
+    key: "superadmin" as const,
+    icon: ShieldCheck,
+    label: "Super Admin",
+    sub: "Tenants · Billing · System settings",
+    iconBg: "bg-purple-600",
+    border: "border-purple-200 hover:border-purple-500",
+    bg: "hover:bg-purple-50",
+    badge: "bg-purple-100 text-purple-700",
+    loadingColor: "text-purple-600",
+  },
+] as const;
+
 export default function LoginPage() {
-  const [showPassword, setShowPassword] = useState(false);
-  const { signIn, loading } = useAuth();
-  const router = useRouter();
+  const [launching, setLaunching] = useState<string | null>(null);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginInput>({
-    resolver: zodResolver(loginSchema),
-  });
+  const launch = async (key: keyof typeof DEMO_ACCOUNTS) => {
+    setLaunching(key);
+    try {
+      const supabase = createClient();
+      const demo = DEMO_ACCOUNTS[key];
 
-  const onSubmit = async (data: LoginInput) => {
-    const { error } = await signIn(data.email, data.password);
-    if (error) {
-      toast.error(error.message || "Login failed. Please check your credentials.");
-    } else {
-      toast.success("Welcome back!");
-      router.push("/dashboard");
+      const { error } = await supabase.auth.signInWithPassword({
+        email: demo.email,
+        password: demo.password,
+      });
+
+      if (error) {
+        toast.error("Launch failed: " + error.message);
+        setLaunching(null);
+        return;
+      }
+
+      // Hard navigate so the new page reads the session from storage cleanly
+      window.location.href = demo.dest;
+    } catch (err) {
+      toast.error("Unexpected error. Please try again.");
+      setLaunching(null);
     }
   };
 
   return (
-    <Card className="shadow-2xl border-slate-700 bg-white">
-      <CardHeader className="text-center pb-2">
-        <CardTitle className="text-xl">Sign In</CardTitle>
-        <CardDescription>Enter your credentials to access your account</CardDescription>
-      </CardHeader>
-      <CardContent className="pt-4">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Email Address</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="you@company.com"
-              leftIcon={<Mail className="h-4 w-4" />}
-              {...register("email")}
-            />
-            {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
-          </div>
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="text-center">
+        <h1 className="text-xl font-bold text-white">Choose Interface</h1>
+        <p className="text-sm text-slate-400 mt-1">Select a role to launch its dashboard directly</p>
+      </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="••••••••"
-              leftIcon={<Lock className="h-4 w-4" />}
-              rightIcon={
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="hover:text-slate-700">
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              }
-              {...register("password")}
-            />
-            {errors.password && <p className="text-xs text-red-500">{errors.password.message}</p>}
-          </div>
+      {/* Launch cards */}
+      <div className="space-y-3">
+        {PORTALS.map(({ key, icon: Icon, label, sub, iconBg, border, bg, badge, loadingColor }) => {
+          const isLoading = launching === key;
+          return (
+            <button
+              key={key}
+              onClick={() => launch(key)}
+              disabled={!!launching}
+              className={cn(
+                "w-full group flex items-center gap-4 px-4 py-4 rounded-2xl border-2 bg-white transition-all duration-150 text-left",
+                border, bg,
+                launching && !isLoading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+              )}
+            >
+              {/* Icon */}
+              <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm", iconBg)}>
+                <Icon className="h-5 w-5 text-white" />
+              </div>
 
-          <div className="flex items-center justify-between">
-            <Link href="/forgot-password" className="text-xs text-orange-500 hover:underline">
-              Forgot password?
-            </Link>
-          </div>
+              {/* Text */}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-slate-800 leading-tight">{label}</p>
+                <p className="text-xs text-slate-400 mt-0.5">{sub}</p>
+              </div>
 
-          <Button type="submit" className="w-full" loading={loading}>
-            Sign In
-          </Button>
-        </form>
+              {/* Badge / Loader */}
+              {isLoading ? (
+                <Loader2 className={cn("h-5 w-5 animate-spin flex-shrink-0", loadingColor)} />
+              ) : (
+                <span className={cn("text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0", badge)}>
+                  Launch →
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
 
-        <div className="mt-4 text-center">
-          <p className="text-sm text-slate-500">
-            Don&apos;t have an account?{" "}
-            <Link href="/register" className="text-orange-500 hover:underline font-medium">
-              Register your company
-            </Link>
-          </p>
-        </div>
-      </CardContent>
-    </Card>
+      {/* Register link */}
+      <p className="text-center text-sm text-slate-400">
+        Don&apos;t have an account?{" "}
+        <Link href="/register" className="text-orange-400 hover:text-orange-300 font-medium">
+          Register your company
+        </Link>
+      </p>
+    </div>
   );
 }
