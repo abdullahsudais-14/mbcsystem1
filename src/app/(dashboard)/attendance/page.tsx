@@ -4,7 +4,7 @@ import { AttendanceReport } from "@/components/attendance/AttendanceReport";
 import { AttendanceCalendar } from "@/components/attendance/AttendanceCalendar";
 import { QRScanner } from "@/components/attendance/QRScanner";
 
-export const metadata = { title: "Attendance - BuildCore Pro" };
+export const metadata = { title: "Attendance - MBC System" };
 
 export default function AttendancePage() {
   return (

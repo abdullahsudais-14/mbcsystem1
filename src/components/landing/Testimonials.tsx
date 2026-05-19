@@ -5,7 +5,7 @@ const testimonials = [
     name: "Ahmed Khan",
     company: "Khan Construction",
     role: "CEO",
-    text: "BuildCore Pro transformed how we manage our 200+ workers across 8 sites. Attendance tracking alone saved us 20% on payroll disputes.",
+    text: "MBC System transformed how we manage our 200+ workers across 8 sites. Attendance tracking alone saved us 20% on payroll disputes.",
     rating: 5,
   },
   {
@@ -30,7 +30,7 @@ export function Testimonials() {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-slate-900 mb-4">Trusted by Construction Companies</h2>
-          <p className="text-lg text-slate-600">Join hundreds of contractors already using BuildCore Pro</p>
+          <p className="text-lg text-slate-600">Join hundreds of contractors already using MBC System</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

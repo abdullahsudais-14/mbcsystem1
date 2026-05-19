@@ -11,7 +11,7 @@ export function Footer() {
               <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
                 <HardHat className="h-5 w-5 text-white" />
               </div>
-              <span className="font-bold text-white">BuildCore Pro</span>
+              <span className="font-bold text-white">MBC System</span>
             </Link>
             <p className="text-sm">Smart ERP for construction companies. Manage everything from one platform.</p>
           </div>
@@ -41,7 +41,7 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t border-slate-800 pt-6 text-center text-sm">
-          <p>© {new Date().getFullYear()} BuildCore Pro. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} MBC System. All rights reserved.</p>
         </div>
       </div>
     </footer>

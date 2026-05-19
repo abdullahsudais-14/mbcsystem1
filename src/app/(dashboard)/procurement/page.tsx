@@ -5,7 +5,7 @@ import { GRNForm } from "@/components/procurement/GRNForm";
 import { ApprovalWorkflow } from "@/components/procurement/ApprovalWorkflow";
 import { PlanGate } from "@/components/plan/PlanGate";
 
-export const metadata = { title: "Procurement - BuildCore Pro" };
+export const metadata = { title: "Procurement - MBC System" };
 
 export default function ProcurementPage() {
   return (

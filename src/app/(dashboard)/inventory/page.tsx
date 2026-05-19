@@ -4,7 +4,7 @@ import { MaterialRequest } from "@/components/inventory/MaterialRequest";
 import { LowStockAlert } from "@/components/inventory/LowStockAlert";
 import { PlanGate } from "@/components/plan/PlanGate";
 
-export const metadata = { title: "Inventory - BuildCore Pro" };
+export const metadata = { title: "Inventory - MBC System" };
 
 export default function InventoryPage() {
   return (

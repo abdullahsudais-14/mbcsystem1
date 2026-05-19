@@ -1,7 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AttendanceReport } from "@/components/attendance/AttendanceReport";
 
-export const metadata = { title: "Reports - BuildCore Pro" };
+export const metadata = { title: "Reports - MBC System" };
 
 export default function ReportsPage() {
   return (

@@ -17,7 +17,7 @@ export function Navbar() {
             <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
               <HardHat className="h-5 w-5 text-white" />
             </div>
-            <span className="font-bold text-slate-900">BuildCore Pro</span>
+            <span className="font-bold text-slate-900">MBC System</span>
           </Link>
 
           {/* Desktop nav links */}

@@ -3,7 +3,7 @@ import { PayrollList } from "@/components/payroll/PayrollList";
 import { SalaryCalculator } from "@/components/payroll/SalaryCalculator";
 import { PlanGate } from "@/components/plan/PlanGate";
 
-export const metadata = { title: "Payroll - BuildCore Pro" };
+export const metadata = { title: "Payroll - MBC System" };
 
 export default function PayrollPage() {
   return (

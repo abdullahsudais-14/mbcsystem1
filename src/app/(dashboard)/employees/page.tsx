@@ -1,6 +1,6 @@
 import { EmployeeList } from "@/components/employees/EmployeeList";
 
-export const metadata = { title: "Employees - BuildCore Pro" };
+export const metadata = { title: "Employees - MBC System" };
 
 export default function EmployeesPage() {
   return (

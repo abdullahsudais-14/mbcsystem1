@@ -10,13 +10,13 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "BuildCore Pro — Smart Construction ERP",
+  title: "MBC System — Smart Construction ERP",
   description: "Complete ERP and field operations platform for construction companies. Manage employees, attendance, payroll, inventory, projects, and finance.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "BuildCore Pro",
+    title: "MBC System",
   },
 };
 

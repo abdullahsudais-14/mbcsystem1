@@ -1,6 +1,6 @@
 {
-  "name": "BuildCore Pro",
-  "short_name": "BuildCore",
+  "name": "MBC System",
+  "short_name": "MBC System",
   "description": "Smart Construction ERP & Field Operations Platform",
   "start_url": "/login",
   "display": "standalone",

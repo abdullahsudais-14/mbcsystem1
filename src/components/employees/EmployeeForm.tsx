@@ -60,7 +60,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
       designation: employee.designation || "",
       department_id: employee.department_id || "",
       site_id: employee.site_id || "",
-      employment_type: employee.employment_type,
+      employment_type: employee.employment_type as "monthly" | "daily" | "hourly",
       basic_salary: employee.basic_salary,
       daily_wage: employee.daily_wage,
       joining_date: employee.joining_date,
@@ -69,7 +69,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
       emergency_contact: employee.emergency_contact || "",
       emergency_phone: employee.emergency_phone || "",
       address: employee.address || "",
-      status: employee.status,
+      status: employee.status as "active" | "inactive" | "terminated",
     } : {
       employment_type: "monthly",
       status: "active",
@@ -231,7 +231,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
           <DialogTitle>{isEdit ? "Edit Employee" : "Add New Employee"}</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit as Parameters<typeof handleSubmit>[0])}>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="mb-4">
               <TabsTrigger value="basic" className={hasBasicError ? "text-red-500" : ""}>

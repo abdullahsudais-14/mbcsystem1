@@ -176,7 +176,7 @@ export function Sidebar({ className }: SidebarProps) {
         </div>
         {!collapsed && (
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-sm leading-none">BuildCore Pro</p>
+            <p className="font-bold text-sm leading-none">MBC System</p>
             <p className="text-xs text-slate-400 mt-0.5">Construction ERP</p>
           </div>
         )}

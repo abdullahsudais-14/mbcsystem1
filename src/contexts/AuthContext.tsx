@@ -129,7 +129,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAdmin:      () => hasRole("super_admin", "admin"),
     isAccountant: () => hasRole("super_admin", "admin", "accountant"),
     isSupervisor: () => hasRole("super_admin", "admin", "supervisor"),
-    tenantId: state.profile?.tenant_id,
+    tenantId: state.profile?.tenant_id ?? undefined,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

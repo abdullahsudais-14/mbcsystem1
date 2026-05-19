@@ -5,7 +5,7 @@ import { CashFlow } from "@/components/finance/CashFlow";
 import { Ledger } from "@/components/finance/Ledger";
 import { PlanGate } from "@/components/plan/PlanGate";
 
-export const metadata = { title: "Finance - BuildCore Pro" };
+export const metadata = { title: "Finance - MBC System" };
 
 export default function FinancePage() {
   return (

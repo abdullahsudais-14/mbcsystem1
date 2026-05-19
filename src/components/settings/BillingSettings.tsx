@@ -121,7 +121,7 @@ export function BillingSettings() {
           {plan === "trial" && isTrialExpired && (
             <div className="mt-4 flex items-start gap-2 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">
               <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-              Your trial has expired. Upgrade to continue using BuildCore Pro.
+              Your trial has expired. Upgrade to continue using MBC System.
             </div>
           )}
         </CardContent>

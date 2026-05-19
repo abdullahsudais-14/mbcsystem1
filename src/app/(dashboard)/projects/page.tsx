@@ -1,7 +1,7 @@
 import { ProjectList } from "@/components/projects/ProjectList";
 import { PlanGate } from "@/components/plan/PlanGate";
 
-export const metadata = { title: "Projects - BuildCore Pro" };
+export const metadata = { title: "Projects - MBC System" };
 
 export default function ProjectsPage() {
   return (

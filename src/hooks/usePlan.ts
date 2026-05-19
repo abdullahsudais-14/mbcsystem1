@@ -44,7 +44,7 @@ export function usePlan() {
     }
   }, [profile, fetchTenant]);
 
-  const plan: SubscriptionPlan = tenant?.subscription_plan ?? "trial";
+  const plan: SubscriptionPlan = (tenant?.subscription_plan as SubscriptionPlan) ?? "trial";
   const planInfo = PLANS[plan];
 
   const maxEmployees = tenant?.max_employees ?? PLANS[plan].max_employees;

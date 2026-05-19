@@ -30,7 +30,7 @@ export default async function SuperAdminDashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold text-slate-900">Platform Overview</h1>
-        <p className="text-sm text-slate-500">BuildCore Pro — SaaS Management</p>
+        <p className="text-sm text-slate-500">MBC System — SaaS Management</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

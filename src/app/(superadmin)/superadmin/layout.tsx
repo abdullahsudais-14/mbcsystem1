@@ -6,7 +6,7 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
     <div className="flex h-screen bg-slate-100">
       <aside className="w-56 bg-purple-900 text-white flex flex-col">
         <div className="px-4 py-5 border-b border-purple-700">
-          <p className="font-bold text-sm">BuildCore Super Admin</p>
+          <p className="font-bold text-sm">MBC System Super Admin</p>
           <p className="text-xs text-purple-300 mt-0.5">Platform Management</p>
         </div>
         <nav className="flex-1 p-3 space-y-1">
