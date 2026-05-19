@@ -18,6 +18,7 @@ export type Feature =
   | "payroll"
   | "inventory"
   | "projects"
+  | "clients"
   | "reports"
   | "warehouses"
   | "procurement"
@@ -68,6 +69,7 @@ export const FEATURE_CONFIG: Record<
   payroll:         { requiredPlan: "starter",      label: "Payroll",          route: "/payroll" },
   inventory:       { requiredPlan: "starter",      label: "Inventory",        route: "/inventory" },
   projects:        { requiredPlan: "starter",      label: "Projects",         route: "/projects" },
+  clients:         { requiredPlan: "starter",      label: "Clients",          route: "/clients" },
   reports:         { requiredPlan: "starter",      label: "Reports",          route: "/reports" },
 
   // ── Professional ─────────────────────────────────────────────────
@@ -84,16 +86,16 @@ export const PLAN_FEATURES: Record<SubscriptionPlan, Feature[]> = {
   ],
   starter: [
     "dashboard", "employees", "attendance", "settings",
-    "sites", "payroll", "inventory", "projects", "reports",
+    "sites", "payroll", "inventory", "projects", "clients", "reports",
   ],
   professional: [
     "dashboard", "employees", "attendance", "settings",
-    "sites", "payroll", "inventory", "projects", "reports",
+    "sites", "payroll", "inventory", "projects", "clients", "reports",
     "warehouses", "procurement", "finance", "advanced_reports",
   ],
   enterprise: [
     "dashboard", "employees", "attendance", "settings",
-    "sites", "payroll", "inventory", "projects", "reports",
+    "sites", "payroll", "inventory", "projects", "clients", "reports",
     "warehouses", "procurement", "finance", "advanced_reports",
   ],
 };

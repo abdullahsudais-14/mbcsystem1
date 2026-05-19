@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, Clock, DollarSign, Package,
   ShoppingCart, FileText, FolderOpen, MapPin, Warehouse,
   BarChart3, Settings, LogOut, HardHat, Building2,
-  ChevronRight, Lock, TrendingUp,
+  ChevronRight, Lock, TrendingUp, Briefcase,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -83,6 +83,13 @@ const NAV_ITEMS: NavItem[] = [
     href: "/projects",
     icon: <FolderOpen className="h-4 w-4" />,
     feature: "projects",
+  },
+  {
+    title: "Clients",
+    href: "/clients",
+    icon: <Briefcase className="h-4 w-4" />,
+    feature: "clients",
+    roles: ["super_admin", "admin", "accountant"],
   },
   {
     title: "Reports",

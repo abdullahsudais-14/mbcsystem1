@@ -59,6 +59,9 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
     },
   });
 
+  const watchedDeptId = watch("department_id") ?? "";
+  const watchedSiteId = watch("site_id") ?? "";
+
   useEffect(() => {
     if (!tenantId) return;
     const fetchData = async () => {
@@ -99,6 +102,9 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
     const payload = {
       ...data,
       tenant_id: tenantId,
+      // Convert empty strings to null for UUID fields to avoid Postgres error
+      department_id: data.department_id || null,
+      site_id: data.site_id || null,
       qr_code: employee?.qr_code || `EMP-${tenantId.slice(0, 8)}-${Date.now()}`,
     };
 
@@ -170,18 +176,27 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label>Department</Label>
-                  <Select onValueChange={(v) => setValue("department_id", v)} defaultValue={employee?.department_id || ""}>
+                  {/* Use controlled `value` so the Select updates when departments load asynchronously */}
+                  <Select
+                    value={watchedDeptId}
+                    onValueChange={(v) => setValue("department_id", v === "__none__" ? "" : v)}
+                  >
                     <SelectTrigger><SelectValue placeholder="Select department" /></SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="__none__">— No department —</SelectItem>
                       {departments.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1">
                   <Label>Site</Label>
-                  <Select onValueChange={(v) => setValue("site_id", v)} defaultValue={employee?.site_id || ""}>
+                  <Select
+                    value={watchedSiteId}
+                    onValueChange={(v) => setValue("site_id", v === "__none__" ? "" : v)}
+                  >
                     <SelectTrigger><SelectValue placeholder="Select site" /></SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="__none__">— No site —</SelectItem>
                       {sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                     </SelectContent>
                   </Select>

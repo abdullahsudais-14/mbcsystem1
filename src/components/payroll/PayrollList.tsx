@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Download, DollarSign } from "lucide-react";
+import { Plus, DollarSign, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -16,6 +16,7 @@ import { toast } from "sonner";
 
 interface PayrollRecord {
   id: string;
+  employee_id: string;
   month: number;
   year: number;
   basic_salary: number;
@@ -25,6 +26,12 @@ interface PayrollRecord {
   payment_date: string | null;
   present_days: number;
   absent_days: number;
+  overtime_hours: number;
+  overtime_amount: number;
+  total_allowances: number;
+  total_deductions: number;
+  advance_deduction: number;
+  notes: string | null;
   employees: { full_name: string; employee_code: string } | null;
 }
 
@@ -38,6 +45,7 @@ export function PayrollList() {
   const [selectedMonth, setSelectedMonth] = useState(String(new Date().getMonth() + 1));
   const [selectedYear, setSelectedYear] = useState(String(new Date().getFullYear()));
   const [showForm, setShowForm] = useState(false);
+  const [editRecord, setEditRecord] = useState<PayrollRecord | null>(null);
 
   const fetchPayroll = async () => {
     if (!tenantId) return;
@@ -65,6 +73,11 @@ export function PayrollList() {
     const { error } = await supabase.from("payroll").update({ status: "paid", payment_date: new Date().toISOString().split("T")[0] }).eq("id", id);
     if (error) toast.error("Failed to update");
     else { toast.success("Marked as paid"); fetchPayroll(); }
+  };
+
+  const handleEdit = (record: PayrollRecord) => {
+    setEditRecord(record);
+    setShowForm(true);
   };
 
   const totalPayroll = records.reduce((sum, r) => sum + r.net_salary, 0);
@@ -95,7 +108,7 @@ export function PayrollList() {
           </div>
         </div>
         {(isAdmin() || isAccountant()) && (
-          <Button onClick={() => setShowForm(true)} className="gap-2">
+          <Button onClick={() => { setEditRecord(null); setShowForm(true); }} className="gap-2">
             <Plus className="h-4 w-4" />
             Generate Payroll
           </Button>
@@ -158,6 +171,12 @@ export function PayrollList() {
                 {(isAdmin() || isAccountant()) && (
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
+                      {/* Edit is available for draft and approved records */}
+                      {r.status !== "paid" && (
+                        <Button size="sm" variant="ghost" onClick={() => handleEdit(r)} className="h-7 w-7 p-0">
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                       {r.status === "draft" && (
                         <Button size="sm" variant="outline" onClick={() => handleApprove(r.id)} className="h-7 text-xs">Approve</Button>
                       )}
@@ -177,8 +196,9 @@ export function PayrollList() {
         <PayrollForm
           month={Number(selectedMonth)}
           year={Number(selectedYear)}
-          onClose={() => setShowForm(false)}
-          onSuccess={() => { setShowForm(false); fetchPayroll(); }}
+          editRecord={editRecord}
+          onClose={() => { setShowForm(false); setEditRecord(null); }}
+          onSuccess={() => { setShowForm(false); setEditRecord(null); fetchPayroll(); }}
         />
       )}
     </div>
