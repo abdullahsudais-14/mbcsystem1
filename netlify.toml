@@ -6,7 +6,7 @@
   NEXT_PUBLIC_SUPABASE_URL = "https://kvcgqeklushrhcivqise.supabase.co"
   NEXT_PUBLIC_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2Y2dxZWtsdXNocmhjaXZxaXNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5MTAyMDUsImV4cCI6MjA5NDQ4NjIwNX0.qf6AS-dlLCTrcD210_9ibQw-pjkouQLVjsIcwshW5qc"
   NEXT_PUBLIC_APP_URL = "https://mbcsystem.netlify.app"
-  NODE_VERSION = "20"
+  NODE_VERSION = "20.18"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
