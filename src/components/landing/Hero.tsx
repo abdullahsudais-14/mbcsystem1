@@ -1,76 +1,123 @@
 import Link from "next/link";
-import { ArrowRight, Play, Users, LayoutDashboard } from "lucide-react";
+import { ArrowRight, CheckCircle2, MapPin, Smartphone, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
+const STATS = [
+  { value: "500+", label: "Companies" },
+  { value: "50,000+", label: "Workers Tracked" },
+  { value: "20%", label: "Avg. Payroll Savings" },
+  { value: "< 1 day", label: "To Go Live" },
+];
+
+const TRUST = [
+  "GPS geofencing attendance",
+  "Daily wage & monthly payroll",
+  "Works offline on mobile",
+  "Multi-site inventory control",
+];
 
 export function Hero() {
   return (
-    <section className="pt-32 pb-20 px-4 text-center">
-      <div className="max-w-4xl mx-auto">
-        <Badge variant="secondary" className="mb-6 px-4 py-1.5">
-          🏗️ Built specifically for Construction companies
-        </Badge>
-        <h1 className="text-4xl md:text-6xl font-bold text-slate-900 mb-6 leading-tight">
-          The Complete ERP for{" "}
-          <span className="text-orange-500">Construction Companies</span>
+    <section
+      className="relative pt-28 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
+      aria-label="Hero — MBC System Construction ERP"
+    >
+      {/* Background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-slate-50 -z-10" />
+      <div className="absolute -top-24 -right-24 w-[480px] h-[480px] bg-orange-100/60 rounded-full blur-3xl -z-10" />
+      <div className="absolute bottom-0 -left-24 w-80 h-80 bg-slate-100/80 rounded-full blur-3xl -z-10" />
+
+      <div className="max-w-5xl mx-auto text-center">
+        {/* Eyebrow badge */}
+        <div className="inline-flex items-center gap-2 text-sm font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-4 py-1.5 rounded-full mb-8">
+          🏗️ Built exclusively for construction companies
+        </div>
+
+        {/* H1 — primary keyword in first 3 words */}
+        <h1 className="text-5xl md:text-[4.5rem] lg:text-[5rem] font-black text-slate-900 leading-[1.04] tracking-tight mb-7">
+          Construction ERP That{" "}
+          <span className="text-orange-500 relative">
+            Actually Works
+            <span className="absolute -bottom-1 left-0 right-0 h-1 bg-orange-200 rounded-full" />
+          </span>{" "}
+          on the Site
         </h1>
-        <p className="text-xl text-slate-600 mb-8 max-w-2xl mx-auto">
-          Manage employees, attendance, payroll, projects, inventory, procurement, and finances — all in one platform. Built for the field and office.
+
+        {/* Value proposition — AEO-friendly definitional statement */}
+        <p className="text-xl md:text-2xl text-slate-600 leading-relaxed mb-10 max-w-3xl mx-auto">
+          MBC System replaces spreadsheets, WhatsApp groups, and paper registers.
+          Track workers by GPS, automate daily-wage payroll, manage materials
+          across sites, and see every project&apos;s progress — in real time.
         </p>
 
-        {/* Primary CTAs */}
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Button size="lg" asChild className="text-base h-12 px-8">
+        {/* Trust checkmarks */}
+        <ul
+          className="flex flex-wrap justify-center gap-x-8 gap-y-3 mb-10"
+          aria-label="Key capabilities"
+        >
+          {TRUST.map((item) => (
+            <li
+              key={item}
+              className="flex items-center gap-2 text-sm font-medium text-slate-700"
+            >
+              <CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0" />
+              {item}
+            </li>
+          ))}
+        </ul>
+
+        {/* Primary CTA — single, unambiguous */}
+        <div className="flex flex-col sm:flex-row gap-3 justify-center mb-4">
+          <Button
+            size="lg"
+            asChild
+            className="text-base h-13 px-10 shadow-lg shadow-orange-200/70 hover:shadow-orange-300/80 transition-shadow"
+          >
             <Link href="/register">
-              Start Free 14-Day Trial
+              Start Free — No Card Required
               <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
-          <Button size="lg" variant="outline" className="text-base h-12 px-8">
-            <Play className="mr-2 h-4 w-4" />
-            Watch Demo
+          <Button size="lg" variant="outline" asChild className="text-base h-13 px-8">
+            <a href="#how-it-works">See How It Works</a>
           </Button>
         </div>
-        <p className="text-sm text-slate-400 mt-4">No credit card required · 14 days free · Cancel anytime</p>
+        <p className="text-sm text-slate-400 mb-16">
+          14 days full access · Cancel any time · Setup in under a day
+        </p>
 
-        {/* Divider for existing users */}
-        <div className="flex items-center gap-4 my-8 max-w-xs mx-auto">
-          <div className="flex-1 h-px bg-slate-200" />
-          <span className="text-xs text-slate-400 font-medium whitespace-nowrap">Already have an account?</span>
-          <div className="flex-1 h-px bg-slate-200" />
+        {/* Social proof stat bar */}
+        <div
+          className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto"
+          aria-label="Key statistics"
+        >
+          {STATS.map((stat) => (
+            <div
+              key={stat.label}
+              className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow"
+            >
+              <div className="text-3xl font-black text-orange-500 leading-none mb-1">
+                {stat.value}
+              </div>
+              <div className="text-xs text-slate-500 font-medium">{stat.label}</div>
+            </div>
+          ))}
         </div>
 
-        {/* Portal entry points */}
-        <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-lg mx-auto">
-          {/* Employee portal */}
-          <Link
-            href="/login/employee"
-            className="flex-1 flex items-center gap-3 px-5 py-3.5 rounded-xl border-2 border-orange-200 bg-orange-50 hover:bg-orange-100 hover:border-orange-300 transition-all group text-left"
-          >
-            <div className="w-9 h-9 rounded-lg bg-orange-500 flex items-center justify-center flex-shrink-0 shadow-sm">
-              <Users className="h-4.5 w-4.5 text-white h-[18px] w-[18px]" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-orange-800">Employee Portal</p>
-              <p className="text-xs text-orange-600">Clock in · View salary · Profile</p>
-            </div>
-            <ArrowRight className="h-4 w-4 text-orange-400 ml-auto group-hover:translate-x-0.5 transition-transform" />
-          </Link>
-
-          {/* Admin / manager portal */}
-          <Link
-            href="/login/admin"
-            className="flex-1 flex items-center gap-3 px-5 py-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 transition-all group text-left"
-          >
-            <div className="w-9 h-9 rounded-lg bg-slate-700 flex items-center justify-center flex-shrink-0 shadow-sm">
-              <LayoutDashboard className="h-[18px] w-[18px] text-white" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-slate-800">Admin Dashboard</p>
-              <p className="text-xs text-slate-500">Managers · Accountants · Supervisors</p>
-            </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 ml-auto group-hover:translate-x-0.5 transition-transform" />
-          </Link>
+        {/* Trust signals row */}
+        <div className="flex flex-wrap items-center justify-center gap-6 mt-10 text-xs text-slate-400 font-medium">
+          <span className="flex items-center gap-1.5">
+            <Shield className="h-3.5 w-3.5 text-green-400" />
+            SSL Encrypted
+          </span>
+          <span className="flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 text-orange-400" />
+            GPS Verified Attendance
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Smartphone className="h-3.5 w-3.5 text-blue-400" />
+            Works Offline (PWA)
+          </span>
         </div>
       </div>
     </section>
