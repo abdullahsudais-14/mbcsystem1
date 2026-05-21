@@ -4,10 +4,11 @@ import { useState, useEffect } from "react";
 import {
   Activity, Footprints, Flame, MapPin,
   Wifi, WifiOff, AlertCircle, CheckCircle2,
-  Clock, Camera, Navigation,
+  Clock, Camera, Navigation, ShieldCheck, Loader2,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useActivityTracker, type ActivityState } from "@/hooks/useActivityTracker";
 import { useLocationTracker } from "@/hooks/useLocationTracker";
@@ -17,7 +18,7 @@ import Link from "next/link";
 const ACTIVITY_CONFIG: Record<ActivityState, {
   label: string; color: string; bg: string; dot: string; description: string
 }> = {
-  active:     { label: "Active",     color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200",  dot: "bg-emerald-400", description: "Movement detected" },
+  active:     { label: "Active",     color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200",  dot: "bg-emerald-400", description: "Movement detected — steps being counted" },
   idle:       { label: "Idle",       color: "text-yellow-700",  bg: "bg-yellow-50 border-yellow-200",    dot: "bg-yellow-400",  description: "No movement for a while" },
   stationary: { label: "Stationary", color: "text-slate-600",   bg: "bg-slate-50 border-slate-200",      dot: "bg-slate-400",   description: "Standing or sitting still" },
 };
@@ -25,20 +26,30 @@ const ACTIVITY_CONFIG: Record<ActivityState, {
 export function ActivityTracker() {
   const [trackingEnabled, setTrackingEnabled] = useState(false);
   const [clockInTime, setClockInTime]         = useState<string | null>(null);
+  const [requestingPerm, setRequestingPerm]   = useState(false);
   const { isOnline } = useOfflineQueue();
 
   // Auto-start from selfie clock-in on Home page
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const active   = localStorage.getItem("emp_tracking_active") === "1";
-    const ciTime   = localStorage.getItem("emp_clock_in_time");
+    const active = localStorage.getItem("emp_tracking_active") === "1";
+    const ciTime = localStorage.getItem("emp_clock_in_time");
     if (active) {
       setTrackingEnabled(true);
       setClockInTime(ciTime);
     }
   }, []);
 
-  const { steps, calories, activityState, supported } = useActivityTracker(trackingEnabled);
+  const {
+    steps,
+    calories,
+    activityState,
+    supported,
+    permissionNeeded,
+    isTracking,
+    requestPermission,
+  } = useActivityTracker(trackingEnabled);
+
   const { currentLocation, locationError } = useLocationTracker({ enabled: trackingEnabled, saveToDb: true });
 
   const actCfg = ACTIVITY_CONFIG[activityState];
@@ -59,7 +70,13 @@ export function ActivityTracker() {
     return () => clearInterval(id);
   }, [clockInTime]);
 
-  // ── Not clocked in ────────────────────────────────────────────
+  const handlePermissionRequest = async () => {
+    setRequestingPerm(true);
+    await requestPermission();
+    setRequestingPerm(false);
+  };
+
+  // ── Not clocked in ──────────────────────────────────────────────
   if (!trackingEnabled) {
     return (
       <div className="p-4 md:p-6 flex flex-col items-center justify-center min-h-[60vh] gap-6 text-center">
@@ -91,7 +108,63 @@ export function ActivityTracker() {
     );
   }
 
-  // ── Live tracking view ────────────────────────────────────────
+  // ── iOS / browser permission required ────────────────────────────
+  if (permissionNeeded) {
+    return (
+      <div className="p-4 md:p-6 flex flex-col items-center justify-center min-h-[60vh] gap-5 text-center">
+        <div className="w-20 h-20 rounded-3xl bg-amber-50 border border-amber-200 flex items-center justify-center shadow-sm">
+          <ShieldCheck className="h-10 w-10 text-amber-500" />
+        </div>
+        <div>
+          <p className="text-lg font-bold text-slate-800">Motion Permission Required</p>
+          <p className="text-sm text-slate-500 mt-1 max-w-xs">
+            Your browser needs permission to access the phone&apos;s motion sensors so we can count your steps.
+          </p>
+        </div>
+
+        {/* Permission request — MUST be triggered by a user tap on iOS 13+ */}
+        <Button
+          onClick={handlePermissionRequest}
+          loading={requestingPerm}
+          className="gap-2 bg-orange-500 hover:bg-orange-600 shadow-lg shadow-orange-200 px-6"
+          size="lg"
+        >
+          {requestingPerm ? (
+            <><Loader2 className="h-4 w-4 animate-spin" /> Requesting…</>
+          ) : (
+            <><ShieldCheck className="h-4 w-4" /> Enable Motion Tracking</>
+          )}
+        </Button>
+
+        <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-700 max-w-xs w-full text-left">
+          <p className="font-semibold mb-1 flex items-center gap-1.5">
+            <AlertCircle className="h-3.5 w-3.5" /> How to allow
+          </p>
+          <ul className="space-y-1">
+            <li>• Tap <strong>Allow</strong> when your browser asks</li>
+            <li>• iOS: Settings → Safari → Motion &amp; Orientation Access → On</li>
+            <li>• Chrome Android: No extra permission needed</li>
+          </ul>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Tracking started but event listener not yet delivering data ───
+  // (sensor may still be starting up — show a brief loading state)
+  if (trackingEnabled && supported && !isTracking) {
+    return (
+      <div className="p-4 md:p-6 flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center">
+        <Loader2 className="h-10 w-10 text-blue-400 animate-spin" />
+        <p className="text-sm font-semibold text-slate-700">Starting motion sensor…</p>
+        <p className="text-xs text-slate-400 max-w-xs">
+          If this takes more than a few seconds your browser may not support the accelerometer.
+        </p>
+      </div>
+    );
+  }
+
+  // ── Live tracking view ─────────────────────────────────────────
   return (
     <div className="p-4 md:p-6 space-y-4">
 
@@ -129,7 +202,11 @@ export function ActivityTracker() {
             <p className="text-[11px] opacity-60 mt-0.5">Calories</p>
           </div>
           <div className="text-center">
-            <div className={cn("h-2.5 w-2.5 rounded-full mx-auto mb-1 mt-2", actCfg.dot, activityState === "active" ? "animate-pulse" : "")} />
+            <div className={cn(
+              "h-2.5 w-2.5 rounded-full mx-auto mb-1 mt-2",
+              actCfg.dot,
+              activityState === "active" ? "animate-pulse" : ""
+            )} />
             <p className="text-sm font-bold capitalize">{actCfg.label}</p>
             <p className="text-[11px] opacity-60">Activity</p>
           </div>
@@ -163,7 +240,9 @@ export function ActivityTracker() {
               </div>
               <Badge className={cn(
                 "text-[10px] border",
-                isOnline ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200"
+                isOnline
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : "bg-amber-50 text-amber-700 border-amber-200"
               )}>
                 {isOnline
                   ? <><Wifi className="h-2.5 w-2.5 mr-1 inline" />Online</>
@@ -224,13 +303,16 @@ export function ActivityTracker() {
           </Card>
         </div>
 
-      </div>{/* end md:grid-cols-2 */}
+      </div>
 
-      {/* Desktop sensor note */}
+      {/* Desktop / unsupported sensor note */}
       {!supported && (
         <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-700">
           <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-          <p>Step counting uses the phone accelerometer. On desktop browsers steps will show 0 — use a mobile device for accurate counts.</p>
+          <p>
+            Step counting uses the phone accelerometer.
+            On desktop browsers steps will always show 0 — use a mobile device for accurate counts.
+          </p>
         </div>
       )}
 

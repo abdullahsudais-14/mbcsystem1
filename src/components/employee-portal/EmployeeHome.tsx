@@ -6,7 +6,7 @@ import {
   Camera, Clock, CalendarDays, DollarSign, TrendingUp,
   ChevronRight, CheckCircle2, XCircle, Timer,
   Umbrella, Footprints, Flame, Navigation, MapPin,
-  Loader2, X, RotateCcw, Play, PauseCircle,
+  Loader2, X, RotateCcw, Play, PauseCircle, ShieldCheck,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -235,8 +235,19 @@ export function EmployeeHome() {
   const [trackingActive, setTrackingActive] = useState(false);
 
   // Activity + location tracking (auto-start after clock-in via selfie)
-  const { steps, calories, activityState } = useActivityTracker(trackingActive);
+  const {
+    steps,
+    calories,
+    activityState,
+    permissionNeeded,
+    requestPermission,
+  } = useActivityTracker(trackingActive);
   useLocationTracker({ enabled: trackingActive, saveToDb: true });
+
+  // For iOS: allow the user to tap "Enable Motion" from within the work card
+  const handleMotionPermission = async () => {
+    await requestPermission();
+  };
 
   // Live clock
   useEffect(() => {
@@ -440,26 +451,39 @@ export function EmployeeHome() {
 
             {/* Live activity stats */}
             {trackingActive && (
-              <div className="grid grid-cols-3 gap-0 border-b border-slate-100 bg-white">
-                <div className="px-4 py-3 border-r border-slate-100 text-center">
-                  <Footprints className="h-4 w-4 text-blue-500 mx-auto mb-0.5" />
-                  <p className="text-lg font-bold text-slate-800">{steps.toLocaleString()}</p>
-                  <p className="text-[10px] text-slate-400">Steps</p>
+              <>
+                {/* iOS / browser permission banner — shown when sensor access is blocked */}
+                {permissionNeeded && (
+                  <button
+                    onClick={handleMotionPermission}
+                    className="w-full flex items-center justify-center gap-2 bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs font-semibold text-amber-700 hover:bg-amber-100 transition-colors"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    Tap to enable step &amp; calorie tracking →
+                  </button>
+                )}
+
+                <div className="grid grid-cols-3 gap-0 border-b border-slate-100 bg-white">
+                  <div className="px-4 py-3 border-r border-slate-100 text-center">
+                    <Footprints className="h-4 w-4 text-blue-500 mx-auto mb-0.5" />
+                    <p className="text-lg font-bold text-slate-800">{steps.toLocaleString()}</p>
+                    <p className="text-[10px] text-slate-400">Steps</p>
+                  </div>
+                  <div className="px-4 py-3 border-r border-slate-100 text-center">
+                    <Flame className="h-4 w-4 text-orange-500 mx-auto mb-0.5" />
+                    <p className="text-lg font-bold text-slate-800">{calories}</p>
+                    <p className="text-[10px] text-slate-400">Calories</p>
+                  </div>
+                  <div className="px-4 py-3 text-center">
+                    <div className={cn(
+                      "h-2 w-2 rounded-full mx-auto mb-1 mt-1",
+                      activityState === "active" ? "bg-emerald-400 animate-pulse" : "bg-slate-300"
+                    )} />
+                    <p className="text-sm font-bold text-slate-800 capitalize">{activityState}</p>
+                    <p className="text-[10px] text-slate-400">Activity</p>
+                  </div>
                 </div>
-                <div className="px-4 py-3 border-r border-slate-100 text-center">
-                  <Flame className="h-4 w-4 text-orange-500 mx-auto mb-0.5" />
-                  <p className="text-lg font-bold text-slate-800">{calories}</p>
-                  <p className="text-[10px] text-slate-400">Calories</p>
-                </div>
-                <div className="px-4 py-3 text-center">
-                  <div className={cn(
-                    "h-2 w-2 rounded-full mx-auto mb-1 mt-1",
-                    activityState === "active" ? "bg-emerald-400 animate-pulse" : "bg-slate-300"
-                  )} />
-                  <p className="text-sm font-bold text-slate-800 capitalize">{activityState}</p>
-                  <p className="text-[10px] text-slate-400">Activity</p>
-                </div>
-              </div>
+              </>
             )}
 
             <CardContent className="p-4">

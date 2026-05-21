@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, MapPin, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import { Clock, MapPin, CheckCircle2, XCircle, AlertCircle, Hammer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { WorkEntryModal, type WorkEntryPayload } from "@/components/attendance/WorkEntryModal";
 import { useAttendance } from "@/hooks/useAttendance";
 import { useAuth } from "@/hooks/useAuth";
 import { useSupabase } from "@/hooks/useSupabase";
@@ -22,6 +23,7 @@ export function AttendanceTracker() {
   const [selectedEmployee, setSelectedEmployee] = useState<string>("");
   const [selectedSite, setSelectedSite] = useState<string>("");
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [showWorkModal, setShowWorkModal] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -69,13 +71,32 @@ export function AttendanceTracker() {
     if (att) setTodayAtt(att);
   };
 
-  const handleClockOut = async () => {
+  // Opens the work-entry modal instead of clocking out directly
+  const handleClockOutClick = () => {
     if (!todayAtt?.id) return;
-    const att = await clockOut(todayAtt.id);
+    setShowWorkModal(true);
+  };
+
+  const doClockOut = async (payload?: WorkEntryPayload | null) => {
+    if (!todayAtt?.id) return;
+    setShowWorkModal(false);
+    const att = await clockOut(todayAtt.id, payload);
     if (att) setTodayAtt(att);
   };
 
-  const statusIcon = todayAtt?.status === "present" ? <CheckCircle2 className="h-5 w-5 text-green-500" />
+  // Parse saved work entries for today's summary
+  const savedWork = (() => {
+    if (!todayAtt?.notes) return null;
+    try {
+      const p = JSON.parse(todayAtt.notes as string);
+      return Array.isArray(p.tasks) && p.tasks.length > 0 ? p : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const statusIcon =
+    todayAtt?.status === "present" ? <CheckCircle2 className="h-5 w-5 text-green-500" />
     : todayAtt?.status === "absent" ? <XCircle className="h-5 w-5 text-red-500" />
     : <AlertCircle className="h-5 w-5 text-yellow-500" />;
 
@@ -136,15 +157,30 @@ export function AttendanceTracker() {
         {todayAtt && (
           <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-lg">
             {statusIcon}
-            <div>
+            <div className="flex-1 min-w-0">
               <p className="text-sm font-medium capitalize">Status: {todayAtt.status}</p>
               <p className="text-xs text-slate-500">
                 {todayAtt.clock_in && `In: ${new Date(todayAtt.clock_in).toLocaleTimeString()}`}
                 {todayAtt.clock_out && ` • Out: ${new Date(todayAtt.clock_out).toLocaleTimeString()}`}
+                {(todayAtt as any).working_hours != null && ` • ${(todayAtt as any).working_hours}h`}
               </p>
+              {/* Work entry badges */}
+              {savedWork && (
+                <div className="flex flex-wrap gap-1 mt-1.5">
+                  {savedWork.tasks.map((t: { type: string; quantity: number; unit: string }, i: number) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center gap-0.5 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700"
+                    >
+                      <Hammer className="h-2.5 w-2.5" />
+                      {t.quantity} {t.unit} {t.type}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
             {todayAtt.clock_in_method === "gps" && (
-              <Badge variant="info" className="ml-auto text-xs gap-1">
+              <Badge variant="info" className="ml-auto text-xs gap-1 shrink-0">
                 <MapPin className="h-3 w-3" />
                 GPS
               </Badge>
@@ -166,7 +202,7 @@ export function AttendanceTracker() {
           <Button
             className="flex-1 gap-2"
             variant="outline"
-            onClick={handleClockOut}
+            onClick={handleClockOutClick}
             loading={loading}
             disabled={!selectedEmployee || !todayAtt?.clock_in || !!todayAtt?.clock_out}
           >
@@ -175,6 +211,14 @@ export function AttendanceTracker() {
           </Button>
         </div>
       </CardContent>
+
+      {/* Work Entry Modal */}
+      <WorkEntryModal
+        open={showWorkModal}
+        loading={loading}
+        onSubmit={(payload) => doClockOut(payload)}
+        onSkip={() => doClockOut(null)}
+      />
     </Card>
   );
 }

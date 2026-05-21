@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
 
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { attendance_id, latitude, longitude } = await request.json();
+    const { attendance_id, latitude, longitude, work_payload } = await request.json();
 
     if (!attendance_id) return NextResponse.json({ error: "attendance_id required" }, { status: 400 });
 
@@ -27,6 +27,20 @@ export async function POST(request: NextRequest) {
       workingHours = Math.round(((end.getTime() - start.getTime()) / (1000 * 60 * 60)) * 100) / 100;
     }
 
+    // Build notes JSON from work_payload if provided
+    const hasWorkPayload =
+      work_payload &&
+      ((Array.isArray(work_payload.tasks) && work_payload.tasks.length > 0) ||
+        work_payload.notes?.trim());
+
+    const notesJson: string | null = hasWorkPayload
+      ? JSON.stringify({
+          tasks: work_payload.tasks ?? [],
+          notes: work_payload.notes ?? "",
+          logged_at: clockOutTime,
+        })
+      : null;
+
     const { data, error } = await supabase
       .from("attendance")
       .update({
@@ -36,6 +50,7 @@ export async function POST(request: NextRequest) {
         clock_out_method: latitude ? "gps" : "manual",
         working_hours: workingHours,
         updated_at: clockOutTime,
+        ...(notesJson !== null ? { notes: notesJson } : {}),
       })
       .eq("id", attendance_id)
       .select()

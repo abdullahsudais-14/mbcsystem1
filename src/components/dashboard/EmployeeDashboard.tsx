@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { Clock, Calendar, DollarSign, CheckCircle } from "lucide-react";
 import { StatsCard } from "./StatsCard";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { WorkEntryModal, type WorkEntryPayload } from "@/components/attendance/WorkEntryModal";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { useAttendance } from "@/hooks/useAttendance";
@@ -15,9 +16,17 @@ export function EmployeeDashboard() {
   const supabase = useSupabase();
   const { profile, tenantId } = useAuth();
   const { clockIn, clockOut, getTodayAttendance, loading } = useAttendance();
-  const [todayAtt, setTodayAtt] = useState<{ id: string; clock_in: string | null; clock_out: string | null; status: string } | null>(null);
+  const [todayAtt, setTodayAtt] = useState<{
+    id: string;
+    clock_in: string | null;
+    clock_out: string | null;
+    status: string;
+    notes: string | null;
+    working_hours: number | null;
+  } | null>(null);
   const [monthStats, setMonthStats] = useState({ present: 0, absent: 0, netSalary: 0 });
   const [employeeId, setEmployeeId] = useState<string | null>(null);
+  const [showWorkModal, setShowWorkModal] = useState(false);
 
   useEffect(() => {
     if (!profile?.employee_id || !tenantId) return;
@@ -25,7 +34,7 @@ export function EmployeeDashboard() {
 
     const fetch = async () => {
       const att = await getTodayAttendance(profile.employee_id!);
-      setTodayAtt(att as { id: string; clock_in: string | null; clock_out: string | null; status: string } | null);
+      setTodayAtt(att as typeof todayAtt);
 
       const currentMonth = new Date().getMonth() + 1;
       const currentYear = new Date().getFullYear();
@@ -62,14 +71,32 @@ export function EmployeeDashboard() {
   const handleClockIn = async () => {
     if (!employeeId) return;
     const att = await clockIn(employeeId);
-    if (att) setTodayAtt(att as { id: string; clock_in: string | null; clock_out: string | null; status: string });
+    if (att) setTodayAtt(att as typeof todayAtt);
   };
 
-  const handleClockOut = async () => {
+  // Opens work-entry modal before doing the actual clock-out
+  const handleClockOutClick = () => {
     if (!todayAtt?.id) return;
-    const att = await clockOut(todayAtt.id);
-    if (att) setTodayAtt(att as { id: string; clock_in: string | null; clock_out: string | null; status: string });
+    setShowWorkModal(true);
   };
+
+  const doClockOut = async (payload?: WorkEntryPayload | null) => {
+    if (!todayAtt?.id) return;
+    setShowWorkModal(false);
+    const att = await clockOut(todayAtt.id, payload);
+    if (att) setTodayAtt(att as typeof todayAtt);
+  };
+
+  // Parse saved work entries for display
+  const savedWork = (() => {
+    if (!todayAtt?.notes) return null;
+    try {
+      const p = JSON.parse(todayAtt.notes);
+      return Array.isArray(p.tasks) && p.tasks.length > 0 ? p : null;
+    } catch {
+      return null;
+    }
+  })();
 
   return (
     <div className="space-y-6">
@@ -91,9 +118,25 @@ export function EmployeeDashboard() {
                 <p className="text-xs text-slate-500 mt-1">
                   Clock in: {new Date(todayAtt.clock_in).toLocaleTimeString()}
                   {todayAtt.clock_out && ` • Clock out: ${new Date(todayAtt.clock_out).toLocaleTimeString()}`}
+                  {todayAtt.working_hours != null && ` • ${todayAtt.working_hours}h worked`}
                 </p>
               )}
+
+              {/* Show saved work entries */}
+              {savedWork && (
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {savedWork.tasks.map((t: { type: string; quantity: number; unit: string }, i: number) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center rounded-full bg-orange-200 px-2 py-0.5 text-xs font-medium text-orange-800"
+                    >
+                      {t.quantity} {t.unit} — {t.type}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
+
             <div className="flex items-center gap-3">
               {todayAtt?.status && (
                 <Badge variant={todayAtt.status === "present" ? "success" : "secondary"} className="capitalize">
@@ -106,12 +149,14 @@ export function EmployeeDashboard() {
                   Clock In
                 </Button>
               ) : !todayAtt?.clock_out ? (
-                <Button onClick={handleClockOut} loading={loading} variant="outline" className="gap-2">
+                <Button onClick={handleClockOutClick} loading={loading} variant="outline" className="gap-2">
                   <CheckCircle className="h-4 w-4" />
                   Clock Out
                 </Button>
               ) : (
-                <Badge variant="success">Completed</Badge>
+                <Badge variant="success">
+                  {savedWork ? `✓ ${savedWork.tasks.length} tasks logged` : "Completed"}
+                </Badge>
               )}
             </div>
           </div>
@@ -124,6 +169,14 @@ export function EmployeeDashboard() {
         <StatsCard title="Absent This Month" value={monthStats.absent} subtitle="days" icon={Clock} color="red" />
         <StatsCard title="Net Salary" value={formatCurrency(monthStats.netSalary)} subtitle="this month" icon={DollarSign} color="orange" />
       </div>
+
+      {/* Work Entry Modal */}
+      <WorkEntryModal
+        open={showWorkModal}
+        loading={loading}
+        onSubmit={(payload) => doClockOut(payload)}
+        onSkip={() => doClockOut(null)}
+      />
     </div>
   );
 }

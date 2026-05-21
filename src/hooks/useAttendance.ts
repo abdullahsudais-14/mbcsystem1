@@ -6,6 +6,7 @@ import { useAuth } from "./useAuth";
 import { calculateDistance } from "@/lib/utils";
 import { toast } from "sonner";
 import type { Attendance } from "@/types";
+import type { WorkEntryPayload } from "@/components/attendance/WorkEntryModal";
 
 export function useAttendance() {
   const supabase = useSupabase();
@@ -98,7 +99,7 @@ export function useAttendance() {
     }
   }, [supabase, tenantId]);
 
-  const clockOut = useCallback(async (attendanceId: string) => {
+  const clockOut = useCallback(async (attendanceId: string, workPayload?: WorkEntryPayload | null) => {
     setLoading(true);
     try {
       let latitude: number | null = null;
@@ -127,6 +128,16 @@ export function useAttendance() {
         workingHours = Math.round(((end.getTime() - start.getTime()) / (1000 * 60 * 60)) * 100) / 100;
       }
 
+      // Build notes JSON — preserve any existing data and append work entries
+      let notesJson: string | null = null;
+      if (workPayload && (workPayload.tasks.length > 0 || workPayload.notes.trim())) {
+        notesJson = JSON.stringify({
+          tasks: workPayload.tasks,
+          notes: workPayload.notes,
+          logged_at: clockOutTime,
+        });
+      }
+
       const { data, error } = await supabase
         .from("attendance")
         .update({
@@ -135,6 +146,7 @@ export function useAttendance() {
           clock_out_lng: longitude,
           clock_out_method: latitude ? "gps" : "manual",
           working_hours: workingHours,
+          ...(notesJson !== null ? { notes: notesJson } : {}),
         })
         .eq("id", attendanceId)
         .select()
@@ -145,7 +157,12 @@ export function useAttendance() {
         return null;
       }
 
-      toast.success("Clocked out successfully!");
+      const taskCount = workPayload?.tasks?.length ?? 0;
+      if (taskCount > 0) {
+        toast.success(`Clocked out! ${taskCount} work ${taskCount === 1 ? "entry" : "entries"} saved.`);
+      } else {
+        toast.success("Clocked out successfully!");
+      }
       return data as Attendance;
     } finally {
       setLoading(false);
