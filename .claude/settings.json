@@ -3,7 +3,8 @@
     "allow": [
       "Bash(npm install *)",
       "Bash(grep -v \"^$\")",
-      "Bash(npx next *)"
+      "Bash(npx next *)",
+      "Bash(dir /s /b \"f:\\\\Decodes\\\\monarking 2\\\\Monarkeing-System\\\\src\")"
     ]
   }
 }

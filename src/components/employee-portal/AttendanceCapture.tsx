@@ -16,6 +16,8 @@ import { useAttendance } from "@/hooks/useAttendance";
 import { useOfflineQueue } from "@/hooks/useOfflineQueue";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { LiveClock } from "@/components/ui/LiveClock";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
 import type { Attendance } from "@/types";
 
 type Step = "status" | "camera" | "preview" | "submitting" | "done_in" | "done_out";
@@ -33,6 +35,7 @@ export function AttendanceCapture() {
   const { profile, tenantId } = useAuth();
   const { clockIn, clockOut, resumeWork, getTodayAttendance, loading: hookLoading } = useAttendance();
   const { isOnline, queue, enqueue } = useOfflineQueue();
+  const { fmtTime } = useTenantSettings();
 
   const videoRef  = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -236,10 +239,10 @@ export function AttendanceCapture() {
         {/* Live clock */}
         <div className="text-center py-6 md:py-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl text-white shadow-lg">
           <p className="text-4xl md:text-6xl font-bold font-mono tracking-tight">
-            {now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+            <LiveClock showSeconds className="text-white" />
           </p>
           <p className="text-sm opacity-70 mt-1">
-            {now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+            <LiveClock showDate className="text-white" timeClassName="hidden" dateClassName="opacity-100" />
           </p>
           <div className="mt-3 flex justify-center"><StatusBadge /></div>
         </div>
@@ -253,7 +256,7 @@ export function AttendanceCapture() {
                 <div className="bg-emerald-50 rounded-xl p-3 border border-emerald-100">
                   <p className="text-emerald-600 font-medium">Clock In</p>
                   <p className="text-emerald-800 font-bold text-base mt-0.5">
-                    {new Date(todayAtt!.clock_in!).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                    {fmtTime(todayAtt!.clock_in!)}
                   </p>
                   <Badge className="mt-1 text-[10px] capitalize bg-emerald-100 text-emerald-700 border-0">
                     {todayAtt?.clock_in_method || "manual"}
@@ -263,7 +266,7 @@ export function AttendanceCapture() {
                   <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
                     <p className="text-slate-500 font-medium">Clock Out</p>
                     <p className="text-slate-800 font-bold text-base mt-0.5">
-                      {new Date(todayAtt!.clock_out!).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                      {fmtTime(todayAtt!.clock_out!)}
                     </p>
                     <p className="text-slate-400 text-[10px] mt-1">{todayAtt?.working_hours?.toFixed(2)}h worked</p>
                   </div>
@@ -343,9 +346,7 @@ export function AttendanceCapture() {
                 )}
               </p>
               <p className="text-xs text-slate-400 mt-1">
-                {new Date(todayAtt!.clock_in!).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
-                {" → "}
-                {new Date(todayAtt!.clock_out!).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                {fmtTime(todayAtt!.clock_in!)} → {fmtTime(todayAtt!.clock_out!)}
               </p>
             </div>
 
@@ -434,7 +435,7 @@ export function AttendanceCapture() {
             {clocked ? "Confirm Clock Out" : "Confirm Clock In"}
           </p>
           <p className="text-xs text-slate-400 mt-0.5">
-            {now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+            <LiveClock showSeconds />
           </p>
         </div>
 
@@ -571,7 +572,7 @@ export function AttendanceCapture() {
           {isDoneIn ? "Clocked In!" : "Clocked Out!"}
         </p>
         <p className="text-3xl font-mono font-bold text-orange-500 mt-1">
-          {now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+          <LiveClock />
         </p>
         {!isDoneIn && todayAtt?.working_hours != null && (
           <p className="text-sm text-slate-400 mt-2">

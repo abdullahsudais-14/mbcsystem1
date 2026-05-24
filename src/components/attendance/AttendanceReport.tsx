@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDate, getStatusColor } from "@/lib/utils";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
 
 interface AttendanceRecord {
   id: string;
@@ -27,6 +28,7 @@ interface AttendanceRecord {
 export function AttendanceReport() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
+  const { fmtDate, fmtTime } = useTenantSettings();
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [dateFrom, setDateFrom] = useState(() => {
@@ -109,17 +111,17 @@ export function AttendanceReport() {
                     <p className="text-xs text-slate-400 font-mono">{rec.employees?.employee_code}</p>
                   </div>
                 </TableCell>
-                <TableCell className="text-sm">{formatDate(rec.date)}</TableCell>
+                <TableCell className="text-sm">{fmtDate(rec.date)}</TableCell>
                 <TableCell>
                   <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(rec.status)}`}>
                     {rec.status.replace("_", " ")}
                   </span>
                 </TableCell>
                 <TableCell className="text-sm text-slate-500">
-                  {rec.clock_in ? new Date(rec.clock_in).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—"}
+                  {fmtTime(rec.clock_in)}
                 </TableCell>
                 <TableCell className="text-sm text-slate-500">
-                  {rec.clock_out ? new Date(rec.clock_out).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—"}
+                  {fmtTime(rec.clock_out)}
                 </TableCell>
                 <TableCell className="text-sm">{rec.working_hours ? `${rec.working_hours}h` : "—"}</TableCell>
                 <TableCell className="text-sm">

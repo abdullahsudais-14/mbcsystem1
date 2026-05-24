@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useActivityTracker, type ActivityState } from "@/hooks/useActivityTracker";
 import { useLocationTracker } from "@/hooks/useLocationTracker";
 import { useOfflineQueue } from "@/hooks/useOfflineQueue";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
 import Link from "next/link";
 
 const ACTIVITY_CONFIG: Record<ActivityState, {
@@ -28,6 +29,7 @@ export function ActivityTracker() {
   const [clockInTime, setClockInTime]         = useState<string | null>(null);
   const [requestingPerm, setRequestingPerm]   = useState(false);
   const { isOnline } = useOfflineQueue();
+  const { fmtTime } = useTenantSettings();
 
   // Auto-start from selfie clock-in on Home page
   useEffect(() => {
@@ -176,7 +178,7 @@ export function ActivityTracker() {
             {clockInTime && (
               <p className="text-xs opacity-60 mt-0.5 flex items-center gap-1">
                 <Clock className="h-3 w-3" />
-                Clocked in at {new Date(clockInTime).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                Clocked in at {fmtTime(clockInTime)}
               </p>
             )}
           </div>

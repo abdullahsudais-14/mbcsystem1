@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
 import { useSupabase } from "@/hooks/useSupabase";
 import { getInitials, formatDateTime } from "@/lib/utils";
+import { LiveClock } from "@/components/ui/LiveClock";
 import type { Notification } from "@/types";
 
 interface HeaderProps {
@@ -87,7 +88,12 @@ export function Header({ onMenuClick }: HeaderProps) {
         />
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      {/* Live company clock */}
+      <div className="ml-auto hidden md:flex items-center gap-1 text-xs text-slate-500 font-medium">
+        <LiveClock showTimezone className="text-slate-600" tzClassName="text-slate-400" />
+      </div>
+
+      <div className="flex items-center gap-2">
         {/* Notifications */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

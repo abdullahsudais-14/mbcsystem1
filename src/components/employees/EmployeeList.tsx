@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Plus, Search, Edit, Trash2, Eye, Lock, Upload,
-  Filter, SlidersHorizontal, Download,
+  Filter, SlidersHorizontal, Download, Link2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +17,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlan } from "@/hooks/usePlan";
-import { getInitials, getStatusColor, formatDate } from "@/lib/utils";
+import { getInitials, getStatusColor } from "@/lib/utils";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { EmployeeForm } from "./EmployeeForm";
 import { EmployeeImport } from "./EmployeeImport";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ export function EmployeeList() {
   const supabase = useSupabase();
   const { tenantId, isAdmin } = useAuth();
   const { canAddEmployee, maxEmployees } = usePlan();
+  const { fmtDate } = useTenantSettings();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [filtered, setFiltered] = useState<Employee[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -40,6 +42,7 @@ export function EmployeeList() {
   const [editEmployee, setEditEmployee] = useState<Employee | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [invitingId, setInvitingId] = useState<string | null>(null);
 
   const fetchTotalCount = async () => {
     if (!tenantId) return;
@@ -98,6 +101,26 @@ export function EmployeeList() {
   };
 
   const atLimit = !canAddEmployee(totalCount);
+
+  const copyInviteLink = async (employee: Employee) => {
+    if (!tenantId) return;
+    setInvitingId(employee.id);
+    try {
+      const res = await fetch("/api/invitations/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ employeeId: employee.id, tenantId }),
+      });
+      const json = await res.json();
+      if (!res.ok) { toast.error(json.error || "Failed to generate link"); return; }
+      await navigator.clipboard.writeText(json.inviteUrl);
+      toast.success(`Invite link for ${employee.full_name} copied!`, { description: "Link expires in 7 days." });
+    } catch {
+      toast.error("Failed to generate invite link");
+    } finally {
+      setInvitingId(null);
+    }
+  };
 
   const handleExport = () => {
     exportToCsv(`employees_${new Date().toISOString().split("T")[0]}`, filtered.map((e) => ({
@@ -274,7 +297,7 @@ export function EmployeeList() {
                     {employee.status}
                   </span>
                 </TableCell>
-                <TableCell className="text-sm text-slate-400">{formatDate(employee.joining_date)}</TableCell>
+                <TableCell className="text-sm text-slate-400">{fmtDate(employee.joining_date)}</TableCell>
                 {isAdmin() && (
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
@@ -283,6 +306,18 @@ export function EmployeeList() {
                       </Button>
                       <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-400 hover:text-slate-600" onClick={() => { setEditEmployee(employee); setShowForm(true); }}>
                         <Edit className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Copy invite link"
+                        className="h-7 w-7 text-blue-400 hover:text-blue-600"
+                        disabled={invitingId === employee.id}
+                        onClick={() => copyInviteLink(employee)}
+                      >
+                        {invitingId === employee.id
+                          ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          : <Link2 className="h-3.5 w-3.5" />}
                       </Button>
                       <Button variant="ghost" size="icon" className="h-7 w-7 text-red-400 hover:text-red-600" onClick={() => setDeleteTarget(employee)}>
                         <Trash2 className="h-3.5 w-3.5" />

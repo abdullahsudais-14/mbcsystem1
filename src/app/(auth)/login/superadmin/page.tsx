@@ -4,8 +4,8 @@ import { ShieldCheck } from "lucide-react";
 
 const config = {
   type: "superadmin" as const,
-  title: "Super Admin Login",
-  description: "Manage tenants, billing and system settings",
+  title: "Management & Support",
+  description: "Internal panel — monitor companies, usage & platform health",
   icon: <ShieldCheck className="h-5 w-5 text-white" />,
   accent: {
     bg:     "bg-purple-600",

@@ -11,7 +11,10 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useOfflineQueue } from "@/hooks/useOfflineQueue";
+import { usePresence } from "@/hooks/usePresence";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { LiveClock } from "@/components/ui/LiveClock";
+import { TenantSettingsProvider } from "@/contexts/TenantSettingsContext";
 import { getInitials } from "@/lib/utils";
 import { useState } from "react";
 
@@ -174,6 +177,8 @@ export function EmployeePortalLayout({ children }: Props) {
   const router     = useRouter();
   const { user, profile, loading, signOut } = useAuth();
   const { isOnline, queue } = useOfflineQueue();
+  // Broadcast online presence to admin monitor
+  usePresence();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const pageTitle = PAGE_TITLES[pathname] ?? "Employee Portal";
@@ -201,6 +206,7 @@ export function EmployeePortalLayout({ children }: Props) {
   };
 
   return (
+    <TenantSettingsProvider>
     <div className="min-h-screen bg-slate-50 flex">
 
       {/* ── Desktop Sidebar ──────────────────────────────────────── */}
@@ -239,6 +245,11 @@ export function EmployeePortalLayout({ children }: Props) {
                 <p className="text-sm font-bold text-slate-800">{pageTitle}</p>
                 <p className="text-[10px] text-slate-400 hidden sm:block">Employee Portal</p>
               </div>
+            </div>
+
+            {/* Live clock (desktop) */}
+            <div className="hidden md:flex items-center text-xs text-slate-400 font-medium tabular-nums">
+              <LiveClock showTimezone />
             </div>
 
             {/* Right: status + avatar (mobile only — desktop shows in sidebar) */}
@@ -294,5 +305,6 @@ export function EmployeePortalLayout({ children }: Props) {
         </nav>
       </div>
     </div>
+    </TenantSettingsProvider>
   );
 }

@@ -11,12 +11,15 @@ import { WorkEntryModal, type WorkEntryPayload } from "@/components/attendance/W
 import { useAttendance } from "@/hooks/useAttendance";
 import { useAuth } from "@/hooks/useAuth";
 import { useSupabase } from "@/hooks/useSupabase";
+import { LiveClock } from "@/components/ui/LiveClock";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
 import type { Attendance, Employee, Site } from "@/types";
 
 export function AttendanceTracker() {
   const { profile, tenantId, isSupervisor, isAdmin } = useAuth();
   const supabase = useSupabase();
   const { clockIn, clockOut, getTodayAttendance, loading } = useAttendance();
+  const { fmtTime } = useTenantSettings();
   const [todayAtt, setTodayAtt] = useState<Attendance | null>(null);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [sites, setSites] = useState<Site[]>([]);
@@ -112,10 +115,10 @@ export function AttendanceTracker() {
         {/* Live Clock */}
         <div className="text-center py-4 bg-slate-50 rounded-xl">
           <p className="text-3xl font-bold text-slate-900 font-mono">
-            {currentTime.toLocaleTimeString()}
+            <LiveClock showSeconds />
           </p>
           <p className="text-sm text-slate-500 mt-1">
-            {currentTime.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
+            <LiveClock showDate timeClassName="hidden" dateClassName="text-slate-500" showTimezone tzClassName="ml-1 text-slate-400 text-xs" />
           </p>
         </div>
 
@@ -160,8 +163,8 @@ export function AttendanceTracker() {
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium capitalize">Status: {todayAtt.status}</p>
               <p className="text-xs text-slate-500">
-                {todayAtt.clock_in && `In: ${new Date(todayAtt.clock_in).toLocaleTimeString()}`}
-                {todayAtt.clock_out && ` • Out: ${new Date(todayAtt.clock_out).toLocaleTimeString()}`}
+                {todayAtt.clock_in && `In: ${fmtTime(todayAtt.clock_in)}`}
+                {todayAtt.clock_out && ` • Out: ${fmtTime(todayAtt.clock_out)}`}
                 {(todayAtt as any).working_hours != null && ` • ${(todayAtt as any).working_hours}h`}
               </p>
               {/* Work entry badges */}

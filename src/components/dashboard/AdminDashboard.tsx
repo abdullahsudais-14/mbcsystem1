@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { StatsCard } from "./StatsCard";
 import { RecentActivity } from "./RecentActivity";
+import { ActivityAnalytics } from "./ActivityAnalytics";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -18,6 +19,7 @@ import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { formatCurrency, getStatusColor } from "@/lib/utils";
 import { exportToCsv } from "@/lib/csvExport";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
@@ -127,6 +129,7 @@ function SectionActions({
 export function AdminDashboard() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
+  const { fmtDate, config } = useTenantSettings();
 
   const [stats, setStats] = useState<DashboardStats>({
     totalEmployees: 0, presentToday: 0, absentToday: 0,
@@ -150,7 +153,7 @@ export function AdminDashboard() {
   const today = new Date();
   const sevenDaysAgo = new Date(today);
   sevenDaysAgo.setDate(today.getDate() - 6);
-  const dateRangeLabel = `${sevenDaysAgo.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${today.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+  const dateRangeLabel = `${fmtDate(sevenDaysAgo)} – ${fmtDate(today)}`;
 
   useEffect(() => {
     if (!tenantId) return;
@@ -190,7 +193,7 @@ export function AdminDashboard() {
       for (let i = 6; i >= 0; i--) {
         const d = new Date(); d.setDate(d.getDate() - i);
         const dateStr = d.toISOString().split("T")[0];
-        const dayName = d.toLocaleDateString("en-US", { weekday: "short" });
+        const dayName = new Intl.DateTimeFormat(config.locale, { timeZone: config.timezone, weekday: "short" }).format(d);
         const { data } = await supabase.from("attendance").select("status").eq("tenant_id", tenantId).eq("date", dateStr);
         days.push({
           name: dayName,
@@ -369,7 +372,7 @@ export function AdminDashboard() {
   };
 
   const exportEarnings = () => {
-    const month = new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
+    const month = new Intl.DateTimeFormat(config.locale, { timeZone: config.timezone, month: "long", year: "numeric" }).format(new Date());
     exportToCsv(`earnings_${todayStr}`, filteredPayroll.map((p) => ({
       "Employee":      p.full_name,
       "Code":          p.employee_code,
@@ -625,7 +628,7 @@ export function AdminDashboard() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-wrap">
             <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-800">
               <Banknote className="h-4 w-4 text-emerald-500" />
-              Monthly Earnings — {new Date().toLocaleString("en-US", { month: "long", year: "numeric" })}
+              Monthly Earnings — {new Intl.DateTimeFormat(config.locale, { timeZone: config.timezone, month: "long", year: "numeric" }).format(new Date())}
             </CardTitle>
             <div className="flex items-center gap-3 flex-wrap">
               {/* Summary chips */}
@@ -839,6 +842,11 @@ export function AdminDashboard() {
             ))}
           </div>
         )}
+      </div>
+
+      {/* ── Workforce Activity Analytics ─────────────────────────── */}
+      <div className="border-t border-slate-100 pt-6">
+        <ActivityAnalytics />
       </div>
     </div>
   );

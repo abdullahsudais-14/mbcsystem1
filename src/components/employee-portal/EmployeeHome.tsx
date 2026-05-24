@@ -19,6 +19,8 @@ import { useLocationTracker } from "@/hooks/useLocationTracker";
 import { formatCurrency } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { LiveClock } from "@/components/ui/LiveClock";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
 import type { Attendance } from "@/types";
 
 interface MonthStats {
@@ -224,6 +226,7 @@ export function EmployeeHome() {
   const supabase = useSupabase();
   const { profile, tenantId } = useAuth();
   const { clockIn, clockOut, resumeWork, getTodayAttendance, loading: attLoading } = useAttendance();
+  const { fmtTime, fmtDate } = useTenantSettings();
   const [now, setNow] = useState(new Date());
   const [todayAtt, setTodayAtt] = useState<Attendance | null>(null);
   const [monthStats, setMonthStats] = useState<MonthStats>({ present: 0, absent: 0, late: 0, overtime: 0, netSalary: 0, paidLeaves: 0 });
@@ -380,10 +383,10 @@ export function EmployeeHome() {
         <div className="rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 p-5 md:p-6 text-white shadow-lg">
           <p className="text-sm font-medium opacity-80">{greeting}, {profile?.full_name?.split(" ")[0] || "there"} 👋</p>
           <p className="text-4xl md:text-5xl font-bold font-mono mt-2 tracking-tight">
-            {now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+            <LiveClock showSeconds className="text-white" />
           </p>
           <p className="text-sm opacity-70 mt-1">
-            {now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
+            <LiveClock showDate showTimezone className="text-white" timeClassName="hidden" dateClassName="opacity-100" tzClassName="ml-1.5 opacity-60" />
           </p>
           {/* Week dots */}
           <div className="flex gap-2 mt-4">
@@ -436,7 +439,7 @@ export function EmployeeHome() {
               <div>
                 <p className="text-xs text-emerald-100 font-medium">Working Since</p>
                 <p className="text-white font-bold text-lg">
-                  {new Date(todayAtt!.clock_in!).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                  {fmtTime(todayAtt!.clock_in!)}
                 </p>
               </div>
               <div className="text-right">
@@ -504,9 +507,7 @@ export function EmployeeHome() {
                 <div>
                   <p className="text-xs text-slate-300 font-medium">Session Paused</p>
                   <p className="font-bold text-base mt-0.5">
-                    {new Date(todayAtt!.clock_in!).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
-                    {" → "}
-                    {new Date(todayAtt!.clock_out!).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                    {fmtTime(todayAtt!.clock_in!)} → {fmtTime(todayAtt!.clock_out!)}
                   </p>
                 </div>
                 <div className="text-right">
@@ -631,12 +632,11 @@ export function EmployeeHome() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-slate-800">
-                          {new Date(r.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+                          {fmtDate(r.date)}
                         </p>
                         <p className="text-xs text-slate-400 mt-0.5">
                           {r.clock_in
-                            ? new Date(r.clock_in).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) +
-                              (r.clock_out ? ` – ${new Date(r.clock_out).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}` : " (no clock-out)")
+                            ? fmtTime(r.clock_in) + (r.clock_out ? ` – ${fmtTime(r.clock_out)}` : " (no clock-out)")
                             : "No check-in"}
                         </p>
                       </div>

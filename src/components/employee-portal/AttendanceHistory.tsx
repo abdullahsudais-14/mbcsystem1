@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { cn } from "@/lib/utils";
 
 interface AttRecord {
@@ -34,6 +35,7 @@ const WEEKDAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 export function AttendanceHistory() {
   const supabase = useSupabase();
   const { profile, tenantId } = useAuth();
+  const { fmtDate, fmtTime } = useTenantSettings();
 
   const today = new Date();
   const [viewMonth, setViewMonth] = useState(today.getMonth());
@@ -197,7 +199,7 @@ export function AttendanceHistory() {
             <CardContent className="p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-bold text-slate-800">
-                  {new Date(selected.date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+                  {fmtDate(selected.date)}
                 </p>
                 <Badge className={`text-xs ${cfg.bg} ${cfg.text} border`}>{cfg.label}</Badge>
               </div>
@@ -205,13 +207,13 @@ export function AttendanceHistory() {
                 <div>
                   <p className="text-slate-400 mb-0.5">Clock In</p>
                   <p className="font-semibold text-slate-700">
-                    {selected.clock_in ? new Date(selected.clock_in).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "—"}
+                    {fmtTime(selected.clock_in)}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-400 mb-0.5">Clock Out</p>
                   <p className="font-semibold text-slate-700">
-                    {selected.clock_out ? new Date(selected.clock_out).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "—"}
+                    {fmtTime(selected.clock_out)}
                   </p>
                 </div>
                 <div>
@@ -270,11 +272,11 @@ export function AttendanceHistory() {
                   <div className={`h-2.5 w-2.5 rounded-full flex-shrink-0 ${cfg.dot}`} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-slate-800">
-                      {new Date(r.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+                      {fmtDate(r.date)}
                     </p>
                     <p className="text-xs text-slate-400 mt-0.5">
                       {r.clock_in
-                        ? `${new Date(r.clock_in).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })} – ${r.clock_out ? new Date(r.clock_out).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "ongoing"}`
+                        ? `${fmtTime(r.clock_in)} – ${r.clock_out ? fmtTime(r.clock_out) : "ongoing"}`
                         : "No check-in"}
                     </p>
                   </div>
