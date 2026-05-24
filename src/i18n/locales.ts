@@ -14,8 +14,14 @@ export interface LocaleMeta {
   nativeName: string;
   /** Display name in English */
   englishName: string;
-  /** Flag emoji */
-  flag: string;
+  /**
+   * 2-letter badge code shown instead of flag emoji.
+   * Flags are unreliable on Windows — emoji flags render as letter pairs ("US")
+   * not images. These styled badges always render everywhere.
+   */
+  badge: string;
+  /** Tailwind bg class for the badge */
+  badgeBg: string;
   /** Text direction */
   dir: "ltr" | "rtl";
   /** BCP-47 for <html lang=""> */
@@ -27,7 +33,8 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     locale: "en-US",
     nativeName: "English (US)",
     englishName: "English (US)",
-    flag: "🇺🇸",
+    badge: "EN",
+    badgeBg: "bg-blue-500",
     dir: "ltr",
     bcp47: "en-US",
   },
@@ -35,7 +42,8 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     locale: "en-GB",
     nativeName: "English (UK)",
     englishName: "English (UK)",
-    flag: "🇬🇧",
+    badge: "UK",
+    badgeBg: "bg-indigo-500",
     dir: "ltr",
     bcp47: "en-GB",
   },
@@ -43,7 +51,8 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     locale: "ar",
     nativeName: "العربية",
     englishName: "Arabic",
-    flag: "🇸🇦",
+    badge: "AR",
+    badgeBg: "bg-emerald-600",
     dir: "rtl",
     bcp47: "ar",
   },
@@ -51,7 +60,8 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     locale: "ur",
     nativeName: "اردو",
     englishName: "Urdu",
-    flag: "🇵🇰",
+    badge: "UR",
+    badgeBg: "bg-green-600",
     dir: "rtl",
     bcp47: "ur",
   },
@@ -59,7 +69,8 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     locale: "fr",
     nativeName: "Français",
     englishName: "French",
-    flag: "🇫🇷",
+    badge: "FR",
+    badgeBg: "bg-violet-500",
     dir: "ltr",
     bcp47: "fr",
   },
@@ -67,7 +78,8 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     locale: "so",
     nativeName: "Soomaali",
     englishName: "Somali",
-    flag: "🇸🇴",
+    badge: "SO",
+    badgeBg: "bg-amber-500",
     dir: "ltr",
     bcp47: "so",
   },

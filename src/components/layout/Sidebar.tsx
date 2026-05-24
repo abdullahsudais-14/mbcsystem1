@@ -276,8 +276,8 @@ export function Sidebar({ className }: SidebarProps) {
 
       {/* ── Language switcher ───────────────────────────────────── */}
       {!collapsed && (
-        <div className="px-3 pb-2">
-          <LanguageSwitcher variant="compact" className="w-full [&>button]:w-full [&>button]:justify-between" />
+        <div className="px-2 pb-2">
+          <LanguageSwitcher variant="compact" theme="dark" />
         </div>
       )}
 

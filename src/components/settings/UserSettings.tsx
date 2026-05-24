@@ -61,7 +61,9 @@ export function UserSettings() {
         <CardContent className="space-y-4">
           {/* Current language indicator */}
           <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-orange-50 border border-orange-200">
-            <span className="text-2xl leading-none">{currentMeta.flag}</span>
+            <span className={`inline-flex items-center justify-center font-bold text-white rounded-md text-xs w-9 h-6 flex-shrink-0 ${currentMeta.badgeBg}`}>
+              {currentMeta.badge}
+            </span>
             <div>
               <p className="text-sm font-semibold text-orange-800">{currentMeta.nativeName}</p>
               {currentMeta.nativeName !== currentMeta.englishName && (
