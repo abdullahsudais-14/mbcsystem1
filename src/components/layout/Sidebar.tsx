@@ -19,11 +19,14 @@ import {
   PLAN_COLORS,
   getUpgradeMessage,
 } from "@/lib/permissions";
+import { useLanguage } from "@/hooks/useLanguage";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import type { Feature } from "@/lib/permissions";
 import type { UserRole, SubscriptionPlan } from "@/types";
 
 interface NavItem {
-  title: string;
+  /** i18n key under "sidebar.*" — used by t() */
+  titleKey: string;
   href: string;
   icon: React.ReactNode;
   feature: Feature;
@@ -33,24 +36,25 @@ interface NavItem {
 /**
  * Sidebar navigation items — ordered by plan tier.
  * Each item maps to a Feature from permissions.ts.
+ * titleKey maps to sidebar.<key> in translations.
  */
 const NAV_ITEMS: NavItem[] = [
   // ── Free Trial ──────────────────────────────────────────────────
   {
-    title: "Dashboard",
+    titleKey: "dashboard",
     href: "/dashboard",
     icon: <LayoutDashboard className="h-4 w-4" />,
     feature: "dashboard",
   },
   {
-    title: "Employees",
+    titleKey: "employees",
     href: "/employees",
     icon: <Users className="h-4 w-4" />,
     feature: "employees",
     roles: ["super_admin", "admin", "supervisor"],
   },
   {
-    title: "Attendance",
+    titleKey: "attendance",
     href: "/attendance",
     icon: <Clock className="h-4 w-4" />,
     feature: "attendance",
@@ -58,48 +62,48 @@ const NAV_ITEMS: NavItem[] = [
 
   // ── Starter+ ────────────────────────────────────────────────────
   {
-    title: "Sites",
+    titleKey: "sites",
     href: "/sites",
     icon: <MapPin className="h-4 w-4" />,
     feature: "sites",
     roles: ["super_admin", "admin"],
   },
   {
-    title: "Payroll",
+    titleKey: "payroll",
     href: "/payroll",
     icon: <DollarSign className="h-4 w-4" />,
     feature: "payroll",
     roles: ["super_admin", "admin", "accountant"],
   },
   {
-    title: "Inventory",
+    titleKey: "inventory",
     href: "/inventory",
     icon: <Package className="h-4 w-4" />,
     feature: "inventory",
     roles: ["super_admin", "admin", "supervisor"],
   },
   {
-    title: "Projects",
+    titleKey: "projects",
     href: "/projects",
     icon: <FolderOpen className="h-4 w-4" />,
     feature: "projects",
   },
   {
-    title: "Clients",
+    titleKey: "clients",
     href: "/clients",
     icon: <Briefcase className="h-4 w-4" />,
     feature: "clients",
     roles: ["super_admin", "admin", "accountant"],
   },
   {
-    title: "Reports",
+    titleKey: "reports",
     href: "/reports",
     icon: <BarChart3 className="h-4 w-4" />,
     feature: "reports",
     roles: ["super_admin", "admin", "accountant"],
   },
   {
-    title: "Field Monitor",
+    titleKey: "monitor",
     href: "/monitor",
     icon: <MonitorSmartphone className="h-4 w-4" />,
     feature: "monitor",
@@ -108,21 +112,21 @@ const NAV_ITEMS: NavItem[] = [
 
   // ── Professional+ ───────────────────────────────────────────────
   {
-    title: "Warehouses",
+    titleKey: "warehouses",
     href: "/warehouses",
     icon: <Warehouse className="h-4 w-4" />,
     feature: "warehouses",
     roles: ["super_admin", "admin"],
   },
   {
-    title: "Procurement",
+    titleKey: "procurement",
     href: "/procurement",
     icon: <ShoppingCart className="h-4 w-4" />,
     feature: "procurement",
     roles: ["super_admin", "admin", "accountant"],
   },
   {
-    title: "Finance",
+    titleKey: "finance",
     href: "/finance",
     icon: <FileText className="h-4 w-4" />,
     feature: "finance",
@@ -131,7 +135,7 @@ const NAV_ITEMS: NavItem[] = [
 
   // ── Always available ─────────────────────────────────────────────
   {
-    title: "Settings",
+    titleKey: "settings",
     href: "/settings",
     icon: <Settings className="h-4 w-4" />,
     feature: "settings",
@@ -154,6 +158,7 @@ export function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname();
   const { profile, signOut, hasRole } = useAuth();
   const { hasFeature, plan, tenant, loading: planLoading } = usePlan();
+  const { t } = useLanguage();
   const [collapsed, setCollapsed] = useState(false);
 
   const visibleItems = NAV_ITEMS.filter((item) => {
@@ -177,9 +182,9 @@ export function Sidebar({ className }: SidebarProps) {
         {!collapsed && (
           <div className="flex-1 min-w-0">
             <p className="font-bold text-sm leading-none truncate">
-              {planLoading ? "Loading…" : (tenant?.name ?? "My Company")}
+              {planLoading ? t("common.loading") : (tenant?.name ?? "My Company")}
             </p>
-            <p className="text-xs text-slate-400 mt-0.5">Company Portal</p>
+            <p className="text-xs text-slate-400 mt-0.5">{t("sidebar.companyPortal")}</p>
           </div>
         )}
         <button
@@ -217,11 +222,13 @@ export function Sidebar({ className }: SidebarProps) {
 
           const isAccessible = !planLoading && hasFeature(item.feature);
           const upgradeMsg = getUpgradeMessage(item.feature);
+          const title = t(`sidebar.${item.titleKey}`);
 
           return (
             <NavLink
               key={item.href}
               item={item}
+              title={title}
               isActive={isActive}
               isAccessible={isAccessible}
               collapsed={collapsed}
@@ -241,10 +248,10 @@ export function Sidebar({ className }: SidebarProps) {
                 : "text-slate-300 hover:bg-slate-800 hover:text-white",
               collapsed && "justify-center px-2"
             )}
-            title={collapsed ? "My Portal" : undefined}
+            title={collapsed ? t("sidebar.myPortal") : undefined}
           >
             <Clock className="h-4 w-4 flex-shrink-0" />
-            {!collapsed && <span>My Portal</span>}
+            {!collapsed && <span>{t("sidebar.myPortal")}</span>}
           </Link>
         )}
 
@@ -259,13 +266,20 @@ export function Sidebar({ className }: SidebarProps) {
                 : "text-slate-300 hover:bg-slate-800 hover:text-white",
               collapsed && "justify-center px-2"
             )}
-            title={collapsed ? "Super Admin" : undefined}
+            title={collapsed ? t("sidebar.superAdmin") : undefined}
           >
             <Building2 className="h-4 w-4 flex-shrink-0" />
-            {!collapsed && <span>Super Admin</span>}
+            {!collapsed && <span>{t("sidebar.superAdmin")}</span>}
           </Link>
         )}
       </nav>
+
+      {/* ── Language switcher ───────────────────────────────────── */}
+      {!collapsed && (
+        <div className="px-3 pb-2">
+          <LanguageSwitcher variant="compact" className="w-full [&>button]:w-full [&>button]:justify-between" />
+        </div>
+      )}
 
       {/* ── User profile ────────────────────────────────────────── */}
       <div className="border-t border-slate-700/60 p-3">
@@ -305,17 +319,18 @@ export function Sidebar({ className }: SidebarProps) {
 
 interface NavLinkProps {
   item: NavItem;
+  title: string;
   isActive: boolean;
   isAccessible: boolean;
   collapsed: boolean;
   upgradeMsg: string;
 }
 
-function NavLink({ item, isActive, isAccessible, collapsed, upgradeMsg }: NavLinkProps) {
+function NavLink({ item, title, isActive, isAccessible, collapsed, upgradeMsg }: NavLinkProps) {
   return (
     <Link
       href={item.href}
-      title={collapsed ? (isAccessible ? item.title : `${item.title} — ${upgradeMsg}`) : undefined}
+      title={collapsed ? (isAccessible ? title : `${title} — ${upgradeMsg}`) : undefined}
       className={cn(
         "group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all",
         // ── Active ───────────────────────────────────────────────
@@ -333,7 +348,7 @@ function NavLink({ item, isActive, isAccessible, collapsed, upgradeMsg }: NavLin
       {!collapsed && (
         <>
           {/* Title */}
-          <span className="flex-1 truncate">{item.title}</span>
+          <span className="flex-1 truncate">{title}</span>
 
           {/* Lock badge — only for locked items */}
           {!isAccessible && (
