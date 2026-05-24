@@ -21,6 +21,7 @@ import { getInitials, getStatusColor } from "@/lib/utils";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { EmployeeForm } from "./EmployeeForm";
 import { EmployeeImport } from "./EmployeeImport";
+import { InviteDialog } from "./InviteDialog";
 import { toast } from "sonner";
 import { exportToCsv } from "@/lib/csvExport";
 import type { Employee } from "@/types";
@@ -42,7 +43,7 @@ export function EmployeeList() {
   const [editEmployee, setEditEmployee] = useState<Employee | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [invitingId, setInvitingId] = useState<string | null>(null);
+  const [inviteEmployee, setInviteEmployee] = useState<Employee | null>(null);
 
   const fetchTotalCount = async () => {
     if (!tenantId) return;
@@ -102,25 +103,6 @@ export function EmployeeList() {
 
   const atLimit = !canAddEmployee(totalCount);
 
-  const copyInviteLink = async (employee: Employee) => {
-    if (!tenantId) return;
-    setInvitingId(employee.id);
-    try {
-      const res = await fetch("/api/invitations/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ employeeId: employee.id, tenantId }),
-      });
-      const json = await res.json();
-      if (!res.ok) { toast.error(json.error || "Failed to generate link"); return; }
-      await navigator.clipboard.writeText(json.inviteUrl);
-      toast.success(`Invite link for ${employee.full_name} copied!`, { description: "Link expires in 7 days." });
-    } catch {
-      toast.error("Failed to generate invite link");
-    } finally {
-      setInvitingId(null);
-    }
-  };
 
   const handleExport = () => {
     exportToCsv(`employees_${new Date().toISOString().split("T")[0]}`, filtered.map((e) => ({
@@ -310,14 +292,11 @@ export function EmployeeList() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        title="Copy invite link"
-                        className="h-7 w-7 text-blue-400 hover:text-blue-600"
-                        disabled={invitingId === employee.id}
-                        onClick={() => copyInviteLink(employee)}
+                        title="Send invite link"
+                        className="h-7 w-7 text-orange-400 hover:text-orange-600"
+                        onClick={() => setInviteEmployee(employee)}
                       >
-                        {invitingId === employee.id
-                          ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          : <Link2 className="h-3.5 w-3.5" />}
+                        <Link2 className="h-3.5 w-3.5" />
                       </Button>
                       <Button variant="ghost" size="icon" className="h-7 w-7 text-red-400 hover:text-red-600" onClick={() => setDeleteTarget(employee)}>
                         <Trash2 className="h-3.5 w-3.5" />
@@ -363,6 +342,18 @@ export function EmployeeList() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* ── Invite Link Dialog ─────────────────────────────── */}
+      {inviteEmployee && (
+        <InviteDialog
+          open={!!inviteEmployee}
+          onClose={() => setInviteEmployee(null)}
+          employeeId={inviteEmployee.id}
+          employeeName={inviteEmployee.full_name}
+          employeeEmail={inviteEmployee.email}
+          employeePhone={inviteEmployee.phone}
+        />
+      )}
     </div>
   );
 }

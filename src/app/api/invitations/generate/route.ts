@@ -1,12 +1,6 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-
-function getAdminClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  if (!url || !key) throw new Error("Missing Supabase env vars");
-  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
-}
+import { createClient } from "@/lib/supabase/server";
+import { createClient as createAdminSupabase } from "@supabase/supabase-js";
 
 function encodeToken(payload: object): string {
   return Buffer.from(JSON.stringify(payload)).toString("base64url");
@@ -14,40 +8,66 @@ function encodeToken(payload: object): string {
 
 export async function POST(request: Request) {
   try {
-    const { employeeId, tenantId } = await request.json();
+    const { employeeId } = await request.json();
 
-    if (!employeeId || !tenantId) {
-      return NextResponse.json({ error: "employeeId and tenantId are required" }, { status: 400 });
+    if (!employeeId) {
+      return NextResponse.json({ error: "employeeId is required" }, { status: 400 });
     }
 
-    const supabase = getAdminClient();
+    // Use the caller's session to verify they're an admin
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-    // Verify employee belongs to tenant
-    const { data: emp, error } = await supabase
+    // Get caller's profile to know their tenant
+    const { data: callerProfile } = await supabase
+      .from("profiles")
+      .select("role, tenant_id, is_active")
+      .eq("id", user.id)
+      .single();
+
+    if (!callerProfile?.is_active || !["admin", "super_admin", "supervisor"].includes(callerProfile.role ?? "")) {
+      return NextResponse.json({ error: "Unauthorized — admin access required" }, { status: 403 });
+    }
+
+    // Use admin client to fetch employee (bypasses RLS, no tenant mismatch risk)
+    const adminUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const adminKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+    const admin = createAdminSupabase(adminUrl, adminKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
+    const { data: emp, error } = await admin
       .from("employees")
-      .select("id, full_name, email, phone, designation, status")
+      .select("id, full_name, email, phone, designation, status, tenant_id")
       .eq("id", employeeId)
-      .eq("tenant_id", tenantId)
       .single();
 
     if (error || !emp) {
       return NextResponse.json({ error: "Employee not found" }, { status: 404 });
     }
 
+    // Ensure the admin belongs to the same tenant as the employee
+    if (callerProfile.role !== "super_admin" && emp.tenant_id !== callerProfile.tenant_id) {
+      return NextResponse.json({ error: "Access denied" }, { status: 403 });
+    }
+
     if (emp.status !== "active") {
       return NextResponse.json({ error: "Only active employees can receive invitations" }, { status: 400 });
     }
 
-    // Build a 7-day token — not cryptographically signed but OTP is the security gate
+    // Build a 7-day stateless token (OTP is the real security gate)
     const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1_000;
     const payload = {
-      eid: emp.id,
-      tid: tenantId,
-      name: emp.full_name,
-      designation: emp.designation ?? "",
+      eid:           emp.id,
+      tid:           emp.tenant_id,
+      name:          emp.full_name,
+      designation:   emp.designation ?? "",
       prefill_email: emp.email ?? "",
       prefill_phone: emp.phone ?? "",
-      exp: expiresAt,
+      exp:           expiresAt,
     };
 
     const token = encodeToken(payload);

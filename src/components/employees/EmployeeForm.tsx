@@ -15,7 +15,7 @@ import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlan } from "@/hooks/usePlan";
 import { toast } from "sonner";
-import { Eye, EyeOff, Smartphone, CheckCircle2, Info, XCircle, Copy, Link2, Send, QrCode, Loader2 as SpinnerIcon } from "lucide-react";
+import { Eye, EyeOff, Smartphone, CheckCircle2, XCircle, Info, Copy, Loader2 as SpinnerIcon } from "lucide-react";
 import type { Employee, Department, Site } from "@/types";
 
 interface EmployeeFormProps {
@@ -32,10 +32,6 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
   const [activeTab, setActiveTab] = useState("basic");
   const [departments, setDepartments] = useState<Department[]>([]);
   const [sites, setSites] = useState<Site[]>([]);
-
-  // Invitation link state
-  const [inviteUrl, setInviteUrl]         = useState<string | null>(null);
-  const [generatingInvite, setGenInvite]  = useState(false);
 
   // Portal access state
   const [portalAccess, setPortalAccess] = useState(false);
@@ -217,26 +213,6 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
     }
   };
 
-  const generateInviteLink = async () => {
-    if (!employee || !tenantId) return;
-    setGenInvite(true);
-    try {
-      const res = await fetch("/api/invitations/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ employeeId: employee.id, tenantId }),
-      });
-      const json = await res.json();
-      if (!res.ok) { toast.error(json.error || "Failed to generate link"); return; }
-      setInviteUrl(json.inviteUrl);
-      toast.success("Invitation link generated — valid for 7 days");
-    } catch {
-      toast.error("Network error generating invite link");
-    } finally {
-      setGenInvite(false);
-    }
-  };
-
   const isEdit = !!employee;
 
   const hasBasicError = !!(errors.full_name || errors.employee_code || errors.phone);
@@ -266,7 +242,6 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
               </TabsTrigger>
               <TabsTrigger value="bank">Bank & Emergency</TabsTrigger>
               {!isEdit && <TabsTrigger value="access">Portal Access</TabsTrigger>}
-              {isEdit && <TabsTrigger value="invite" className="gap-1.5"><Link2 className="h-3.5 w-3.5" />Invite Link</TabsTrigger>}
             </TabsList>
 
             {/* ── Basic Info ──────────────────────────────────────── */}
@@ -459,103 +434,6 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                     or from their profile in the Employees list.
                   </p>
                 )}
-              </TabsContent>
-            )}
-
-            {/* ── Invite Link (edit mode only) ────────────────── */}
-            {isEdit && (
-              <TabsContent value="invite" className="space-y-4">
-                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                      <QrCode className="h-4 w-4 text-blue-600" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">Referral / Invite Link</p>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Generate a unique self-registration link for <strong>{employee?.full_name}</strong>.
-                        The employee uses this link to create their own account with OTP verification.
-                      </p>
-                    </div>
-                  </div>
-
-                  {!inviteUrl ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      loading={generatingInvite}
-                      disabled={generatingInvite}
-                      onClick={generateInviteLink}
-                      className="gap-2"
-                    >
-                      {generatingInvite ? (
-                        <><SpinnerIcon className="h-3.5 w-3.5 animate-spin" />Generating…</>
-                      ) : (
-                        <><Link2 className="h-3.5 w-3.5" />Generate Invite Link</>
-                      )}
-                    </Button>
-                  ) : (
-                    <div className="space-y-3">
-                      {/* Link display */}
-                      <div className="bg-white rounded-xl border border-blue-100 p-3 space-y-2">
-                        <p className="text-[10px] text-blue-500 font-semibold uppercase tracking-wide">Invitation Link (valid 7 days)</p>
-                        <p className="text-xs font-mono text-slate-700 break-all leading-relaxed">{inviteUrl}</p>
-                      </div>
-
-                      {/* Action buttons */}
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="gap-1.5 text-xs"
-                          onClick={() => {
-                            navigator.clipboard.writeText(inviteUrl);
-                            toast.success("Invite link copied!");
-                          }}
-                        >
-                          <Copy className="h-3.5 w-3.5" /> Copy Link
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          className="gap-1.5 text-xs"
-                          onClick={() => {
-                            const subject = encodeURIComponent("Your Employee Portal Invitation");
-                            const body = encodeURIComponent(
-                              `Hi ${employee?.full_name},\n\nYou have been invited to create your employee portal account.\n\nClick the link below to register:\n${inviteUrl}\n\nThis link expires in 7 days.\n\nRegards,\nYour Company Admin`
-                            );
-                            window.open(`mailto:${employee?.email || ""}?subject=${subject}&body=${body}`);
-                          }}
-                        >
-                          <Send className="h-3.5 w-3.5" /> Send via Email
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          className="gap-1.5 text-xs text-slate-500"
-                          onClick={() => { setInviteUrl(null); generateInviteLink(); }}
-                        >
-                          ↻ Regenerate
-                        </Button>
-                      </div>
-
-                      {/* Info box */}
-                      <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-100 text-xs text-amber-700">
-                        <Info className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
-                        <div className="space-y-0.5">
-                          <p className="font-semibold">Employee self-registration flow:</p>
-                          <p>1. Employee opens the link</p>
-                          <p>2. Enters email or phone → receives OTP</p>
-                          <p>3. Verifies OTP → sets their own password</p>
-                          <p>4. Account is automatically linked to their record</p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
               </TabsContent>
             )}
 
