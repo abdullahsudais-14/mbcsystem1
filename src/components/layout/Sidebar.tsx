@@ -153,7 +153,7 @@ interface SidebarProps {
 export function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname();
   const { profile, signOut, hasRole } = useAuth();
-  const { hasFeature, plan, loading: planLoading } = usePlan();
+  const { hasFeature, plan, tenant, loading: planLoading } = usePlan();
   const [collapsed, setCollapsed] = useState(false);
 
   const visibleItems = NAV_ITEMS.filter((item) => {
@@ -176,8 +176,10 @@ export function Sidebar({ className }: SidebarProps) {
         </div>
         {!collapsed && (
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-sm leading-none">MBC System</p>
-            <p className="text-xs text-slate-400 mt-0.5">Construction ERP</p>
+            <p className="font-bold text-sm leading-none truncate">
+              {planLoading ? "Loading…" : (tenant?.name ?? "My Company")}
+            </p>
+            <p className="text-xs text-slate-400 mt-0.5">Company Portal</p>
           </div>
         )}
         <button
