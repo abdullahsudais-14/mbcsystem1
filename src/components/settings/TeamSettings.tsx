@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 import { UserPlus, MoreVertical, Eye, EyeOff, ShieldCheck, Users, Briefcase } from "lucide-react";
 import {
@@ -41,15 +42,22 @@ interface TeamMember {
   created_at: string;
 }
 
-const ROLE_CONFIG = {
-  admin: { label: "Admin", icon: ShieldCheck, color: "bg-purple-100 text-purple-700" },
-  supervisor: { label: "Supervisor", icon: Briefcase, color: "bg-blue-100 text-blue-700" },
-  accountant: { label: "Accountant", icon: Users, color: "bg-emerald-100 text-emerald-700" },
+const ROLE_ICON_MAP = {
+  admin: ShieldCheck,
+  supervisor: Briefcase,
+  accountant: Users,
 } as const;
+
+const ROLE_COLOR_MAP: Record<string, string> = {
+  admin: "bg-purple-100 text-purple-700",
+  supervisor: "bg-blue-100 text-blue-700",
+  accountant: "bg-emerald-100 text-emerald-700",
+};
 
 export function TeamSettings() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
+  const { t } = useLanguage();
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [loadingMembers, setLoadingMembers] = useState(true);
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -82,6 +90,15 @@ export function TeamSettings() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId]);
 
+  const getRoleLabel = (role: string) => {
+    const map: Record<string, string> = {
+      admin: "Admin",
+      supervisor: "Supervisor",
+      accountant: "Accountant",
+    };
+    return map[role] || role;
+  };
+
   const onSubmit = async (data: AddMemberInput) => {
     if (!tenantId) return;
     setSubmitting(true);
@@ -101,7 +118,7 @@ export function TeamSettings() {
       return;
     }
 
-    toast.success(`${data.full_name} added as ${ROLE_CONFIG[data.role].label}`);
+    toast.success(t("team.memberAdded", { name: data.full_name, role: getRoleLabel(data.role) }));
     setSubmitting(false);
     setShowAddDialog(false);
     reset();
@@ -117,71 +134,69 @@ export function TeamSettings() {
       .eq("id", member.id);
 
     if (error) {
-      toast.error("Failed to update status");
+      toast.error(t("team.updateFailed"));
     } else {
-      toast.success(member.is_active ? "Account deactivated" : "Account activated");
+      toast.success(member.is_active ? t("team.deactivated") : t("team.activated"));
       setMembers(prev => prev.map(m => m.id === member.id ? { ...m, is_active: !m.is_active } : m));
     }
     setTogglingId(null);
   };
 
+  const loginUrl = typeof window !== "undefined"
+    ? `${window.location.origin}/login/admin`
+    : "/login/admin";
+
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-800">Team Members</h2>
+          <h2 className="text-base font-semibold text-slate-800">{t("team.teamMembers")}</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Manage admin, supervisor, and accountant accounts for your company.
+            {t("team.teamDesc")}
           </p>
         </div>
         <Button size="sm" onClick={() => setShowAddDialog(true)}>
           <UserPlus className="h-4 w-4 mr-1.5" />
-          Add Member
+          {t("team.addMember")}
         </Button>
       </div>
 
       {/* Members list */}
       <div className="border border-slate-200 rounded-xl overflow-hidden">
         {loadingMembers ? (
-          <div className="p-6 text-center text-sm text-slate-400">Loading team members…</div>
+          <div className="p-6 text-center text-sm text-slate-400">{t("team.loading")}</div>
         ) : members.length === 0 ? (
           <div className="p-8 text-center">
             <Users className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-            <p className="text-sm font-medium text-slate-500">No team members yet</p>
-            <p className="text-xs text-slate-400 mt-1">
-              Add admins, supervisors, or accountants to give them dashboard access.
-            </p>
+            <p className="text-sm font-medium text-slate-500">{t("team.noMembers")}</p>
+            <p className="text-xs text-slate-400 mt-1">{t("team.noMembersDesc")}</p>
           </div>
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500">Name</th>
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500">Phone</th>
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500">Role</th>
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500">Status</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500">{t("employees.fullName")}</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500">{t("common.phone")}</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500">{t("team.roleLabel")}</th>
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500">{t("common.status")}</th>
                 <th className="px-4 py-2.5" />
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {members.map(m => {
-                const roleCfg = ROLE_CONFIG[m.role as keyof typeof ROLE_CONFIG];
+                const color = ROLE_COLOR_MAP[m.role] || "bg-slate-100 text-slate-600";
                 return (
                   <tr key={m.id} className="hover:bg-slate-50/50">
                     <td className="px-4 py-3 font-medium text-slate-800">{m.full_name}</td>
                     <td className="px-4 py-3 text-slate-500">{m.phone ?? "—"}</td>
                     <td className="px-4 py-3">
-                      {roleCfg ? (
-                        <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${roleCfg.color}`}>
-                          {m.role}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400 text-xs">{m.role}</span>
-                      )}
+                      <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${color}`}>
+                        {getRoleLabel(m.role)}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={m.is_active ? "default" : "secondary"} className="text-xs">
-                        {m.is_active ? "Active" : "Inactive"}
+                        {m.is_active ? t("common.active") : t("common.inactive")}
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -193,7 +208,7 @@ export function TeamSettings() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => toggleActive(m)}>
-                            {m.is_active ? "Deactivate account" : "Activate account"}
+                            {m.is_active ? t("team.deactivate") : t("team.activate")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -210,49 +225,49 @@ export function TeamSettings() {
       <Dialog open={showAddDialog} onOpenChange={(open) => { setShowAddDialog(open); if (!open) { reset(); setShowPw(false); } }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add Team Member</DialogTitle>
+            <DialogTitle>{t("team.addTitle")}</DialogTitle>
           </DialogHeader>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pt-1">
             <div className="space-y-1.5">
-              <Label>Full Name *</Label>
+              <Label>{t("employees.fullName")} *</Label>
               <Input {...register("full_name")} placeholder="Ahmad Khan" />
               {errors.full_name && <p className="text-xs text-red-500">{errors.full_name.message}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <Label>Phone * (used for login)</Label>
+              <Label>{t("employees.phoneLoginHint")}</Label>
               <Input {...register("phone")} placeholder="03001234567" />
               {errors.phone && <p className="text-xs text-red-500">{errors.phone.message}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <Label>Email (optional)</Label>
+              <Label>{t("employees.email")} ({t("common.optional")})</Label>
               <Input {...register("email")} type="email" placeholder="member@company.com" />
               {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <Label>Role *</Label>
+              <Label>{t("team.roleLabel")} *</Label>
               <Select value={watchedRole} onValueChange={(v) => setValue("role", v as AddMemberInput["role"])}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="admin">Admin — full dashboard access</SelectItem>
-                  <SelectItem value="supervisor">Supervisor — attendance &amp; site management</SelectItem>
-                  <SelectItem value="accountant">Accountant — payroll &amp; finance access</SelectItem>
+                  <SelectItem value="admin">{t("team.roleAdmin")}</SelectItem>
+                  <SelectItem value="supervisor">{t("team.roleSupervisor")}</SelectItem>
+                  <SelectItem value="accountant">{t("team.roleAccountant")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-1.5">
-              <Label>Initial Password *</Label>
+              <Label>{t("employees.initialPassword")} *</Label>
               <div className="relative">
                 <Input
                   {...register("password")}
                   type={showPw ? "text" : "password"}
-                  placeholder="Min. 6 characters"
+                  placeholder={t("employees.minSixChars")}
                   className="pr-10"
                 />
                 <button
@@ -267,18 +282,18 @@ export function TeamSettings() {
             </div>
 
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 space-y-1">
-              <p className="font-semibold text-slate-700">Share these credentials with the team member:</p>
-              <p>Login URL: <span className="font-mono text-slate-800">yourapp.com/login/admin</span></p>
-              <p>Phone: <span className="font-medium">the phone number entered above</span></p>
-              <p>Password: <span className="font-medium">the initial password set here</span></p>
+              <p className="font-semibold text-slate-700">{t("team.shareWithTeam")}</p>
+              <p>{t("employees.loginUrl")}: <span className="font-mono text-slate-800">{loginUrl}</span></p>
+              <p>{t("common.phone")}: <span className="font-medium">{t("employees.thePhoneAbove")}</span></p>
+              <p>{t("auth.password")}: <span className="font-medium">{t("employees.thePasswordHere")}</span></p>
             </div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => { setShowAddDialog(false); reset(); setShowPw(false); }}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button type="submit" loading={submitting}>
-                Create Account
+                {t("team.createAccount")}
               </Button>
             </DialogFooter>
           </form>

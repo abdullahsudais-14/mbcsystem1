@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlan } from "@/hooks/usePlan";
+import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 import type { ImportedEmployee } from "@/app/api/employees/import/route";
 
@@ -45,6 +46,7 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
   const { canAddEmployee, maxEmployees } = usePlan();
+  const { t } = useLanguage();
 
   const [step, setStep] = useState<"upload" | "review" | "done">("upload");
   const [file, setFile] = useState<File | null>(null);
@@ -65,11 +67,11 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
       const res = await fetch("/api/employees/import", { method: "POST", body });
       const json = await res.json();
 
-      if (!res.ok) throw new Error(json.error ?? "Processing failed");
+      if (!res.ok) throw new Error(json.error ?? t("errors.loadFailed"));
 
       const employees: ImportedEmployee[] = json.employees ?? [];
       if (employees.length === 0) {
-        toast.warning("No employee records found in this file.");
+        toast.warning(t("employees.importNoRecords"));
         setProcessing(false);
         return;
       }
@@ -84,11 +86,11 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
       );
       setStep("review");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to process file");
+      toast.error(err instanceof Error ? err.message : t("errors.loadFailed"));
     } finally {
       setProcessing(false);
     }
-  }, []);
+  }, [t]);
 
   const onDrop = useCallback(
     (e: React.DragEvent) => {
@@ -187,19 +189,36 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
 
     if (limitHit) {
       toast.error(
-        `Employee limit reached (${maxEmployees}). Only ${successCount} imported.`,
-        { action: { label: "Upgrade", onClick: () => (window.location.href = "/settings?tab=billing") } }
+        t("employees.importLimitHit", { max: maxEmployees, n: successCount }),
+        { action: { label: t("plan.upgrade"), onClick: () => (window.location.href = "/settings?tab=billing") } }
       );
     } else if (successCount > 0 && failCount === 0) {
-      toast.success(`${successCount} employee${successCount > 1 ? "s" : ""} imported successfully!`);
+      toast.success(t("employees.importSuccess", { n: successCount }));
       onSuccess();
       return;
     } else if (successCount > 0) {
-      toast.warning(`${successCount} imported, ${failCount} failed — see errors below.`);
+      toast.warning(t("employees.importPartial", { n: successCount, m: failCount }));
     } else if (failCount > 0) {
-      toast.error(`All ${failCount} record${failCount > 1 ? "s" : ""} failed — see errors below.`);
+      toast.error(t("employees.importAllFailed", { n: failCount }));
     }
   };
+
+  // Field labels for the expanded row editor — keyed to existing i18n keys
+  const fieldLabels: [keyof ImportedEmployee, string][] = [
+    ["full_name",        t("employees.fullName")],
+    ["employee_code",    t("employees.employeeCode")],
+    ["phone",            t("employees.phone")],
+    ["email",            t("employees.email")],
+    ["cnic",             t("employees.cnic")],
+    ["designation",      t("employees.designation")],
+    ["department",       t("employees.department")],
+    ["joining_date",     t("employees.joiningDate")],
+    ["employment_type",  t("employees.employmentType")],
+    ["basic_salary",     t("employees.basicSalary")],
+    ["bank_name",        t("employees.bankName")],
+    ["bank_account",     t("employees.bankAccount")],
+    ["address",          t("employees.address")],
+  ];
 
   return (
     <Dialog open onOpenChange={onClose}>
@@ -207,7 +226,7 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Upload className="h-5 w-5 text-orange-500" />
-            Import Employees via AI
+            {t("employees.importTitle")}
           </DialogTitle>
         </DialogHeader>
 
@@ -228,8 +247,8 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
               {processing ? (
                 <div className="flex flex-col items-center gap-3">
                   <Loader2 className="h-10 w-10 text-orange-500 animate-spin" />
-                  <p className="text-sm font-medium text-slate-700">AI is reading your file…</p>
-                  <p className="text-xs text-slate-400">This may take a few seconds</p>
+                  <p className="text-sm font-medium text-slate-700">{t("employees.importReading")}</p>
+                  <p className="text-xs text-slate-400">{t("employees.importTakesSeconds")}</p>
                 </div>
               ) : (
                 <>
@@ -239,13 +258,13 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
                     {FILE_ICONS.image}
                   </div>
                   <p className="text-base font-semibold text-slate-700 mb-1">
-                    Drop your file here or click to browse
+                    {t("employees.importDropHint")}
                   </p>
                   <p className="text-sm text-slate-400">
-                    Supports Excel (.xlsx, .xls), CSV, PDF, and Images (JPG, PNG)
+                    {t("employees.importSupports")}
                   </p>
                   <p className="mt-3 text-xs text-orange-600 font-medium">
-                    AI will automatically read and map employee fields
+                    {t("employees.importAiHint")}
                   </p>
                 </>
               )}
@@ -291,7 +310,7 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
                   </Badge>
                 )}
                 <span className="text-sm text-slate-500">
-                  {selectedRows.length} of {rows.length} selected
+                  {t("employees.importSelected", { n: selectedRows.length, total: rows.length })}
                 </span>
               </div>
               <Button
@@ -299,7 +318,7 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
                 size="sm"
                 onClick={() => { setStep("upload"); setRows([]); setFile(null); }}
               >
-                Upload Different File
+                {t("employees.uploadDifferent")}
               </Button>
             </div>
 
@@ -355,23 +374,7 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
 
                   {expandedRow === row._id && (
                     <div className="border-t border-slate-200 px-3 py-3 grid grid-cols-2 gap-2">
-                      {(
-                        [
-                          ["full_name", "Full Name"],
-                          ["employee_code", "Employee Code"],
-                          ["phone", "Phone"],
-                          ["email", "Email"],
-                          ["cnic", "CNIC / ID"],
-                          ["designation", "Designation"],
-                          ["department", "Department"],
-                          ["joining_date", "Joining Date"],
-                          ["employment_type", "Employment Type"],
-                          ["basic_salary", "Basic Salary"],
-                          ["bank_name", "Bank Name"],
-                          ["bank_account", "Bank Account"],
-                          ["address", "Address"],
-                        ] as [keyof ImportedEmployee, string][]
-                      ).map(([field, label]) => (
+                      {fieldLabels.map(([field, label]) => (
                         <div key={field} className="space-y-0.5">
                           <label className="text-xs text-slate-500">{label}</label>
                           <Input
@@ -388,16 +391,16 @@ export function EmployeeImport({ onClose, onSuccess }: EmployeeImportProps) {
             </div>
 
             <DialogFooter className="mt-3 flex-shrink-0">
-              <Button variant="outline" onClick={onClose}>Cancel</Button>
+              <Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
               <Button
                 className="gap-2 bg-orange-500 hover:bg-orange-600 text-white"
                 disabled={selectedRows.length === 0 || saving}
                 onClick={handleImport}
               >
                 {saving ? (
-                  <><Loader2 className="h-4 w-4 animate-spin" /> Importing…</>
+                  <><Loader2 className="h-4 w-4 animate-spin" /> {t("employees.importing")}</>
                 ) : (
-                  <><Check className="h-4 w-4" /> Import {selectedRows.length} Employee{selectedRows.length !== 1 ? "s" : ""}</>
+                  <><Check className="h-4 w-4" /> {t("employees.importN", { n: selectedRows.length })}</>
                 )}
               </Button>
             </DialogFooter>

@@ -8,7 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2, Hammer, ChevronRight } from "lucide-react";
+import { useLanguage } from "@/hooks/useLanguage";
 
+// Construction work type values (stored in DB — kept in English as domain identifiers)
 export const CONSTRUCTION_WORK_TYPES = [
   "Excavation",
   "Foundation / Footing",
@@ -68,6 +70,7 @@ interface WorkEntryModalProps {
 const emptyEntry = (): WorkEntry => ({ type: "", quantity: 0, unit: "sqft", description: "" });
 
 export function WorkEntryModal({ open, onSubmit, onSkip, loading }: WorkEntryModalProps) {
+  const { t } = useLanguage();
   const [entries, setEntries] = useState<WorkEntry[]>([emptyEntry()]);
   const [generalNotes, setGeneralNotes] = useState("");
 
@@ -91,10 +94,10 @@ export function WorkEntryModal({ open, onSubmit, onSkip, loading }: WorkEntryMod
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <Hammer className="h-5 w-5 text-orange-500" />
-            Log Today&apos;s Work Output
+            {t("attendance.logWorkOutput")}
           </DialogTitle>
           <p className="text-xs text-slate-500 mt-0.5">
-            Enter the work you completed today — this feeds project &amp; site progress in real time.
+            {t("attendance.logWorkDesc")}
           </p>
         </DialogHeader>
 
@@ -103,7 +106,7 @@ export function WorkEntryModal({ open, onSubmit, onSkip, loading }: WorkEntryMod
             <div key={idx} className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                  Work Entry {idx + 1}
+                  {t("attendance.workEntry", { n: idx + 1 })}
                 </span>
                 {entries.length > 1 && (
                   <button
@@ -117,15 +120,15 @@ export function WorkEntryModal({ open, onSubmit, onSkip, loading }: WorkEntryMod
 
               {/* Work Type */}
               <div className="space-y-1">
-                <Label className="text-xs font-medium">Work Type *</Label>
+                <Label className="text-xs font-medium">{t("attendance.workType")} *</Label>
                 <Select value={entry.type} onValueChange={(v) => updateEntry(idx, "type", v)}>
                   <SelectTrigger className="h-8 text-xs">
-                    <SelectValue placeholder="Select type of work..." />
+                    <SelectValue placeholder={t("attendance.selectWorkType")} />
                   </SelectTrigger>
                   <SelectContent>
-                    {CONSTRUCTION_WORK_TYPES.map((t) => (
-                      <SelectItem key={t} value={t} className="text-xs">
-                        {t}
+                    {CONSTRUCTION_WORK_TYPES.map((wt) => (
+                      <SelectItem key={wt} value={wt} className="text-xs">
+                        {wt}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -135,7 +138,7 @@ export function WorkEntryModal({ open, onSubmit, onSkip, loading }: WorkEntryMod
               {/* Quantity + Unit */}
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
-                  <Label className="text-xs font-medium">Quantity *</Label>
+                  <Label className="text-xs font-medium">{t("inventory.quantity")} *</Label>
                   <Input
                     type="number"
                     min="0"
@@ -147,7 +150,7 @@ export function WorkEntryModal({ open, onSubmit, onSkip, loading }: WorkEntryMod
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-medium">Unit *</Label>
+                  <Label className="text-xs font-medium">{t("inventory.unit")} *</Label>
                   <Select value={entry.unit} onValueChange={(v) => updateEntry(idx, "unit", v)}>
                     <SelectTrigger className="h-8 text-xs">
                       <SelectValue />
@@ -175,7 +178,7 @@ export function WorkEntryModal({ open, onSubmit, onSkip, loading }: WorkEntryMod
 
               {/* Optional description */}
               <div className="space-y-1">
-                <Label className="text-xs font-medium text-slate-400">Location / Notes (optional)</Label>
+                <Label className="text-xs font-medium text-slate-400">{t("attendance.locationNotes")}</Label>
                 <Input
                   className="h-8 text-xs"
                   value={entry.description}
@@ -194,16 +197,16 @@ export function WorkEntryModal({ open, onSubmit, onSkip, loading }: WorkEntryMod
             className="w-full gap-1.5 text-xs border-dashed"
           >
             <Plus className="h-3.5 w-3.5" />
-            Add Another Work Entry
+            {t("attendance.addWorkEntry")}
           </Button>
 
           {/* General Notes */}
           <div className="space-y-1">
-            <Label className="text-xs font-medium">General Notes (optional)</Label>
+            <Label className="text-xs font-medium">{t("attendance.generalNotes")}</Label>
             <Textarea
               value={generalNotes}
               onChange={(e) => setGeneralNotes(e.target.value)}
-              placeholder="Any remarks, blockers, or observations for today..."
+              placeholder={t("attendance.anyRemarks")}
               rows={2}
               className="text-xs resize-none"
             />
@@ -219,7 +222,7 @@ export function WorkEntryModal({ open, onSubmit, onSkip, loading }: WorkEntryMod
             disabled={loading}
             className="text-slate-500 text-xs"
           >
-            Skip &amp; Clock Out
+            {t("attendance.skipClockOut")}
           </Button>
           <Button
             type="button"
@@ -230,7 +233,7 @@ export function WorkEntryModal({ open, onSubmit, onSkip, loading }: WorkEntryMod
             className="gap-1.5"
           >
             <Hammer className="h-3.5 w-3.5" />
-            Save &amp; Clock Out
+            {t("attendance.saveClockOut")}
           </Button>
         </DialogFooter>
       </DialogContent>

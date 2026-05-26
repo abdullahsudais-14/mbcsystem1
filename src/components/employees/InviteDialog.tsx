@@ -18,6 +18,7 @@ import {
   Link2, Clock, UserCheck, ShieldCheck, Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface InviteDialogProps {
   open:       boolean;
@@ -31,6 +32,7 @@ interface InviteDialogProps {
 export function InviteDialog({
   open, onClose, employeeId, employeeName, employeeEmail, employeePhone,
 }: InviteDialogProps) {
+  const { t, locale } = useLanguage();
   const [inviteUrl,  setInviteUrl]  = useState<string | null>(null);
   const [expiresAt,  setExpiresAt]  = useState<string | null>(null);
   const [loading,    setLoading]    = useState(false);
@@ -49,17 +51,17 @@ export function InviteDialog({
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error || "Failed to generate link");
+        setError(json.error || t("errors.loadFailed"));
         return;
       }
       setInviteUrl(json.inviteUrl);
       setExpiresAt(json.expiresAt);
     } catch {
-      setError("Network error — please try again");
+      setError(t("errors.network"));
     } finally {
       setLoading(false);
     }
-  }, [employeeId]);
+  }, [employeeId, t]);
 
   // Auto-generate when dialog opens
   useEffect(() => {
@@ -76,7 +78,7 @@ export function InviteDialog({
     if (!inviteUrl) return;
     await navigator.clipboard.writeText(inviteUrl);
     setCopied(true);
-    toast.success("Link copied to clipboard!");
+    toast.success(t("employees.linkCopied"));
     setTimeout(() => setCopied(false), 2500);
   };
 
@@ -102,7 +104,7 @@ export function InviteDialog({
   };
 
   const expiryLabel = expiresAt
-    ? new Date(expiresAt).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })
+    ? new Date(expiresAt).toLocaleDateString(locale, { weekday: "long", month: "short", day: "numeric" })
     : null;
 
   return (
@@ -113,7 +115,7 @@ export function InviteDialog({
             <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">
               <Link2 className="h-4 w-4 text-orange-600" />
             </div>
-            Invite Link — {employeeName}
+            {t("employees.inviteLinkFor", { name: employeeName })}
           </DialogTitle>
         </DialogHeader>
 
@@ -122,14 +124,14 @@ export function InviteDialog({
           {/* How it works */}
           <div className="grid grid-cols-3 gap-2 text-center">
             {[
-              { icon: Link2,       label: "Share link",        sub: "Send to employee" },
-              { icon: ShieldCheck, label: "OTP verify",        sub: "Email or phone"   },
-              { icon: UserCheck,   label: "Account created",   sub: "Auto-linked"      },
-            ].map(({ icon: Icon, label, sub }) => (
-              <div key={label} className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+              { icon: Link2,       labelKey: "employees.inviteStepShare", subKey: "employees.inviteSubShare" },
+              { icon: ShieldCheck, labelKey: "employees.inviteStepOtp",   subKey: "employees.inviteSubOtp"   },
+              { icon: UserCheck,   labelKey: "employees.inviteStepDone",  subKey: "employees.inviteSubDone"  },
+            ].map(({ icon: Icon, labelKey, subKey }) => (
+              <div key={labelKey} className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
                 <Icon className="h-4 w-4 text-orange-500 mx-auto mb-1" />
-                <p className="text-[11px] font-semibold text-slate-700">{label}</p>
-                <p className="text-[10px] text-slate-400">{sub}</p>
+                <p className="text-[11px] font-semibold text-slate-700">{t(labelKey)}</p>
+                <p className="text-[10px] text-slate-400">{t(subKey)}</p>
               </div>
             ))}
           </div>
@@ -138,7 +140,7 @@ export function InviteDialog({
           {loading && (
             <div className="flex flex-col items-center justify-center py-8 gap-2">
               <Loader2 className="h-7 w-7 animate-spin text-orange-500" />
-              <p className="text-sm text-slate-500">Generating unique link…</p>
+              <p className="text-sm text-slate-500">{t("employees.generatingLink")}</p>
             </div>
           )}
 
@@ -147,7 +149,7 @@ export function InviteDialog({
             <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-center space-y-3">
               <p className="text-sm font-semibold text-red-700">{error}</p>
               <Button size="sm" variant="outline" onClick={generate} className="gap-2">
-                <RefreshCw className="h-3.5 w-3.5" /> Try Again
+                <RefreshCw className="h-3.5 w-3.5" /> {t("common.tryAgain")}
               </Button>
             </div>
           )}
@@ -159,10 +161,10 @@ export function InviteDialog({
               {/* Link box */}
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Unique Invite Link</p>
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">{t("employees.uniqueInviteLink")}</p>
                   {expiryLabel && (
                     <span className="flex items-center gap-1 text-[10px] text-amber-600 font-medium">
-                      <Clock className="h-3 w-3" /> Expires {expiryLabel}
+                      <Clock className="h-3 w-3" /> {t("employees.linkExpires", { date: expiryLabel })}
                     </span>
                   )}
                 </div>
@@ -177,8 +179,8 @@ export function InviteDialog({
                 onClick={handleCopy}
               >
                 {copied
-                  ? <><Check className="h-4 w-4" /> Copied!</>
-                  : <><Copy className="h-4 w-4" /> Copy Invite Link</>
+                  ? <><Check className="h-4 w-4" /> {t("common.copied")}</>
+                  : <><Copy className="h-4 w-4" /> {t("employees.copyInviteLink")}</>
                 }
               </Button>
 
@@ -191,7 +193,7 @@ export function InviteDialog({
                   onClick={handleWhatsApp}
                 >
                   <MessageCircle className="h-3.5 w-3.5 text-green-600" />
-                  WhatsApp
+                  {t("employees.whatsapp")}
                 </Button>
                 <Button
                   variant="outline"
@@ -201,7 +203,7 @@ export function InviteDialog({
                   disabled={!employeeEmail}
                 >
                   <Mail className="h-3.5 w-3.5 text-blue-500" />
-                  {employeeEmail ? "Send Email" : "No Email"}
+                  {employeeEmail ? t("employees.sendEmail") : t("employees.noEmail")}
                 </Button>
               </div>
 
@@ -210,7 +212,7 @@ export function InviteDialog({
                 onClick={generate}
                 className="w-full text-xs text-slate-400 hover:text-slate-600 flex items-center justify-center gap-1.5 py-1 transition-colors"
               >
-                <RefreshCw className="h-3 w-3" /> Generate a new link (invalidates current)
+                <RefreshCw className="h-3 w-3" /> {t("employees.generateNewLink")}
               </button>
             </div>
           )}

@@ -14,6 +14,7 @@ import { employeeSchema, type EmployeeInput } from "@/lib/validations";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlan } from "@/hooks/usePlan";
+import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 import { Eye, EyeOff, Smartphone, CheckCircle2, XCircle, Info, Copy, Loader2 as SpinnerIcon } from "lucide-react";
 import type { Employee, Department, Site } from "@/types";
@@ -28,6 +29,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
   const supabase = useSupabase();
   const { tenantId } = useAuth();
   const { canAddEmployee, maxEmployees } = usePlan();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("basic");
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -115,8 +117,8 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
         .eq("tenant_id", tenantId);
       if (!canAddEmployee(count ?? 0)) {
         toast.error(
-          `Employee limit reached (${maxEmployees}). Upgrade your plan to add more.`,
-          { action: { label: "Upgrade", onClick: () => (window.location.href = "/settings?tab=billing") } }
+          t("plan.limitReached", { current: count ?? 0, max: maxEmployees }),
+          { action: { label: t("plan.upgrade"), onClick: () => (window.location.href = "/settings?tab=billing") } }
         );
         return;
       }
@@ -137,7 +139,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
       : await supabase.from("employees").insert(payload).select().single();
 
     if (error) {
-      toast.error("Failed to save employee: " + error.message);
+      toast.error(t("employees.saveFailed", { message: error.message }));
       setLoading(false);
       return;
     }
@@ -157,9 +159,9 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
       });
 
       if (rpcError) {
-        toast.warning(`Employee saved but portal account failed: ${rpcError.message}`);
+        toast.warning(t("employees.savedPortalFailed", { message: rpcError.message }));
       } else {
-        toast.success("Employee added with portal access enabled!");
+        toast.success(t("employees.portalSavedWithAccess"));
         setLoading(false);
         onSuccess();
         return;
@@ -167,7 +169,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
     }
 
     setLoading(false);
-    toast.success(employee ? "Employee updated!" : "Employee added!");
+    toast.success(employee ? t("employees.updated") : t("employees.added"));
     onSuccess();
   };
 
@@ -190,7 +192,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
     if (rpcError) {
       toast.error(rpcError.message);
     } else {
-      toast.success("Portal access granted! Share the phone & password with the employee.");
+      toast.success(t("employees.portalGranted"));
       setHasPortalAccount(true);
       setShowGrantForm(false);
       setGrantPassword("");
@@ -206,10 +208,10 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
       .eq("id", employee.profile_id);
     setDisablingAccess(false);
     if (error) {
-      toast.error("Failed to update portal access");
+      toast.error(t("employees.portalAccessUpdateFailed"));
     } else {
       setPortalIsActive(enable);
-      toast.success(enable ? "Portal access re-enabled" : "Portal access disabled — employee can no longer log in");
+      toast.success(enable ? t("employees.portalReEnabled") : t("employees.portalDisabledDetail"));
     }
   };
 
@@ -228,54 +230,54 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Employee" : "Add New Employee"}</DialogTitle>
+          <DialogTitle>{isEdit ? t("employees.edit") : t("employees.addNew")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit as Parameters<typeof handleSubmit>[0])}>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="mb-4 flex-wrap gap-1">
               <TabsTrigger value="basic" className={hasBasicError ? "text-red-500" : ""}>
-                Basic Info {hasBasicError && "⚠"}
+                {t("employees.tabs.basic")} {hasBasicError && "⚠"}
               </TabsTrigger>
               <TabsTrigger value="employment" className={hasEmploymentError ? "text-red-500" : ""}>
-                Employment {hasEmploymentError && "⚠"}
+                {t("employees.tabs.employment")} {hasEmploymentError && "⚠"}
               </TabsTrigger>
-              <TabsTrigger value="bank">Bank & Emergency</TabsTrigger>
-              {!isEdit && <TabsTrigger value="access">Portal Access</TabsTrigger>}
+              <TabsTrigger value="bank">{t("employees.tabs.bank")}</TabsTrigger>
+              {!isEdit && <TabsTrigger value="access">{t("employees.tabs.portal")}</TabsTrigger>}
             </TabsList>
 
             {/* ── Basic Info ──────────────────────────────────────── */}
             <TabsContent value="basic" className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label>Full Name *</Label>
+                  <Label>{t("employees.fullName")} *</Label>
                   <Input {...register("full_name")} placeholder="John Smith" />
                   {errors.full_name && <p className="text-xs text-red-500">{errors.full_name.message}</p>}
                 </div>
                 <div className="space-y-1">
-                  <Label>Employee Code *</Label>
+                  <Label>{t("employees.employeeCode")} *</Label>
                   <Input {...register("employee_code")} placeholder="EMP001" />
                   {errors.employee_code && <p className="text-xs text-red-500">{errors.employee_code.message}</p>}
                 </div>
                 <div className="space-y-1">
-                  <Label>Phone * (used for login)</Label>
+                  <Label>{t("employees.phoneLoginHint")}</Label>
                   <Input {...register("phone")} placeholder="03001234567" />
                   {errors.phone && <p className="text-xs text-red-500">{errors.phone.message}</p>}
                 </div>
                 <div className="space-y-1">
-                  <Label>Email (optional)</Label>
+                  <Label>{t("employees.email")} ({t("common.optional")})</Label>
                   <Input {...register("email")} type="email" placeholder="employee@company.com" />
                 </div>
                 <div className="space-y-1">
-                  <Label>CNIC / ID Number</Label>
+                  <Label>{t("employees.cnic")}</Label>
                   <Input {...register("cnic")} placeholder="35201-1234567-1" />
                 </div>
                 <div className="space-y-1">
-                  <Label>Designation</Label>
+                  <Label>{t("employees.designation")}</Label>
                   <Input {...register("designation")} placeholder="Site Engineer" />
                 </div>
                 <div className="col-span-2 space-y-1">
-                  <Label>Address</Label>
+                  <Label>{t("employees.address")}</Label>
                   <Input {...register("address")} placeholder="Home address" />
                 </div>
               </div>
@@ -285,57 +287,57 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
             <TabsContent value="employment" className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label>Department</Label>
+                  <Label>{t("employees.department")}</Label>
                   <Select value={watchedDeptId} onValueChange={(v) => setValue("department_id", v === "__none__" ? "" : v)}>
-                    <SelectTrigger><SelectValue placeholder="Select department" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={t("employees.department")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__none__">— No department —</SelectItem>
+                      <SelectItem value="__none__">{t("employees.noDepartment")}</SelectItem>
                       {departments.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label>Site</Label>
+                  <Label>{t("employees.site")}</Label>
                   <Select value={watchedSiteId} onValueChange={(v) => setValue("site_id", v === "__none__" ? "" : v)}>
-                    <SelectTrigger><SelectValue placeholder="Select site" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={t("employees.site")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__none__">— No site —</SelectItem>
+                      <SelectItem value="__none__">{t("employees.noSite")}</SelectItem>
                       {sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label>Employment Type *</Label>
+                  <Label>{t("employees.employmentType")} *</Label>
                   <Select onValueChange={(v) => setValue("employment_type", v as "monthly" | "daily" | "hourly")} defaultValue={employee?.employment_type || "monthly"}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="monthly">Monthly</SelectItem>
-                      <SelectItem value="daily">Daily</SelectItem>
-                      <SelectItem value="hourly">Hourly</SelectItem>
+                      <SelectItem value="monthly">{t("employees.monthly")}</SelectItem>
+                      <SelectItem value="daily">{t("employees.daily")}</SelectItem>
+                      <SelectItem value="hourly">{t("employees.hourly")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label>Status *</Label>
+                  <Label>{t("employees.status")} *</Label>
                   <Select onValueChange={(v) => setValue("status", v as "active" | "inactive" | "terminated")} defaultValue={employee?.status || "active"}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="inactive">Inactive</SelectItem>
-                      <SelectItem value="terminated">Terminated</SelectItem>
+                      <SelectItem value="active">{t("common.active")}</SelectItem>
+                      <SelectItem value="inactive">{t("common.inactive")}</SelectItem>
+                      <SelectItem value="terminated">{t("employees.terminated")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label>Basic Salary (Monthly)</Label>
+                  <Label>{t("employees.basicSalaryMonthly")}</Label>
                   <Input {...register("basic_salary")} type="number" step="0.01" placeholder="0.00" />
                 </div>
                 <div className="space-y-1">
-                  <Label>Daily Wage</Label>
+                  <Label>{t("employees.dailyWage")}</Label>
                   <Input {...register("daily_wage")} type="number" step="0.01" placeholder="0.00" />
                 </div>
                 <div className="space-y-1">
-                  <Label>Joining Date *</Label>
+                  <Label>{t("employees.joiningDate")} *</Label>
                   <Input {...register("joining_date")} type="date" />
                   {errors.joining_date && <p className="text-xs text-red-500">{errors.joining_date.message}</p>}
                 </div>
@@ -346,19 +348,19 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
             <TabsContent value="bank" className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label>Bank Name</Label>
+                  <Label>{t("employees.bankName")}</Label>
                   <Input {...register("bank_name")} placeholder="National Bank" />
                 </div>
                 <div className="space-y-1">
-                  <Label>Bank Account Number</Label>
+                  <Label>{t("employees.bankAccount")}</Label>
                   <Input {...register("bank_account")} placeholder="12345678901" />
                 </div>
                 <div className="space-y-1">
-                  <Label>Emergency Contact</Label>
+                  <Label>{t("employees.emergencyContact")}</Label>
                   <Input {...register("emergency_contact")} placeholder="Contact person name" />
                 </div>
                 <div className="space-y-1">
-                  <Label>Emergency Phone</Label>
+                  <Label>{t("employees.emergencyPhone")}</Label>
                   <Input {...register("emergency_phone")} placeholder="+1234567890" />
                 </div>
               </div>
@@ -374,10 +376,9 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                       <Smartphone className="h-4 w-4 text-orange-600" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-800">Enable Employee Portal Access</p>
+                      <p className="text-sm font-semibold text-slate-800">{t("employees.enablePortal")}</p>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        Creates a login account so the employee can clock in/out,
-                        view attendance and salary on their phone.
+                        {t("employees.enablePortalDesc")}
                       </p>
                     </div>
                   </div>
@@ -392,11 +393,11 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                 {portalAccess && (
                   <div className="space-y-3">
                     <div className="space-y-1.5">
-                      <Label>Initial Password *</Label>
+                      <Label>{t("employees.initialPassword")} *</Label>
                       <div className="relative">
                         <Input
                           type={showPw ? "text" : "password"}
-                          placeholder="Min. 6 characters"
+                          placeholder={t("employees.minSixChars")}
                           value={portalPassword}
                           onChange={(e) => setPortalPassword(e.target.value)}
                           className="pr-10"
@@ -410,7 +411,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                         </button>
                       </div>
                       {portalPassword.length > 0 && portalPassword.length < 6 && (
-                        <p className="text-xs text-red-500">Password must be at least 6 characters</p>
+                        <p className="text-xs text-red-500">{t("employees.passwordMin6")}</p>
                       )}
                     </div>
 
@@ -418,10 +419,10 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                     <div className="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50 border border-blue-100">
                       <Info className="h-4 w-4 text-blue-500 flex-shrink-0 mt-0.5" />
                       <div className="text-xs text-blue-700 space-y-1">
-                        <p className="font-semibold">Share these credentials with the employee:</p>
-                        <p>Login URL: <span className="font-mono">{loginUrl}</span></p>
-                        <p>Phone: <span className="font-medium">the phone number entered above</span></p>
-                        <p>Password: <span className="font-medium">the password set here</span></p>
+                        <p className="font-semibold">{t("employees.shareCredentials")}:</p>
+                        <p>{t("employees.loginUrl")}: <span className="font-mono">{loginUrl}</span></p>
+                        <p>{t("common.phone")}: <span className="font-medium">{t("employees.thePhoneAbove")}</span></p>
+                        <p>{t("auth.password")}: <span className="font-medium">{t("employees.thePasswordHere")}</span></p>
                       </div>
                     </div>
                   </div>
@@ -430,8 +431,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                 {/* No access note */}
                 {!portalAccess && (
                   <p className="text-xs text-slate-400 text-center py-4">
-                    You can enable portal access later by re-adding the employee,
-                    or from their profile in the Employees list.
+                    {t("employees.noPortalNote")}
                   </p>
                 )}
               </TabsContent>
@@ -448,12 +448,12 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                         {portalIsActive ? (
                           <>
                             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                            <span className="text-slate-600">Portal access <strong>enabled</strong></span>
+                            <span className="text-slate-600">{t("employees.portalEnabled")}</span>
                           </>
                         ) : (
                           <>
                             <XCircle className="h-4 w-4 text-slate-400" />
-                            <span className="text-slate-500">Portal access <strong>disabled</strong></span>
+                            <span className="text-slate-500">{t("employees.portalDisabled")}</span>
                           </>
                         )}
                       </div>
@@ -467,17 +467,17 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                           ? "text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
                           : "text-emerald-600 border-emerald-200 hover:bg-emerald-50"}
                       >
-                        {portalIsActive ? "Disable Access" : "Re-enable Access"}
+                        {portalIsActive ? t("employees.disableAccess") : t("employees.enableAccess")}
                       </Button>
                     </div>
 
                     {/* Login URL card — only shown when active */}
                     {portalIsActive && (
                       <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 space-y-2">
-                        <p className="text-xs font-semibold text-blue-700">Share login details with employee:</p>
+                        <p className="text-xs font-semibold text-blue-700">{t("employees.shareLoginDetails")}:</p>
                         <div className="flex items-center gap-2">
                           <div className="flex-1 min-w-0">
-                            <p className="text-[11px] text-blue-500 mb-0.5">Login URL</p>
+                            <p className="text-[11px] text-blue-500 mb-0.5">{t("employees.loginUrl")}</p>
                             <p className="text-xs font-mono text-blue-800 truncate">{loginUrl}</p>
                           </div>
                           <Button
@@ -487,15 +487,15 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                             className="h-7 w-7 text-blue-500 hover:text-blue-700 flex-shrink-0"
                             onClick={() => {
                               navigator.clipboard.writeText(loginUrl);
-                              toast.success("Login URL copied!");
+                              toast.success(t("employees.loginUrlCopied"));
                             }}
                           >
                             <Copy className="h-3.5 w-3.5" />
                           </Button>
                         </div>
                         <div className="text-xs text-blue-700 space-y-0.5 pt-1 border-t border-blue-100">
-                          <p>Phone: <strong>{employee?.phone}</strong></p>
-                          <p className="text-blue-500">Password: the one set when access was granted</p>
+                          <p>{t("common.phone")}: <strong>{employee?.phone}</strong></p>
+                          <p className="text-blue-500">{t("auth.password")}: {t("employees.thePasswordSet")}</p>
                         </div>
                       </div>
                     )}
@@ -504,7 +504,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                   <div className="flex items-center justify-between p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50">
                     <div className="flex items-center gap-2.5">
                       <Smartphone className="h-4 w-4 text-slate-400" />
-                      <span className="text-sm text-slate-500">No portal access yet</span>
+                      <span className="text-sm text-slate-500">{t("employees.noPortalAccess")}</span>
                     </div>
                     <Button
                       type="button"
@@ -512,24 +512,24 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                       variant="outline"
                       onClick={() => setShowGrantForm(true)}
                     >
-                      Grant Portal Access
+                      {t("employees.grantPortalAccess")}
                     </Button>
                   </div>
                 ) : (
                   <div className="p-4 rounded-xl border border-orange-200 bg-orange-50 space-y-3">
                     <div className="flex items-center gap-2">
                       <Smartphone className="h-4 w-4 text-orange-600" />
-                      <p className="text-sm font-semibold text-orange-800">Create login for {employee?.full_name}</p>
+                      <p className="text-sm font-semibold text-orange-800">{t("employees.createLoginFor", { name: employee?.full_name })}</p>
                     </div>
                     <p className="text-xs text-orange-700">
-                      Login phone: <strong>{employee?.phone}</strong>
+                      {t("employees.loginPhone")} <strong>{employee?.phone}</strong>
                     </p>
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Set a Password *</Label>
+                      <Label className="text-xs">{t("employees.setPassword")} *</Label>
                       <div className="relative">
                         <Input
                           type={showGrantPw ? "text" : "password"}
-                          placeholder="Min. 6 characters"
+                          placeholder={t("employees.minSixChars")}
                           value={grantPassword}
                           onChange={(e) => setGrantPassword(e.target.value)}
                           className="pr-10 bg-white"
@@ -543,7 +543,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                         </button>
                       </div>
                       {grantPassword.length > 0 && grantPassword.length < 6 && (
-                        <p className="text-xs text-red-500">Password must be at least 6 characters</p>
+                        <p className="text-xs text-red-500">{t("employees.passwordMin6")}</p>
                       )}
                     </div>
                     <div className="flex gap-2 pt-1">
@@ -553,7 +553,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                         variant="outline"
                         onClick={() => { setShowGrantForm(false); setGrantPassword(""); }}
                       >
-                        Cancel
+                        {t("common.cancel")}
                       </Button>
                       <Button
                         type="button"
@@ -562,7 +562,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                         disabled={grantPassword.length < 6}
                         onClick={grantPortalAccess}
                       >
-                        Create Login Account
+                        {t("employees.grantPortalAccess")}
                       </Button>
                     </div>
                   </div>
@@ -572,13 +572,13 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
           </Tabs>
 
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
             <Button
               type="submit"
               loading={loading}
               disabled={!isEdit && portalAccess && portalPassword.length < 6}
             >
-              {isEdit ? "Update Employee" : portalAccess ? "Add Employee & Create Login" : "Add Employee"}
+              {isEdit ? t("employees.updateEmployee") : portalAccess ? t("employees.addEmployeeLogin") : t("employees.addEmployee")}
             </Button>
           </DialogFooter>
         </form>

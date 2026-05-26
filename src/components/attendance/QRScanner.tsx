@@ -9,12 +9,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { useAttendance } from "@/hooks/useAttendance";
+import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
 export function QRScanner() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
   const { clockIn } = useAttendance();
+  const { t } = useLanguage();
   const [qrCode, setQrCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [lastScanned, setLastScanned] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export function QRScanner() {
       .single();
 
     if (error || !employee) {
-      toast.error("Invalid QR code — employee not found");
+      toast.error(t("attendance.qrInvalid"));
       setLoading(false);
       return;
     }
@@ -49,30 +51,30 @@ export function QRScanner() {
       <CardHeader>
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
           <QrCode className="h-4 w-4 text-orange-500" />
-          QR Code Attendance
+          {t("attendance.qrTitle")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-1.5">
-          <Label>Scan or Enter QR Code</Label>
+          <Label>{t("attendance.qrScanEnter")}</Label>
           <Input
             value={qrCode}
             onChange={(e) => setQrCode(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleScan()}
-            placeholder="Scan QR code..."
+            placeholder={t("attendance.qrScanEnter")}
             autoFocus
           />
-          <p className="text-xs text-slate-400">Press Enter or click Scan after scanning</p>
+          <p className="text-xs text-slate-400">{t("attendance.qrPressEnter")}</p>
         </div>
         <Button onClick={handleScan} loading={loading} disabled={!qrCode.trim()} className="w-full gap-2">
           <QrCode className="h-4 w-4" />
-          Process Scan
+          {t("attendance.qrProcess")}
         </Button>
 
         {lastScanned && (
           <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg text-green-700">
             <CheckCircle className="h-4 w-4" />
-            <p className="text-sm font-medium">{lastScanned} — Clocked in successfully!</p>
+            <p className="text-sm font-medium">{t("attendance.qrClockedIn", { name: lastScanned })}</p>
           </div>
         )}
       </CardContent>
