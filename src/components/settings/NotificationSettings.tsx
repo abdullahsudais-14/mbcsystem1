@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
 interface NotifPrefs {
@@ -18,6 +19,7 @@ interface NotifPrefs {
 }
 
 export function NotificationSettings() {
+  const { t } = useLanguage();
   const [prefs, setPrefs] = useState<NotifPrefs>({
     attendance_alerts: true,
     payroll_reminders: true,
@@ -34,29 +36,29 @@ export function NotificationSettings() {
     setLoading(true);
     await new Promise(r => setTimeout(r, 500));
     setLoading(false);
-    toast.success("Notification preferences saved!");
+    toast.success(t("notifications.saved"));
   };
 
-  const settings = [
-    { key: "attendance_alerts" as const, label: "Attendance Alerts", desc: "Get notified when employees are late or absent" },
-    { key: "payroll_reminders" as const, label: "Payroll Reminders", desc: "Monthly payroll processing reminders" },
-    { key: "low_stock_alerts" as const, label: "Low Stock Alerts", desc: "Notify when materials fall below minimum stock" },
-    { key: "invoice_due_alerts" as const, label: "Invoice Due Alerts", desc: "Notifications for overdue invoices" },
-    { key: "project_updates" as const, label: "Project Updates", desc: "Daily progress and milestone notifications" },
+  const settings: { key: keyof NotifPrefs; labelKey: string; descKey: string }[] = [
+    { key: "attendance_alerts", labelKey: "notifications.attendanceAlerts", descKey: "notifications.attendanceAlertsDesc" },
+    { key: "payroll_reminders", labelKey: "notifications.payrollReminders", descKey: "notifications.payrollRemindersDesc" },
+    { key: "low_stock_alerts", labelKey: "notifications.lowStockAlerts", descKey: "notifications.lowStockAlertsDesc" },
+    { key: "invoice_due_alerts", labelKey: "notifications.invoiceDueAlerts", descKey: "notifications.invoiceDueAlertsDesc" },
+    { key: "project_updates", labelKey: "notifications.projectUpdates", descKey: "notifications.projectUpdatesDesc" },
   ];
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm font-semibold">Notification Preferences</CardTitle>
+        <CardTitle className="text-sm font-semibold">{t("notifications.preferences")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {settings.map(({ key, label, desc }, i) => (
+        {settings.map(({ key, labelKey, descKey }, i) => (
           <div key={key}>
             <div className="flex items-center justify-between py-2">
               <div>
-                <Label className="font-medium">{label}</Label>
-                <p className="text-xs text-slate-500 mt-0.5">{desc}</p>
+                <Label className="font-medium">{t(labelKey)}</Label>
+                <p className="text-xs text-slate-500 mt-0.5">{t(descKey)}</p>
               </div>
               <Switch checked={prefs[key]} onCheckedChange={() => toggle(key)} />
             </div>
@@ -67,13 +69,13 @@ export function NotificationSettings() {
         <Separator />
         <div className="flex items-center justify-between py-2">
           <div>
-            <Label className="font-medium">Email Notifications</Label>
-            <p className="text-xs text-slate-500 mt-0.5">Receive alerts via email in addition to in-app</p>
+            <Label className="font-medium">{t("notifications.emailNotifications")}</Label>
+            <p className="text-xs text-slate-500 mt-0.5">{t("notifications.emailNotifDesc")}</p>
           </div>
           <Switch checked={prefs.email_notifications} onCheckedChange={() => toggle("email_notifications")} />
         </div>
 
-        <Button onClick={handleSave} loading={loading}>Save Preferences</Button>
+        <Button onClick={handleSave} loading={loading}>{t("notifications.savePreferences")}</Button>
       </CardContent>
     </Card>
   );

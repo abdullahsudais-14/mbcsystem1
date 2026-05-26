@@ -1,20 +1,27 @@
+"use client";
+
 import {
   Building2, CreditCard, LayoutDashboard, BarChart3,
   Users, Activity, ShieldCheck, Settings,
 } from "lucide-react";
 import Link from "next/link";
-
-const NAV = [
-  { href: "/superadmin/dashboard",  icon: LayoutDashboard, label: "Overview"            },
-  { href: "/superadmin/tenants",    icon: Building2,       label: "Companies"           },
-  { href: "/superadmin/employees",  icon: Users,           label: "Employee Analytics"  },
-  { href: "/superadmin/analytics",  icon: BarChart3,       label: "Platform Analytics"  },
-  { href: "/superadmin/activity",   icon: Activity,        label: "Activity & Usage"    },
-  { href: "/superadmin/billing",    icon: CreditCard,      label: "Billing & Plans"     },
-  { href: "/superadmin/system",     icon: Settings,        label: "System Insights"     },
-];
+import { usePathname } from "next/navigation";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function ManagementSupportLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { t } = useLanguage();
+
+  const NAV = [
+    { href: "/superadmin/dashboard",  icon: LayoutDashboard, labelKey: "superadmin.nav.overview"           },
+    { href: "/superadmin/tenants",    icon: Building2,       labelKey: "superadmin.nav.companies"          },
+    { href: "/superadmin/employees",  icon: Users,           labelKey: "superadmin.nav.employeeAnalytics"  },
+    { href: "/superadmin/analytics",  icon: BarChart3,       labelKey: "superadmin.nav.platformAnalytics"  },
+    { href: "/superadmin/activity",   icon: Activity,        labelKey: "superadmin.nav.activityUsage"      },
+    { href: "/superadmin/billing",    icon: CreditCard,      labelKey: "superadmin.nav.billingPlans"       },
+    { href: "/superadmin/system",     icon: Settings,        labelKey: "superadmin.nav.systemInsights"     },
+  ];
+
   return (
     <div className="flex h-screen bg-slate-100">
       <aside className="w-60 bg-slate-900 text-white flex flex-col">
@@ -26,25 +33,32 @@ export default function ManagementSupportLayout({ children }: { children: React.
             <p className="font-bold text-sm text-white">MBC System</p>
           </div>
           <p className="text-[11px] text-slate-400 font-medium uppercase tracking-wider">
-            Management &amp; Support
+            {t("superadmin.managementSupport")}
           </p>
         </div>
 
         <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
-          {NAV.map(({ href, icon: Icon, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
-            >
-              <Icon className="h-4 w-4 flex-shrink-0" />
-              {label}
-            </Link>
-          ))}
+          {NAV.map(({ href, icon: Icon, labelKey }) => {
+            const isActive = pathname === href || pathname?.startsWith(href + "/");
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                  isActive
+                    ? "bg-slate-700 text-white"
+                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                }`}
+              >
+                <Icon className="h-4 w-4 flex-shrink-0" />
+                {t(labelKey)}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="px-4 py-4 border-t border-slate-700">
-          <p className="text-[10px] text-slate-500 text-center">Internal Team Only</p>
+          <p className="text-[10px] text-slate-500 text-center">{t("superadmin.internalOnly")}</p>
         </div>
       </aside>
 

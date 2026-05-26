@@ -1,8 +1,11 @@
+"use client";
+
 import { Phone, Mail, MapPin, Calendar, Briefcase } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { getInitials, getStatusColor, formatDate, formatCurrency } from "@/lib/utils";
+import { useLanguage } from "@/hooks/useLanguage";
 import type { Employee } from "@/types";
 
 interface EmployeeCardProps {
@@ -10,6 +13,8 @@ interface EmployeeCardProps {
 }
 
 export function EmployeeCard({ employee }: EmployeeCardProps) {
+  const { t } = useLanguage();
+
   return (
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-5">
@@ -49,7 +54,7 @@ export function EmployeeCard({ employee }: EmployeeCardProps) {
               )}
               <div className="flex items-center gap-2 text-xs text-slate-600">
                 <Calendar className="h-3 w-3 text-slate-400" />
-                Joined: {formatDate(employee.joining_date)}
+                {t("employees.joinedLabel")} {formatDate(employee.joining_date)}
               </div>
             </div>
 
@@ -58,7 +63,9 @@ export function EmployeeCard({ employee }: EmployeeCardProps) {
                 {employee.employment_type}
               </Badge>
               <span className="text-xs text-slate-500">
-                {employee.employment_type === "daily" ? `${formatCurrency(employee.daily_wage)}/day` : `${formatCurrency(employee.basic_salary)}/mo`}
+                {employee.employment_type === "daily"
+                  ? `${formatCurrency(employee.daily_wage)}${t("employees.perDay")}`
+                  : `${formatCurrency(employee.basic_salary)}${t("employees.perMonth")}`}
               </span>
             </div>
           </div>
