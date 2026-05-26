@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useSupabase } from "@/hooks/useSupabase";
 import { LiveClock } from "@/components/ui/LiveClock";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
+import { useLanguage } from "@/hooks/useLanguage";
 import type { Attendance, Employee, Site } from "@/types";
 
 export function AttendanceTracker() {
@@ -20,6 +21,7 @@ export function AttendanceTracker() {
   const supabase = useSupabase();
   const { clockIn, clockOut, getTodayAttendance, loading } = useAttendance();
   const { fmtTime } = useTenantSettings();
+  const { t } = useLanguage();
   const [todayAtt, setTodayAtt] = useState<Attendance | null>(null);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [sites, setSites] = useState<Site[]>([]);
@@ -108,7 +110,7 @@ export function AttendanceTracker() {
       <CardHeader>
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
           <Clock className="h-4 w-4 text-orange-500" />
-          Attendance Tracker
+          {t("attendance.clockInOut")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -125,10 +127,10 @@ export function AttendanceTracker() {
         {/* Employee Selection (for supervisors/admins) */}
         {(isSupervisor() || isAdmin()) && (
           <div className="space-y-1.5">
-            <Label>Select Employee</Label>
+            <Label>{t("employees.employee")}</Label>
             <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
               <SelectTrigger>
-                <SelectValue placeholder="Select employee..." />
+                <SelectValue placeholder={`${t("employees.employee")}…`} />
               </SelectTrigger>
               <SelectContent>
                 {employees.map(emp => (
@@ -143,10 +145,10 @@ export function AttendanceTracker() {
 
         {/* Site Selection */}
         <div className="space-y-1.5">
-          <Label>Site (Optional)</Label>
+          <Label>{t("employee.selectSiteOptional")}</Label>
           <Select value={selectedSite} onValueChange={setSelectedSite}>
             <SelectTrigger>
-              <SelectValue placeholder="Select site..." />
+              <SelectValue placeholder={`${t("sites.name")}…`} />
             </SelectTrigger>
             <SelectContent>
               {sites.map(site => (
@@ -161,10 +163,10 @@ export function AttendanceTracker() {
           <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-lg">
             {statusIcon}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium capitalize">Status: {todayAtt.status}</p>
+              <p className="text-sm font-medium capitalize">{t("common.status")}: {todayAtt.status}</p>
               <p className="text-xs text-slate-500">
-                {todayAtt.clock_in && `In: ${fmtTime(todayAtt.clock_in)}`}
-                {todayAtt.clock_out && ` • Out: ${fmtTime(todayAtt.clock_out)}`}
+                {todayAtt.clock_in && `${t("attendance.checkIn")}: ${fmtTime(todayAtt.clock_in)}`}
+                {todayAtt.clock_out && ` • ${t("attendance.checkOut")}: ${fmtTime(todayAtt.clock_out)}`}
                 {(todayAtt as any).working_hours != null && ` • ${(todayAtt as any).working_hours}h`}
               </p>
               {/* Work entry badges */}
@@ -200,7 +202,7 @@ export function AttendanceTracker() {
             disabled={!selectedEmployee || !!todayAtt?.clock_in}
           >
             <Clock className="h-4 w-4" />
-            Clock In
+            {t("employee.clockIn")}
           </Button>
           <Button
             className="flex-1 gap-2"
@@ -210,7 +212,7 @@ export function AttendanceTracker() {
             disabled={!selectedEmployee || !todayAtt?.clock_in || !!todayAtt?.clock_out}
           >
             <CheckCircle2 className="h-4 w-4" />
-            Clock Out
+            {t("employee.clockOut")}
           </Button>
         </div>
       </CardContent>

@@ -13,6 +13,7 @@ import { usePlan } from "@/hooks/usePlan";
 import { PLANS } from "@/lib/stripe";
 import { toast } from "sonner";
 import { COUNTRY_PRESETS, TIMEZONE_GROUPS, DEFAULT_DT_CONFIG } from "@/lib/datetime";
+import { useLanguage } from "@/hooks/useLanguage";
 import type { Tenant, SubscriptionPlan } from "@/types";
 import type { TenantDateTimeConfig } from "@/lib/datetime";
 
@@ -40,6 +41,7 @@ export function CompanySettings() {
   const supabase = useSupabase();
   const { profile } = useAuth();
   const { tenant, plan, planInfo, maxEmployees, maxSites, daysLeftInTrial, isTrialExpired } = usePlan();
+  const { t } = useLanguage();
   const [saving, setSaving] = useState(false);
   const [empCount, setEmpCount] = useState(0);
   const [siteCount, setSiteCount] = useState(0);
@@ -104,8 +106,8 @@ export function CompanySettings() {
       .update({ ...form, updated_at: new Date().toISOString() })
       .eq("id", profile.tenant_id);
     setSaving(false);
-    if (error) toast.error("Failed: " + error.message);
-    else toast.success("Company info saved!");
+    if (error) toast.error(t("settings.saveError") + ": " + error.message);
+    else toast.success(t("settings.companySaved"));
   };
 
   // ── Save regional settings ─────────────────────────────────────
@@ -120,8 +122,8 @@ export function CompanySettings() {
       })
       .eq("id", profile.tenant_id);
     setSavingRegional(false);
-    if (error) toast.error("Failed to save regional settings: " + error.message);
-    else toast.success("Regional settings saved! The live clock will update.");
+    if (error) toast.error(t("settings.saveError") + ": " + error.message);
+    else toast.success(t("settings.regionalSaved"));
   };
 
   const badge       = PLAN_BADGE[plan];
@@ -133,28 +135,28 @@ export function CompanySettings() {
       {/* ── Company Info ──────────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-semibold">Company Information</CardTitle>
+          <CardTitle className="text-sm font-semibold">{t("settings.companyInfo")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2 space-y-1">
-              <Label>Company Name</Label>
+              <Label>{t("settings.companyName")}</Label>
               <Input value={form.name} onChange={(e) => setForm(p => ({ ...p, name: e.target.value }))} />
             </div>
             <div className="space-y-1">
-              <Label>Email</Label>
+              <Label>{t("common.email")}</Label>
               <Input type="email" value={form.email} onChange={(e) => setForm(p => ({ ...p, email: e.target.value }))} />
             </div>
             <div className="space-y-1">
-              <Label>Phone</Label>
+              <Label>{t("common.phone")}</Label>
               <Input value={form.phone} onChange={(e) => setForm(p => ({ ...p, phone: e.target.value }))} />
             </div>
             <div className="col-span-2 space-y-1">
-              <Label>Address</Label>
+              <Label>{t("common.address")}</Label>
               <Textarea value={form.address} onChange={(e) => setForm(p => ({ ...p, address: e.target.value }))} rows={3} />
             </div>
           </div>
-          <Button onClick={handleSave} loading={saving}>Save Changes</Button>
+          <Button onClick={handleSave} loading={saving}>{t("settings.saveChanges")}</Button>
         </CardContent>
       </Card>
 
@@ -163,19 +165,19 @@ export function CompanySettings() {
         <CardHeader>
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             <Globe className="h-4 w-4 text-blue-500" />
-            Regional &amp; Timezone Settings
+            {t("settings.regionalTimezone")}
           </CardTitle>
           <p className="text-xs text-slate-500 mt-0.5">
-            All clocks, dates, and times across the platform will display in your company&apos;s selected timezone and format.
+            {t("settings.regionalDesc")}
           </p>
         </CardHeader>
         <CardContent className="space-y-5">
 
           {/* Country quick-select */}
           <div className="space-y-1.5">
-            <Label>Quick-select Country</Label>
+            <Label>{t("settings.quickSelectCountry")}</Label>
             <p className="text-[11px] text-slate-400">
-              Selecting a country auto-fills timezone, locale, currency, and date/time formats.
+              {t("settings.countryPresetDesc")}
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5 max-h-52 overflow-y-auto pr-1">
               {COUNTRY_PRESETS.map((preset) => {
@@ -203,7 +205,7 @@ export function CompanySettings() {
             <div className="space-y-1.5">
               <Label className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-slate-400" />
-                Timezone
+                {t("settings.timezone")}
               </Label>
               <select
                 value={dtConfig.timezone}
@@ -224,7 +226,7 @@ export function CompanySettings() {
 
             {/* Currency */}
             <div className="space-y-1.5">
-              <Label>Currency</Label>
+              <Label>{t("settings.currency")}</Label>
               <select
                 value={dtConfig.currency}
                 onChange={(e) => setDtConfig(p => ({ ...p, currency: e.target.value }))}
@@ -243,7 +245,7 @@ export function CompanySettings() {
 
             {/* Time format */}
             <div className="space-y-1.5">
-              <Label>Time Format</Label>
+              <Label>{t("settings.timeFormat")}</Label>
               <div className="flex gap-2">
                 {(["12h", "24h"] as const).map((fmt) => (
                   <button
@@ -255,7 +257,7 @@ export function CompanySettings() {
                         : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"
                     }`}
                   >
-                    {fmt === "12h" ? "12-hour (AM/PM)" : "24-hour"}
+                    {fmt === "12h" ? t("settings.timeFormat12h") : t("settings.timeFormat24h")}
                   </button>
                 ))}
               </div>
@@ -263,7 +265,7 @@ export function CompanySettings() {
 
             {/* Date format */}
             <div className="space-y-1.5">
-              <Label>Date Format</Label>
+              <Label>{t("settings.dateFormat")}</Label>
               <select
                 value={dtConfig.dateFormat}
                 onChange={(e) => setDtConfig(p => ({ ...p, dateFormat: e.target.value as TenantDateTimeConfig["dateFormat"] }))}
@@ -278,9 +280,9 @@ export function CompanySettings() {
 
           {/* Preview */}
           <div className="bg-slate-50 rounded-lg px-4 py-3 text-xs text-slate-500 space-y-1 border border-slate-100">
-            <p className="font-semibold text-slate-600 mb-1.5">Preview with your settings</p>
+            <p className="font-semibold text-slate-600 mb-1.5">{t("settings.previewSettings")}</p>
             <p>
-              Date:{" "}
+              {t("settings.previewDate")}{" "}
               <span className="font-mono text-slate-800">
                 {new Intl.DateTimeFormat(dtConfig.locale, {
                   timeZone: dtConfig.timezone,
@@ -292,7 +294,7 @@ export function CompanySettings() {
               </span>
             </p>
             <p>
-              Time:{" "}
+              {t("settings.previewTime")}{" "}
               <span className="font-mono text-slate-800">
                 {new Intl.DateTimeFormat(dtConfig.locale, {
                   timeZone: dtConfig.timezone,
@@ -302,7 +304,7 @@ export function CompanySettings() {
               </span>
             </p>
             <p>
-              Currency:{" "}
+              {t("settings.previewCurrency")}{" "}
               <span className="font-mono text-slate-800">
                 {new Intl.NumberFormat(dtConfig.locale, {
                   style: "currency", currency: dtConfig.currency, minimumFractionDigits: 0,
@@ -312,7 +314,7 @@ export function CompanySettings() {
           </div>
 
           <Button onClick={handleSaveRegional} loading={savingRegional} className="w-full sm:w-auto">
-            Save Regional Settings
+            {t("settings.saveRegional")}
           </Button>
         </CardContent>
       </Card>
@@ -321,7 +323,7 @@ export function CompanySettings() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-semibold">Subscription Plan</CardTitle>
+            <CardTitle className="text-sm font-semibold">{t("settings.subscriptionPlan")}</CardTitle>
             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge.color}`}>
               {badge.label}
             </span>
@@ -330,7 +332,7 @@ export function CompanySettings() {
         <CardContent className="space-y-4">
           {/* Status row */}
           <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-500">Status</span>
+            <span className="text-slate-500">{t("common.status")}</span>
             <span className={`font-medium capitalize ${
               tenant?.subscription_status === "active"   ? "text-green-600" :
               tenant?.subscription_status === "past_due" ? "text-red-600"   : "text-slate-600"
@@ -345,13 +347,13 @@ export function CompanySettings() {
 
           {/* Usage meters */}
           <div className="space-y-3">
-            <UsageMeter icon={<Users className="h-3.5 w-3.5" />} label="Employees" used={empCount} max={maxEmployees} />
-            <UsageMeter icon={<MapPin className="h-3.5 w-3.5" />} label="Sites"     used={siteCount} max={maxSites}     />
+            <UsageMeter icon={<Users className="h-3.5 w-3.5" />} label={t("employees.title")} used={empCount} max={maxEmployees} />
+            <UsageMeter icon={<MapPin className="h-3.5 w-3.5" />} label={t("sites.title")}     used={siteCount} max={maxSites}     />
           </div>
 
           {/* Plan features */}
           <div className="bg-slate-50 rounded-lg p-3">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Your Plan Includes</p>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{t("settings.yourPlanIncludes")}</p>
             <ul className="space-y-1">
               {planInfo.features.map((f) => (
                 <li key={f} className="flex items-center gap-2 text-xs text-slate-700">
@@ -366,7 +368,7 @@ export function CompanySettings() {
           {nextPlanInfo && (
             <div className="border border-orange-200 bg-orange-50 rounded-lg p-3">
               <p className="text-xs font-semibold text-orange-800 mb-1">
-                Unlock more with {nextPlanInfo.name}
+                {t("settings.unlockMoreWith", { plan: nextPlanInfo.name })}
               </p>
               <ul className="mb-3 space-y-1">
                 {nextPlanInfo.features.slice(0, 3).map((f) => (
@@ -381,7 +383,7 @@ export function CompanySettings() {
                 className="w-full bg-orange-500 hover:bg-orange-600 text-white gap-1"
                 onClick={() => (window.location.href = "/settings?tab=billing")}
               >
-                Upgrade to {nextPlanInfo.name} · ${nextPlanInfo.price_monthly}/mo
+                {t("settings.upgradeTo", { plan: nextPlanInfo.name, price: nextPlanInfo.price_monthly })}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </div>
@@ -389,7 +391,7 @@ export function CompanySettings() {
 
           {plan === "enterprise" && (
             <p className="text-xs text-slate-500 text-center">
-              You&apos;re on the Enterprise plan. Contact support for custom needs.
+              {t("settings.enterpriseNote")}
             </p>
           )}
         </CardContent>

@@ -28,18 +28,18 @@ export function UserSettings() {
     setLoading(true);
     const { error } = await supabase.from("profiles").update({ ...form, updated_at: new Date().toISOString() }).eq("id", profile.id);
     setLoading(false);
-    if (error) toast.error("Failed: " + error.message);
+    if (error) toast.error(t("settings.saveError") + ": " + error.message);
     else toast.success(t("settings.saved"));
   };
 
   const handleChangePassword = async () => {
-    if (passwordForm.new !== passwordForm.confirm) { toast.error("Passwords don't match"); return; }
-    if (passwordForm.new.length < 8) { toast.error("Password too short"); return; }
+    if (passwordForm.new !== passwordForm.confirm) { toast.error(t("auth.passwordsDontMatch")); return; }
+    if (passwordForm.new.length < 8) { toast.error(t("auth.passwordTooShort")); return; }
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password: passwordForm.new });
     setLoading(false);
     if (error) toast.error(error.message);
-    else { toast.success("Password changed!"); setPasswordForm({ current: "", new: "", confirm: "" }); }
+    else { toast.success(t("auth.passwordChanged")); setPasswordForm({ current: "", new: "", confirm: "" }); }
   };
 
   const currentMeta = LOCALE_META[locale];
@@ -109,7 +109,7 @@ export function UserSettings() {
               <Input suppressHydrationWarning value={form.phone} onChange={(e) => setForm(p => ({ ...p, phone: e.target.value }))} />
             </div>
             <div className="space-y-1 col-span-2">
-              <Label>{t("common.email")} (read-only)</Label>
+              <Label>{t("common.email")} ({t("settings.readOnly")})</Label>
               <Input suppressHydrationWarning value={profile?.email || ""} disabled className="bg-slate-50" />
             </div>
           </div>
@@ -134,7 +134,7 @@ export function UserSettings() {
             <Input suppressHydrationWarning type="password" value={passwordForm.confirm} onChange={(e) => setPasswordForm(p => ({ ...p, confirm: e.target.value }))} />
           </div>
           <Button suppressHydrationWarning onClick={handleChangePassword} loading={loading} variant="outline">
-            Change Password
+            {t("settings.changePassword")}
           </Button>
         </CardContent>
       </Card>

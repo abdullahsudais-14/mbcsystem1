@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/hooks/useLanguage";
 import { formatDate, getStatusColor } from "@/lib/utils";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
 
@@ -29,6 +30,7 @@ export function AttendanceReport() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
   const { fmtDate, fmtTime } = useTenantSettings();
+  const { t } = useLanguage();
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [dateFrom, setDateFrom] = useState(() => {
@@ -65,22 +67,22 @@ export function AttendanceReport() {
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3 items-end">
         <div className="space-y-1">
-          <Label className="text-xs">From Date</Label>
+          <Label className="text-xs">{t("reports.from")}</Label>
           <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-8 w-36" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs">To Date</Label>
+          <Label className="text-xs">{t("reports.to")}</Label>
           <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-8 w-36" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-32 h-8"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectTrigger className="w-32 h-8"><SelectValue placeholder={t("common.status")} /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="present">Present</SelectItem>
-            <SelectItem value="absent">Absent</SelectItem>
-            <SelectItem value="late">Late</SelectItem>
-            <SelectItem value="half_day">Half Day</SelectItem>
-            <SelectItem value="leave">Leave</SelectItem>
+            <SelectItem value="all">{t("common.all")}</SelectItem>
+            <SelectItem value="present">{t("attendance.present")}</SelectItem>
+            <SelectItem value="absent">{t("attendance.absent")}</SelectItem>
+            <SelectItem value="late">{t("attendance.late")}</SelectItem>
+            <SelectItem value="half_day">{t("attendance.halfDay")}</SelectItem>
+            <SelectItem value="leave">{t("attendance.onLeave")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -89,20 +91,20 @@ export function AttendanceReport() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Clock In</TableHead>
-              <TableHead>Clock Out</TableHead>
-              <TableHead>Hours</TableHead>
-              <TableHead>Overtime</TableHead>
+              <TableHead>{t("employees.employee")}</TableHead>
+              <TableHead>{t("common.date")}</TableHead>
+              <TableHead>{t("common.status")}</TableHead>
+              <TableHead>{t("attendance.checkIn")}</TableHead>
+              <TableHead>{t("attendance.checkOut")}</TableHead>
+              <TableHead>{t("attendance.hours")}</TableHead>
+              <TableHead>{t("attendance.overtime")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={7} className="text-center py-8">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center py-8">{t("common.loading")}</TableCell></TableRow>
             ) : records.length === 0 ? (
-              <TableRow><TableCell colSpan={7} className="text-center py-8 text-slate-500">No records found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center py-8 text-slate-500">{t("common.noData")}</TableCell></TableRow>
             ) : records.map((rec) => (
               <TableRow key={rec.id}>
                 <TableCell>
