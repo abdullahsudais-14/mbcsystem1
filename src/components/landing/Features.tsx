@@ -251,19 +251,22 @@ export function Features() {
           <p className="text-slate-500 text-sm">No add-ons, no hidden modules — all features available on every plan</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {ALL_FEATURES.map(({ icon: Icon, titleKey, descKey, color }) => (
-            <article
-              key={titleKey}
-              className="bg-white border border-slate-100 rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group"
-            >
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 border ${color}`}>
-                <Icon className="h-5 w-5" />
-              </div>
-              <h4 className="font-semibold text-slate-900 text-sm mb-1.5 leading-snug">{t(titleKey)}</h4>
-              <p className="text-xs text-slate-500 leading-relaxed">{t(descKey)}</p>
-            </article>
-          ))}
+        {/* Horizontal scroll on mobile, grid on sm+ */}
+        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto pb-3 sm:overflow-visible sm:pb-0">
+          <div className="flex gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-max sm:w-auto">
+            {ALL_FEATURES.map(({ icon: Icon, titleKey, descKey, color }) => (
+              <article
+                key={titleKey}
+                className="bg-white border border-slate-100 rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group flex-shrink-0 w-[200px] sm:w-auto"
+              >
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 border ${color}`}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h4 className="font-semibold text-slate-900 text-sm mb-1.5 leading-snug">{t(titleKey)}</h4>
+                <p className="text-xs text-slate-500 leading-relaxed">{t(descKey)}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

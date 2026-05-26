@@ -97,14 +97,15 @@ export function Pricing() {
           </p>
         </div>
 
-        {/* Plan cards — items-stretch (default) so all rows are the same height */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* Plan cards — horizontal scroll on mobile, grid on md+ */}
+        <div className="-mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 overflow-x-auto pb-3 lg:overflow-visible lg:pb-0">
+        <div className="flex gap-5 md:grid md:grid-cols-2 lg:grid-cols-4 w-max md:w-auto">
           {PLANS.map((plan) => {
             const badge = plan.badgeKey ? t(plan.badgeKey) : null;
             return (
               <article
                 key={plan.nameKey}
-                className={`relative bg-white rounded-2xl flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-1 h-full ${
+                className={`relative bg-white rounded-2xl flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-1 flex-shrink-0 w-[270px] md:w-auto h-full ${
                   plan.highlight
                     ? "border-2 border-orange-500 shadow-2xl shadow-orange-100"
                     : "border border-slate-200 shadow-sm hover:shadow-md"
@@ -164,6 +165,7 @@ export function Pricing() {
               </article>
             );
           })}
+        </div>
         </div>
 
         {/* Bottom note */}

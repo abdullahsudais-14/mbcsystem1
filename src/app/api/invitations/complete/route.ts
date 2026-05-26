@@ -65,7 +65,10 @@ export async function POST(request: Request) {
     }
 
     if (emp.profile_id) {
-      return NextResponse.json({ error: "This employee already has a portal account" }, { status: 409 });
+      return NextResponse.json(
+        { error: "This employee already has a portal account. Go to Employee Login to sign in." },
+        { status: 409 }
+      );
     }
 
     // If a password was provided, update the auth user's password
@@ -94,7 +97,14 @@ export async function POST(request: Request) {
     });
 
     if (profileErr) {
-      return NextResponse.json({ error: profileErr.message }, { status: 500 });
+      const msg = profileErr.message ?? "";
+      if (msg.includes("duplicate") || msg.includes("unique constraint")) {
+        return NextResponse.json(
+          { error: "An account with this email already exists. Please go to Employee Login and sign in instead." },
+          { status: 409 }
+        );
+      }
+      return NextResponse.json({ error: msg }, { status: 500 });
     }
 
     // Link employee record → profile

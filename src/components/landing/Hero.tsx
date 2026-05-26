@@ -140,20 +140,19 @@ function DashboardMockup() {
 function PartnersStrip() {
   const BRANDS = ["Al-Rashid Co.", "BuildTech", "Gulf Construct", "PrimeSite", "TechBuild", "CivMax", "ProForce"];
   return (
-    <div className="py-10 border-y border-slate-100 bg-white">
+    <div className="py-8 border-y border-slate-100 bg-white overflow-hidden">
       <div className="max-w-6xl mx-auto px-4">
-        <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-10">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest whitespace-nowrap flex-shrink-0">
-            Trusted by 500+ contractors
-          </p>
-          <div className="flex-1 overflow-hidden relative">
-            <div className="flex items-center gap-10">
-              {[...BRANDS, ...BRANDS].map((brand, i) => (
-                <span key={i} className="text-sm font-bold text-slate-300 hover:text-slate-400 transition-colors whitespace-nowrap select-none">
-                  {brand}
-                </span>
-              ))}
-            </div>
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest text-center mb-5">
+          Trusted by 500+ contractors
+        </p>
+        {/* Horizontal scroll on all sizes */}
+        <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-10 min-w-max px-2">
+            {[...BRANDS, ...BRANDS].map((brand, i) => (
+              <span key={i} className="text-sm font-bold text-slate-300 hover:text-slate-400 transition-colors whitespace-nowrap select-none">
+                {brand}
+              </span>
+            ))}
           </div>
         </div>
       </div>
@@ -191,7 +190,7 @@ export function Hero() {
         <div className="absolute bottom-0 -left-20 w-72 h-72 bg-slate-100/70 rounded-full blur-3xl -z-10" />
 
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center min-h-[calc(100vh-6rem)] lg:min-h-0 lg:py-16">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center py-4 lg:min-h-[calc(100vh-6rem)] lg:py-16">
 
             {/* ── Left: text ── */}
             <div className="flex flex-col justify-center">
@@ -201,15 +200,15 @@ export function Hero() {
               </div>
 
               {/* H1 */}
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-black text-slate-900 leading-[1.08] tracking-tight mb-6">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-black text-slate-900 leading-[1.1] tracking-tight mb-6">
                 <span className="block">{t("landing.hero.heading")}</span>
                 <span className="block">
                   <span className="relative inline-block">
                     <span className="text-orange-500">{t("landing.hero.headingHighlight")}</span>
                     <span className="absolute -bottom-1 left-0 right-0 h-[3px] bg-orange-200 rounded-full" />
-                  </span>{" "}
-                  {t("landing.hero.headingSuffix")}
+                  </span>
                 </span>
+                <span className="block">{t("landing.hero.headingSuffix")}</span>
               </h1>
 
               {/* Subtitle */}
@@ -274,8 +273,8 @@ export function Hero() {
           </div>
 
           {/* Stats strip — below the split */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 lg:mt-0 pb-10">
-            {STATS.map((stat) => (
+          <div className="grid grid-cols-2 gap-4 mt-4 lg:mt-0 pb-10">
+            {STATS.slice(2).map((stat) => (
               <div
                 key={stat.label}
                 className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow text-center"
