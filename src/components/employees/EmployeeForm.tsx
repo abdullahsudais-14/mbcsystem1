@@ -15,7 +15,7 @@ import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlan } from "@/hooks/usePlan";
 import { toast } from "sonner";
-import { Eye, EyeOff, Smartphone, CheckCircle2, Info, XCircle, Copy } from "lucide-react";
+import { Eye, EyeOff, Smartphone, CheckCircle2, XCircle, Info, Copy, Loader2 as SpinnerIcon } from "lucide-react";
 import type { Employee, Department, Site } from "@/types";
 
 interface EmployeeFormProps {
@@ -233,7 +233,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
 
         <form onSubmit={handleSubmit(onSubmit as Parameters<typeof handleSubmit>[0])}>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="mb-4">
+            <TabsList className="mb-4 flex-wrap gap-1">
               <TabsTrigger value="basic" className={hasBasicError ? "text-red-500" : ""}>
                 Basic Info {hasBasicError && "⚠"}
               </TabsTrigger>

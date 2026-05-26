@@ -4,11 +4,14 @@ import Link from "next/link";
 import { HardHat, Menu, X, Users, LayoutDashboard } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 12);
@@ -38,21 +41,24 @@ export function Navbar() {
           {/* Desktop nav links */}
           <div className="hidden md:flex items-center gap-7 text-sm">
             <a href="#how-it-works" className="text-slate-600 hover:text-slate-900 transition-colors font-medium">
-              How It Works
+              {t("nav.howItWorks")}
             </a>
             <a href="#features" className="text-slate-600 hover:text-slate-900 transition-colors font-medium">
-              Features
+              {t("nav.features")}
             </a>
             <a href="#pricing" className="text-slate-600 hover:text-slate-900 transition-colors font-medium">
-              Pricing
+              {t("nav.pricing")}
             </a>
             <a href="#faq" className="text-slate-600 hover:text-slate-900 transition-colors font-medium">
-              FAQ
+              {t("nav.faq")}
             </a>
           </div>
 
-          {/* Desktop CTA buttons */}
+          {/* Desktop CTA + language switcher */}
           <div className="hidden md:flex items-center gap-2">
+            {/* Language switcher */}
+            <LanguageSwitcher variant="compact" />
+
             <Button
               variant="ghost"
               size="sm"
@@ -61,7 +67,7 @@ export function Navbar() {
             >
               <Link href="/login/employee">
                 <Users className="h-3.5 w-3.5" />
-                Employee
+                {t("nav.employee")}
               </Link>
             </Button>
             <Button
@@ -72,22 +78,25 @@ export function Navbar() {
             >
               <Link href="/login/admin">
                 <LayoutDashboard className="h-3.5 w-3.5" />
-                Admin
+                {t("nav.admin")}
               </Link>
             </Button>
             <Button size="sm" asChild className="shadow-sm">
-              <Link href="/register">Start Free Trial</Link>
+              <Link href="/register">{t("nav.startFree")}</Link>
             </Button>
           </div>
 
-          {/* Mobile hamburger */}
-          <button
-            className="md:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? "Close menu" : "Open menu"}
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {/* Mobile: language + hamburger */}
+          <div className="md:hidden flex items-center gap-2">
+            <LanguageSwitcher variant="compact" />
+            <button
+              className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
+              onClick={() => setOpen(!open)}
+              aria-label={open ? "Close menu" : "Open menu"}
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile menu */}
@@ -98,28 +107,28 @@ export function Navbar() {
               onClick={() => setOpen(false)}
               className="block px-3 py-2.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-50 font-medium"
             >
-              How It Works
+              {t("nav.howItWorks")}
             </a>
             <a
               href="#features"
               onClick={() => setOpen(false)}
               className="block px-3 py-2.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-50 font-medium"
             >
-              Features
+              {t("nav.features")}
             </a>
             <a
               href="#pricing"
               onClick={() => setOpen(false)}
               className="block px-3 py-2.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-50 font-medium"
             >
-              Pricing
+              {t("nav.pricing")}
             </a>
             <a
               href="#faq"
               onClick={() => setOpen(false)}
               className="block px-3 py-2.5 text-sm text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-50 font-medium"
             >
-              FAQ
+              {t("nav.faq")}
             </a>
 
             <div className="pt-3 space-y-2 border-t border-slate-100 mt-2">
@@ -129,7 +138,7 @@ export function Navbar() {
                 className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 text-sm font-medium"
               >
                 <Users className="h-4 w-4" />
-                Employee Portal Login
+                {t("nav.employeePortal")}
               </Link>
               <Link
                 href="/login/admin"
@@ -137,11 +146,11 @@ export function Navbar() {
                 className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium"
               >
                 <LayoutDashboard className="h-4 w-4" />
-                Admin / Manager Login
+                {t("nav.adminManagerLogin")}
               </Link>
               <Button asChild className="w-full mt-1">
                 <Link href="/register" onClick={() => setOpen(false)}>
-                  Start Free Trial — No Card Needed
+                  {t("nav.startFree")} — {t("nav.noCardNeeded")}
                 </Link>
               </Button>
             </div>

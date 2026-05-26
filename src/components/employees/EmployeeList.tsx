@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Plus, Search, Edit, Trash2, Eye, Lock, Upload,
-  Filter, SlidersHorizontal, Download,
+  Filter, SlidersHorizontal, Download, Link2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,17 +17,22 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlan } from "@/hooks/usePlan";
-import { getInitials, getStatusColor, formatDate } from "@/lib/utils";
+import { getInitials, getStatusColor } from "@/lib/utils";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { EmployeeForm } from "./EmployeeForm";
 import { EmployeeImport } from "./EmployeeImport";
+import { InviteDialog } from "./InviteDialog";
 import { toast } from "sonner";
 import { exportToCsv } from "@/lib/csvExport";
+import { useLanguage } from "@/hooks/useLanguage";
 import type { Employee } from "@/types";
 
 export function EmployeeList() {
   const supabase = useSupabase();
   const { tenantId, isAdmin } = useAuth();
   const { canAddEmployee, maxEmployees } = usePlan();
+  const { fmtDate } = useTenantSettings();
+  const { t } = useLanguage();
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [filtered, setFiltered] = useState<Employee[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -40,6 +45,7 @@ export function EmployeeList() {
   const [editEmployee, setEditEmployee] = useState<Employee | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [inviteEmployee, setInviteEmployee] = useState<Employee | null>(null);
 
   const fetchTotalCount = async () => {
     if (!tenantId) return;
@@ -58,7 +64,7 @@ export function EmployeeList() {
       .select("*")
       .eq("tenant_id", tenantId)
       .order("full_name");
-    if (error) toast.error("Failed to load employees");
+    if (error) toast.error(t("errors.loadFailed"));
     else setEmployees((data as unknown) as Employee[]);
     setLoading(false);
   };
@@ -88,16 +94,17 @@ export function EmployeeList() {
     setDeleteTarget(null);
 
     if (error) {
-      toast.error(`Delete failed: ${error.message}`);
+      toast.error(`${t("errors.deleteFailed")}: ${error.message}`);
     } else if ((count ?? 0) === 0) {
-      toast.error("Employee not found — it may have already been deleted.");
+      toast.error(t("errors.notFound"));
     } else {
-      toast.success("Employee deleted");
+      toast.success(t("employees.deleteSuccess"));
       await Promise.all([fetchEmployees(), fetchTotalCount()]);
     }
   };
 
   const atLimit = !canAddEmployee(totalCount);
+
 
   const handleExport = () => {
     exportToCsv(`employees_${new Date().toISOString().split("T")[0]}`, filtered.map((e) => ({
@@ -117,9 +124,9 @@ export function EmployeeList() {
   const handleAddClick = () => {
     if (atLimit) {
       toast.error(
-        `Employee limit reached (${totalCount}/${maxEmployees}). Upgrade your plan to add more.`,
+        t("plan.limitReached", { current: totalCount, max: maxEmployees }),
         {
-          action: { label: "Upgrade", onClick: () => (window.location.href = "/settings?tab=billing") },
+          action: { label: t("plan.upgrade"), onClick: () => (window.location.href = "/settings?tab=billing") },
         }
       );
       return;
@@ -138,7 +145,7 @@ export function EmployeeList() {
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
             <Input
-              placeholder="Search employees..."
+              placeholder={t("employees.search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-8 h-8 w-52 text-sm border-slate-200"
@@ -148,37 +155,37 @@ export function EmployeeList() {
           {/* Status filter */}
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="h-8 w-30 text-xs border-slate-200">
-              <SelectValue placeholder="All Status" />
+              <SelectValue placeholder={t("employees.allStatus")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="inactive">Inactive</SelectItem>
-              <SelectItem value="terminated">Terminated</SelectItem>
+              <SelectItem value="all">{t("employees.allStatus")}</SelectItem>
+              <SelectItem value="active">{t("common.active")}</SelectItem>
+              <SelectItem value="inactive">{t("common.inactive")}</SelectItem>
+              <SelectItem value="terminated">{t("employees.terminated")}</SelectItem>
             </SelectContent>
           </Select>
 
           {/* Employment type filter */}
           <Select value={typeFilter} onValueChange={setTypeFilter}>
             <SelectTrigger className="h-8 w-32 text-xs border-slate-200">
-              <SelectValue placeholder="All Types" />
+              <SelectValue placeholder={t("employees.allTypes")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="permanent">Permanent</SelectItem>
-              <SelectItem value="contract">Contract</SelectItem>
-              <SelectItem value="daily_wage">Daily Wage</SelectItem>
-              <SelectItem value="intern">Intern</SelectItem>
+              <SelectItem value="all">{t("employees.allTypes")}</SelectItem>
+              <SelectItem value="permanent">{t("employees.permanent")}</SelectItem>
+              <SelectItem value="contract">{t("employees.contract")}</SelectItem>
+              <SelectItem value="daily_wage">{t("employees.dailyWage")}</SelectItem>
+              <SelectItem value="intern">{t("employees.intern")}</SelectItem>
             </SelectContent>
           </Select>
 
           <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-slate-200 text-slate-500">
             <Filter className="h-3.5 w-3.5" />
-            Filter
+            {t("common.filter")}
           </Button>
           <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-slate-200 text-slate-500">
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            Sort
+            {t("common.sort")}
           </Button>
         </div>
 
@@ -186,7 +193,7 @@ export function EmployeeList() {
         <div className="flex items-center gap-2 flex-wrap">
           {maxEmployees !== -1 && (
             <span className={`text-xs font-medium whitespace-nowrap px-2 py-0.5 rounded-full ${atLimit ? "bg-red-50 text-red-500" : "bg-slate-100 text-slate-500"}`}>
-              {totalCount}/{maxEmployees} employees
+              {t("employees.employeeOf", { n: totalCount, max: maxEmployees })}
             </span>
           )}
 
@@ -194,21 +201,21 @@ export function EmployeeList() {
             <>
               <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-slate-200 text-slate-500" onClick={handleExport}>
                 <Download className="h-3.5 w-3.5" />
-                Export
+                {t("common.export")}
               </Button>
               <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-slate-200 text-slate-500" onClick={() => setShowImport(true)}>
                 <Upload className="h-3.5 w-3.5" />
-                Import
+                {t("common.import")}
               </Button>
               {atLimit ? (
                 <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-orange-300 text-orange-600 hover:bg-orange-50" onClick={handleAddClick}>
                   <Lock className="h-3.5 w-3.5" />
-                  Limit Reached
+                  {t("employees.limitReached")}
                 </Button>
               ) : (
                 <Button size="sm" onClick={handleAddClick} className="h-8 gap-1.5 text-xs">
                   <Plus className="h-3.5 w-3.5" />
-                  Add Employee
+                  {t("employees.add")}
                 </Button>
               )}
             </>
@@ -221,14 +228,14 @@ export function EmployeeList() {
         <Table>
           <TableHeader>
             <TableRow className="bg-slate-50/80 hover:bg-slate-50/80">
-              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Employee</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Code</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Designation</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Type</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Status</TableHead>
-              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Joined</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("employees.employee")}</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("employees.code")}</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("employees.designation")}</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("employees.type")}</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("employees.status")}</TableHead>
+              <TableHead className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("employees.joined")}</TableHead>
               {isAdmin() && (
-                <TableHead className="text-right text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Actions</TableHead>
+                <TableHead className="text-right text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("common.actions")}</TableHead>
               )}
             </TableRow>
           </TableHeader>
@@ -244,7 +251,7 @@ export function EmployeeList() {
             ) : filtered.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="text-center py-10 text-slate-400 text-sm">
-                  No employees found. {isAdmin() && "Click 'Add Employee' to get started."}
+                  {t("employees.notFound")} {isAdmin() && t("employees.addFirst")}
                 </TableCell>
               </TableRow>
             ) : filtered.map((employee) => (
@@ -274,7 +281,7 @@ export function EmployeeList() {
                     {employee.status}
                   </span>
                 </TableCell>
-                <TableCell className="text-sm text-slate-400">{formatDate(employee.joining_date)}</TableCell>
+                <TableCell className="text-sm text-slate-400">{fmtDate(employee.joining_date)}</TableCell>
                 {isAdmin() && (
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
@@ -283,6 +290,15 @@ export function EmployeeList() {
                       </Button>
                       <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-400 hover:text-slate-600" onClick={() => { setEditEmployee(employee); setShowForm(true); }}>
                         <Edit className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Send invite link"
+                        className="h-7 w-7 text-orange-400 hover:text-orange-600"
+                        onClick={() => setInviteEmployee(employee)}
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
                       </Button>
                       <Button variant="ghost" size="icon" className="h-7 w-7 text-red-400 hover:text-red-600" onClick={() => setDeleteTarget(employee)}>
                         <Trash2 className="h-3.5 w-3.5" />
@@ -314,20 +330,31 @@ export function EmployeeList() {
       <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open && !deleting) setDeleteTarget(null); }}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-red-600">Delete Employee</DialogTitle>
+            <DialogTitle className="text-red-600">{t("employees.delete")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-slate-600">
-            Are you sure you want to delete <span className="font-semibold">{deleteTarget?.full_name}</span>?
-            This action cannot be undone.
+            {t("employees.deleteConfirm", { name: deleteTarget?.full_name ?? "" })}
           </p>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setDeleteTarget(null)} disabled={deleting}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)} disabled={deleting}>{t("common.cancel")}</Button>
             <Button variant="destructive" onClick={confirmDelete} disabled={deleting} className="gap-2">
-              {deleting ? <><Loader2 className="h-4 w-4 animate-spin" /> Deleting…</> : "Delete"}
+              {deleting ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("common.deleting")}</> : t("common.delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* ── Invite Link Dialog ─────────────────────────────── */}
+      {inviteEmployee && (
+        <InviteDialog
+          open={!!inviteEmployee}
+          onClose={() => setInviteEmployee(null)}
+          employeeId={inviteEmployee.id}
+          employeeName={inviteEmployee.full_name}
+          employeeEmail={inviteEmployee.email}
+          employeePhone={inviteEmployee.phone}
+        />
+      )}
     </div>
   );
 }

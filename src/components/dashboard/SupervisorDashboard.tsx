@@ -9,10 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDate } from "@/lib/utils";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export function SupervisorDashboard() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
+  const { t } = useLanguage();
   const [stats, setStats] = useState({ teamSize: 0, presentToday: 0, activeProjects: 0, pendingRequests: 0 });
   const [recentAttendance, setRecentAttendance] = useState<Array<{ employee_name: string; status: string; clock_in: string | null }>>([]);
 
@@ -56,25 +58,25 @@ export function SupervisorDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">Supervisor Dashboard</h1>
-        <p className="text-sm text-slate-500">Today&apos;s site overview</p>
+        <h1 className="text-xl font-bold text-slate-900">{t("dashboard.supervisorTitle")}</h1>
+        <p className="text-sm text-slate-500">{t("dashboard.supervisorOverview")}</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatsCard title="Team Size" value={stats.teamSize} icon={Users} color="blue" />
-        <StatsCard title="Present Today" value={stats.presentToday} icon={Clock} color="green" />
-        <StatsCard title="Active Projects" value={stats.activeProjects} icon={FolderOpen} color="orange" />
-        <StatsCard title="Pending Requests" value={stats.pendingRequests} icon={Package} color="red" />
+        <StatsCard title={t("dashboard.teamSize")} value={stats.teamSize} icon={Users} color="blue" />
+        <StatsCard title={t("dashboard.presentToday")} value={stats.presentToday} icon={Clock} color="green" />
+        <StatsCard title={t("dashboard.activeProjects")} value={stats.activeProjects} icon={FolderOpen} color="orange" />
+        <StatsCard title={t("dashboard.pendingRequests")} value={stats.pendingRequests} icon={Package} color="red" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-semibold">Today&apos;s Attendance</CardTitle>
+            <CardTitle className="text-sm font-semibold">{t("dashboard.todayAttendance")}</CardTitle>
           </CardHeader>
           <CardContent>
             {recentAttendance.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-4">No attendance data yet</p>
+              <p className="text-sm text-slate-400 text-center py-4">{t("dashboard.noAttendanceData")}</p>
             ) : (
               <div className="space-y-2">
                 {recentAttendance.map((att, i) => (

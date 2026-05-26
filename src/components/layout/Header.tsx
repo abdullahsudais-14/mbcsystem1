@@ -16,7 +16,9 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
 import { useSupabase } from "@/hooks/useSupabase";
+import { useLanguage } from "@/hooks/useLanguage";
 import { getInitials, formatDateTime } from "@/lib/utils";
+import { LiveClock } from "@/components/ui/LiveClock";
 import type { Notification } from "@/types";
 
 interface HeaderProps {
@@ -26,6 +28,7 @@ interface HeaderProps {
 export function Header({ onMenuClick }: HeaderProps) {
   const { profile, signOut } = useAuth();
   const supabase = useSupabase();
+  const { t } = useLanguage();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -82,12 +85,17 @@ export function Header({ onMenuClick }: HeaderProps) {
       <div className="flex-1 max-w-sm hidden sm:block">
         <Input
           leftIcon={<Search className="h-4 w-4" />}
-          placeholder="Search..."
+          placeholder={t("header.search")}
           className="h-8 bg-slate-50 border-slate-200"
         />
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      {/* Live company clock */}
+      <div className="ml-auto hidden md:flex items-center gap-1 text-xs text-slate-500 font-medium">
+        <LiveClock showTimezone className="text-slate-600" tzClassName="text-slate-400" />
+      </div>
+
+      <div className="flex items-center gap-2">
         {/* Notifications */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -102,19 +110,19 @@ export function Header({ onMenuClick }: HeaderProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80">
             <DropdownMenuLabel className="flex items-center justify-between">
-              Notifications
+              {t("header.notifications")}
               {unreadCount > 0 && (
                 <button
                   onClick={markAllRead}
                   className="text-xs text-orange-500 font-normal hover:underline"
                 >
-                  Mark all read
+                  {t("header.markAllRead")}
                 </button>
               )}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             {notifications.length === 0 ? (
-              <div className="p-4 text-center text-sm text-slate-500">No notifications</div>
+              <div className="p-4 text-center text-sm text-slate-500">{t("header.noNotifications")}</div>
             ) : (
               notifications.map((notification) => (
                 <DropdownMenuItem
@@ -162,14 +170,14 @@ export function Header({ onMenuClick }: HeaderProps) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <a href="/settings">Profile Settings</a>
+              <a href="/settings">{t("header.profileSettings")}</a>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <a href="/settings?tab=billing">Billing</a>
+              <a href="/settings?tab=billing">{t("header.billing")}</a>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={signOut} className="text-red-600">
-              Sign out
+              {t("header.signOut")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

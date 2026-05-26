@@ -18,11 +18,13 @@ import { PlanGate } from "@/components/plan/PlanGate";
 import { formatDate, getStatusColor } from "@/lib/utils";
 import { toast } from "sonner";
 import type { Site } from "@/types";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function SitesPage() {
   const supabase = useSupabase();
   const { tenantId, isAdmin } = useAuth();
   const { canAddSite, maxSites } = usePlan();
+  const { t } = useLanguage();
   const [sites, setSites] = useState<Site[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -44,8 +46,8 @@ export default function SitesPage() {
   const onSubmit = async (data: SiteInput) => {
     if (!tenantId) return;
     const { error } = await supabase.from("sites").insert({ ...data, tenant_id: tenantId });
-    if (error) toast.error("Failed: " + error.message);
-    else { toast.success("Site added!"); setShowForm(false); reset(); fetchSites(); }
+    if (error) toast.error(t("errors.saveFailed") + ": " + error.message);
+    else { toast.success(t("sites.add") + "!"); setShowForm(false); reset(); fetchSites(); }
   };
 
   return (
@@ -53,12 +55,12 @@ export default function SitesPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Construction Sites</h1>
+          <h1 className="text-xl font-bold text-slate-900">{t("sites.constructionSites")}</h1>
           <p className="text-sm text-slate-500">
-            Manage project sites and GPS boundaries
+            {t("sites.manageDesc")}
             {maxSites !== -1 && (
               <span className="ml-2 text-orange-600 font-medium">
-                ({sites.length}/{maxSites} sites used)
+                ({sites.length}/{maxSites} {t("sites.sitesUsed")})
               </span>
             )}
           </p>
@@ -67,23 +69,23 @@ export default function SitesPage() {
           canAddSite(sites.length) ? (
             <Button onClick={() => setShowForm(true)} className="gap-2">
               <Plus className="h-4 w-4" />
-              Add Site
+              {t("sites.add")}
             </Button>
           ) : (
             <Button
               variant="outline"
               className="gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
               onClick={() =>
-                toast.error(`Site limit reached (${maxSites}/${maxSites}). Upgrade your plan to add more.`, {
+                toast.error(t("sites.siteLimitError", { max: String(maxSites) }), {
                   action: {
-                    label: "Upgrade",
+                    label: t("plan.upgrade"),
                     onClick: () => (window.location.href = "/settings?tab=billing"),
                   },
                 })
               }
             >
               <Lock className="h-4 w-4" />
-              Limit Reached
+              {t("plan.limitReached")}
             </Button>
           )
         )}
@@ -103,7 +105,7 @@ export default function SitesPage() {
                     <MapPin className="h-4 w-4 text-orange-500 mt-0.5" />
                     <div>
                       <h3 className="font-semibold text-sm">{site.name}</h3>
-                      <p className="text-xs text-slate-400">{site.location || "No location"}</p>
+                      <p className="text-xs text-slate-400">{site.location || t("sites.noLocation")}</p>
                     </div>
                   </div>
                   <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(site.status)}`}>
@@ -112,11 +114,11 @@ export default function SitesPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <p className="text-slate-400">GPS Radius</p>
+                    <p className="text-slate-400">{t("sites.gpsRadius")}</p>
                     <p className="font-medium">{site.radius_meters}m</p>
                   </div>
                   <div>
-                    <p className="text-slate-400">Start Date</p>
+                    <p className="text-slate-400">{t("sites.startDate")}</p>
                     <p className="font-medium">{formatDate(site.start_date)}</p>
                   </div>
                 </div>
@@ -126,7 +128,7 @@ export default function SitesPage() {
           {sites.length === 0 && (
             <div className="col-span-3 text-center py-12">
               <MapPin className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500">No sites added yet</p>
+              <p className="text-slate-500">{t("sites.empty")}</p>
             </div>
           )}
         </div>
@@ -135,53 +137,53 @@ export default function SitesPage() {
       {showForm && (
         <Dialog open onOpenChange={() => setShowForm(false)}>
           <DialogContent>
-            <DialogHeader><DialogTitle>Add Construction Site</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{t("sites.addTitle")}</DialogTitle></DialogHeader>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2 space-y-1">
-                  <Label>Site Name *</Label>
+                  <Label>{t("sites.name")} *</Label>
                   <Input {...register("name")} placeholder="Main Building Site" />
                   {errors.name && <p className="text-xs text-red-500">{errors.name.message}</p>}
                 </div>
                 <div className="col-span-2 space-y-1">
-                  <Label>Location</Label>
+                  <Label>{t("sites.location")}</Label>
                   <Input {...register("location")} placeholder="123 Main Street, City" />
                 </div>
                 <div className="space-y-1">
-                  <Label>Latitude</Label>
+                  <Label>{t("sites.latitude")}</Label>
                   <Input {...register("latitude")} type="number" step="0.000001" placeholder="24.8607" />
                 </div>
                 <div className="space-y-1">
-                  <Label>Longitude</Label>
+                  <Label>{t("sites.longitude")}</Label>
                   <Input {...register("longitude")} type="number" step="0.000001" placeholder="67.0011" />
                 </div>
                 <div className="space-y-1">
-                  <Label>GPS Radius (meters)</Label>
+                  <Label>{t("sites.gpsRadiusM")}</Label>
                   <Input {...register("radius_meters")} type="number" />
                 </div>
                 <div className="space-y-1">
-                  <Label>Status</Label>
+                  <Label>{t("common.status")}</Label>
                   <Select onValueChange={(v) => setValue("status", v as SiteInput["status"])} defaultValue="active">
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="on_hold">On Hold</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
+                      <SelectItem value="active">{t("common.active")}</SelectItem>
+                      <SelectItem value="on_hold">{t("sites.onHold")}</SelectItem>
+                      <SelectItem value="completed">{t("sites.completed")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label>Start Date</Label>
+                  <Label>{t("sites.startDate")}</Label>
                   <Input {...register("start_date")} type="date" />
                 </div>
                 <div className="space-y-1">
-                  <Label>End Date</Label>
+                  <Label>{t("sites.endDate")}</Label>
                   <Input {...register("end_date")} type="date" />
                 </div>
               </div>
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
-                <Button type="submit">Add Site</Button>
+                <Button type="button" variant="outline" onClick={() => setShowForm(false)}>{t("common.cancel")}</Button>
+                <Button type="submit">{t("sites.add")}</Button>
               </DialogFooter>
             </form>
           </DialogContent>

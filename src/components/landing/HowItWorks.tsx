@@ -1,34 +1,36 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, UserPlus, MapPin, BarChart3 } from "lucide-react";
-
-const STEPS = [
-  {
-    number: "01",
-    icon: UserPlus,
-    title: "Register Your Company",
-    description:
-      "Sign up in 2 minutes. Add your company details, select a plan, and get instant access. No installation, no IT team needed — it runs in your browser and on mobile.",
-    time: "2 min",
-  },
-  {
-    number: "02",
-    icon: MapPin,
-    title: "Add Sites, Workers & Payroll Rules",
-    description:
-      "Draw GPS boundaries for each construction site. Import your worker list via CSV or add manually. Configure daily wages, monthly salaries, overtime rates, and advance rules once — the system handles calculations automatically.",
-    time: "< 1 day",
-  },
-  {
-    number: "03",
-    icon: BarChart3,
-    title: "Manage Everything in Real Time",
-    description:
-      "Workers clock in via the mobile app (GPS-verified or QR code). Supervisors see live attendance. Payroll calculates itself. Inventory moves with purchase orders. Project progress updates as your team logs work. You get full visibility — from the site and the office.",
-    time: "Ongoing",
-  },
-];
+import { useLanguage } from "@/hooks/useLanguage";
 
 export function HowItWorks() {
+  const { t } = useLanguage();
+
+  const STEPS = [
+    {
+      number: "01",
+      icon: UserPlus,
+      titleKey: "landing.howItWorks.step1Title",
+      descKey:  "landing.howItWorks.step1Desc",
+      timeKey:  "landing.howItWorks.step1Time",
+    },
+    {
+      number: "02",
+      icon: MapPin,
+      titleKey: "landing.howItWorks.step2Title",
+      descKey:  "landing.howItWorks.step2Desc",
+      timeKey:  "landing.howItWorks.step2Time",
+    },
+    {
+      number: "03",
+      icon: BarChart3,
+      titleKey: "landing.howItWorks.step3Title",
+      descKey:  "landing.howItWorks.step3Desc",
+      timeKey:  "landing.howItWorks.step3Time",
+    },
+  ];
+
   return (
     <section
       id="how-it-works"
@@ -39,17 +41,16 @@ export function HowItWorks() {
         {/* Heading */}
         <div className="text-center mb-16">
           <p className="text-sm font-semibold text-orange-400 uppercase tracking-widest mb-3">
-            Get Started
+            {t("landing.howItWorks.eyebrow")}
           </p>
           <h2
             id="how-it-works-heading"
             className="text-3xl md:text-4xl font-bold text-white mb-4"
           >
-            From Signup to Fully Operational in One Day
+            {t("landing.howItWorks.title")}
           </h2>
           <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-            No consultants. No 6-month rollout. MBC System is designed to be live
-            and useful within hours — not weeks.
+            {t("landing.howItWorks.subtitle")}
           </p>
         </div>
 
@@ -77,11 +78,11 @@ export function HowItWorks() {
 
                 {/* Time badge */}
                 <span className="inline-block text-xs font-semibold bg-orange-500/10 text-orange-400 border border-orange-500/20 px-2.5 py-1 rounded-full mb-3">
-                  ⏱ {step.time}
+                  ⏱ {t(step.timeKey)}
                 </span>
 
-                <h3 className="text-lg font-bold text-white mb-3">{step.title}</h3>
-                <p className="text-sm text-slate-400 leading-relaxed">{step.description}</p>
+                <h3 className="text-lg font-bold text-white mb-3">{t(step.titleKey)}</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">{t(step.descKey)}</p>
 
                 {/* Arrow connector for mobile */}
                 {idx < STEPS.length - 1 && (
@@ -100,11 +101,11 @@ export function HowItWorks() {
             href="/register"
             className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-8 py-3.5 rounded-xl transition-colors shadow-lg shadow-orange-500/30"
           >
-            Set Up Your Company Now
+            {t("landing.howItWorks.cta")}
             <ArrowRight className="h-4 w-4" />
           </Link>
           <p className="text-sm text-slate-500 mt-3">
-            Free 14-day trial · No credit card · Full onboarding guide included
+            {t("landing.howItWorks.finePrint")}
           </p>
         </div>
       </div>

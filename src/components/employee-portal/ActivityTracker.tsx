@@ -13,14 +13,14 @@ import { cn } from "@/lib/utils";
 import { useActivityTracker, type ActivityState } from "@/hooks/useActivityTracker";
 import { useLocationTracker } from "@/hooks/useLocationTracker";
 import { useOfflineQueue } from "@/hooks/useOfflineQueue";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
+import { useLanguage } from "@/hooks/useLanguage";
 import Link from "next/link";
 
-const ACTIVITY_CONFIG: Record<ActivityState, {
-  label: string; color: string; bg: string; dot: string; description: string
-}> = {
-  active:     { label: "Active",     color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200",  dot: "bg-emerald-400", description: "Movement detected — steps being counted" },
-  idle:       { label: "Idle",       color: "text-yellow-700",  bg: "bg-yellow-50 border-yellow-200",    dot: "bg-yellow-400",  description: "No movement for a while" },
-  stationary: { label: "Stationary", color: "text-slate-600",   bg: "bg-slate-50 border-slate-200",      dot: "bg-slate-400",   description: "Standing or sitting still" },
+const ACTIVITY_STATE_KEYS: Record<ActivityState, { labelKey: string; color: string; bg: string; dot: string; descKey: string }> = {
+  active:     { labelKey: "employee.stateActive",     color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200",  dot: "bg-emerald-400", descKey: "employee.stateActiveDesc"     },
+  idle:       { labelKey: "employee.stateIdle",       color: "text-yellow-700",  bg: "bg-yellow-50 border-yellow-200",    dot: "bg-yellow-400",  descKey: "employee.stateIdleDesc"       },
+  stationary: { labelKey: "employee.stateStationary", color: "text-slate-600",   bg: "bg-slate-50 border-slate-200",      dot: "bg-slate-400",   descKey: "employee.stateStationaryDesc" },
 };
 
 export function ActivityTracker() {
@@ -28,6 +28,8 @@ export function ActivityTracker() {
   const [clockInTime, setClockInTime]         = useState<string | null>(null);
   const [requestingPerm, setRequestingPerm]   = useState(false);
   const { isOnline } = useOfflineQueue();
+  const { fmtTime } = useTenantSettings();
+  const { t } = useLanguage();
 
   // Auto-start from selfie clock-in on Home page
   useEffect(() => {
@@ -52,7 +54,7 @@ export function ActivityTracker() {
 
   const { currentLocation, locationError } = useLocationTracker({ enabled: trackingEnabled, saveToDb: true });
 
-  const actCfg = ACTIVITY_CONFIG[activityState];
+  const actStateCfg = ACTIVITY_STATE_KEYS[activityState];
 
   // Live elapsed time since clock-in
   const [elapsed, setElapsed] = useState("");
@@ -84,24 +86,24 @@ export function ActivityTracker() {
           <Activity className="h-10 w-10 text-blue-400" />
         </div>
         <div>
-          <p className="text-lg font-bold text-slate-800">No Active Session</p>
+          <p className="text-lg font-bold text-slate-800">{t("employee.noSession")}</p>
           <p className="text-sm text-slate-400 mt-1 max-w-xs">
-            Activity tracking starts automatically when you clock in with a selfie on the Home screen.
+            {t("employee.noSessionDesc")}
           </p>
         </div>
         <Link href="/employee">
           <div className="flex items-center gap-2 px-5 py-3 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-2xl transition-colors shadow-lg shadow-orange-200">
             <Camera className="h-4 w-4" />
-            Go to Home to Clock In
+            {t("employee.goHome")}
           </div>
         </Link>
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-left text-xs text-slate-500 max-w-xs w-full">
-          <p className="font-semibold text-slate-600 mb-2">Auto-tracked on clock-in</p>
+          <p className="font-semibold text-slate-600 mb-2">{t("employee.autoTracked")}</p>
           <ul className="space-y-1.5">
-            <li className="flex items-center gap-2"><Footprints className="h-3.5 w-3.5 text-blue-400" /> Steps via phone accelerometer</li>
-            <li className="flex items-center gap-2"><Flame className="h-3.5 w-3.5 text-orange-400" /> Calories (0.04 kcal/step)</li>
-            <li className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-emerald-400" /> GPS location every 60s</li>
-            <li className="flex items-center gap-2"><Activity className="h-3.5 w-3.5 text-purple-400" /> Activity state detection</li>
+            <li className="flex items-center gap-2"><Footprints className="h-3.5 w-3.5 text-blue-400" /> {t("employee.stepsDesc")}</li>
+            <li className="flex items-center gap-2"><Flame className="h-3.5 w-3.5 text-orange-400" /> {t("employee.caloriesDesc")}</li>
+            <li className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-emerald-400" /> {t("employee.gpsDesc")}</li>
+            <li className="flex items-center gap-2"><Activity className="h-3.5 w-3.5 text-purple-400" /> {t("employee.activityDesc")}</li>
           </ul>
         </div>
       </div>
@@ -116,9 +118,9 @@ export function ActivityTracker() {
           <ShieldCheck className="h-10 w-10 text-amber-500" />
         </div>
         <div>
-          <p className="text-lg font-bold text-slate-800">Motion Permission Required</p>
+          <p className="text-lg font-bold text-slate-800">{t("employee.permRequired")}</p>
           <p className="text-sm text-slate-500 mt-1 max-w-xs">
-            Your browser needs permission to access the phone&apos;s motion sensors so we can count your steps.
+            {t("employee.permDesc")}
           </p>
         </div>
 
@@ -130,20 +132,20 @@ export function ActivityTracker() {
           size="lg"
         >
           {requestingPerm ? (
-            <><Loader2 className="h-4 w-4 animate-spin" /> Requesting…</>
+            <><Loader2 className="h-4 w-4 animate-spin" /> {t("employee.requesting")}</>
           ) : (
-            <><ShieldCheck className="h-4 w-4" /> Enable Motion Tracking</>
+            <><ShieldCheck className="h-4 w-4" /> {t("employee.enableMotionTracking")}</>
           )}
         </Button>
 
         <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-700 max-w-xs w-full text-left">
           <p className="font-semibold mb-1 flex items-center gap-1.5">
-            <AlertCircle className="h-3.5 w-3.5" /> How to allow
+            <AlertCircle className="h-3.5 w-3.5" /> {t("employee.howToAllow")}
           </p>
           <ul className="space-y-1">
-            <li>• Tap <strong>Allow</strong> when your browser asks</li>
-            <li>• iOS: Settings → Safari → Motion &amp; Orientation Access → On</li>
-            <li>• Chrome Android: No extra permission needed</li>
+            <li>• {t("employee.allowNote")}</li>
+            <li>• {t("employee.iosNote")}</li>
+            <li>• {t("employee.chromeNote")}</li>
           </ul>
         </div>
       </div>
@@ -151,14 +153,13 @@ export function ActivityTracker() {
   }
 
   // ── Tracking started but event listener not yet delivering data ───
-  // (sensor may still be starting up — show a brief loading state)
   if (trackingEnabled && supported && !isTracking) {
     return (
       <div className="p-4 md:p-6 flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center">
         <Loader2 className="h-10 w-10 text-blue-400 animate-spin" />
-        <p className="text-sm font-semibold text-slate-700">Starting motion sensor…</p>
+        <p className="text-sm font-semibold text-slate-700">{t("employee.startingSensor")}</p>
         <p className="text-xs text-slate-400 max-w-xs">
-          If this takes more than a few seconds your browser may not support the accelerometer.
+          {t("employee.sensorTakingLong")}
         </p>
       </div>
     );
@@ -172,17 +173,17 @@ export function ActivityTracker() {
       <div className="rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 p-5 md:p-7 text-white shadow-lg">
         <div className="flex items-center justify-between mb-1">
           <div>
-            <p className="text-sm font-semibold opacity-90">Today&apos;s Activity</p>
+            <p className="text-sm font-semibold opacity-90">{t("employee.todayActivity")}</p>
             {clockInTime && (
               <p className="text-xs opacity-60 mt-0.5 flex items-center gap-1">
                 <Clock className="h-3 w-3" />
-                Clocked in at {new Date(clockInTime).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                {t("employee.clockedInAt", { time: fmtTime(clockInTime) })}
               </p>
             )}
           </div>
           <div className="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-full">
             <div className="h-2 w-2 rounded-full bg-emerald-300 animate-pulse" />
-            <span className="text-[11px] font-semibold">Live</span>
+            <span className="text-[11px] font-semibold">{t("employee.live")}</span>
           </div>
         </div>
 
@@ -195,33 +196,33 @@ export function ActivityTracker() {
         <div className="grid grid-cols-3 gap-2 border-t border-white/20 pt-4">
           <div className="text-center">
             <p className="text-3xl md:text-4xl font-bold">{steps.toLocaleString()}</p>
-            <p className="text-[11px] opacity-60 mt-0.5">Steps</p>
+            <p className="text-[11px] opacity-60 mt-0.5">{t("employee.steps")}</p>
           </div>
           <div className="text-center">
             <p className="text-3xl md:text-4xl font-bold">{calories}</p>
-            <p className="text-[11px] opacity-60 mt-0.5">Calories</p>
+            <p className="text-[11px] opacity-60 mt-0.5">{t("employee.calories")}</p>
           </div>
           <div className="text-center">
             <div className={cn(
               "h-2.5 w-2.5 rounded-full mx-auto mb-1 mt-2",
-              actCfg.dot,
+              actStateCfg.dot,
               activityState === "active" ? "animate-pulse" : ""
             )} />
-            <p className="text-sm font-bold capitalize">{actCfg.label}</p>
-            <p className="text-[11px] opacity-60">Activity</p>
+            <p className="text-sm font-bold capitalize">{t(actStateCfg.labelKey)}</p>
+            <p className="text-[11px] opacity-60">{t("employee.activity")}</p>
           </div>
         </div>
       </div>
 
       {/* Activity state banner */}
-      <Card className={cn("border", actCfg.bg)}>
+      <Card className={cn("border", actStateCfg.bg)}>
         <CardContent className="p-4 flex items-center gap-3">
-          <Activity className={cn("h-5 w-5 flex-shrink-0", actCfg.color)} />
+          <Activity className={cn("h-5 w-5 flex-shrink-0", actStateCfg.color)} />
           <div className="flex-1">
-            <p className={cn("text-sm font-semibold", actCfg.color)}>{actCfg.label}</p>
-            <p className="text-xs text-slate-500 mt-0.5">{actCfg.description}</p>
+            <p className={cn("text-sm font-semibold", actStateCfg.color)}>{t(actStateCfg.labelKey)}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{t(actStateCfg.descKey)}</p>
           </div>
-          <Badge className={cn("text-[10px] border-0 font-semibold", actCfg.bg, actCfg.color)}>
+          <Badge className={cn("text-[10px] border-0 font-semibold", actStateCfg.bg, actStateCfg.color)}>
             Auto
           </Badge>
         </CardContent>
@@ -236,7 +237,7 @@ export function ActivityTracker() {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <MapPin className={cn("h-4 w-4", currentLocation ? "text-emerald-600" : "text-slate-400")} />
-                <p className="text-sm font-semibold text-slate-800">GPS Location</p>
+                <p className="text-sm font-semibold text-slate-800">{t("employee.gpsLocation")}</p>
               </div>
               <Badge className={cn(
                 "text-[10px] border",
@@ -245,21 +246,21 @@ export function ActivityTracker() {
                   : "bg-amber-50 text-amber-700 border-amber-200"
               )}>
                 {isOnline
-                  ? <><Wifi className="h-2.5 w-2.5 mr-1 inline" />Online</>
-                  : <><WifiOff className="h-2.5 w-2.5 mr-1 inline" />Offline</>}
+                  ? <><Wifi className="h-2.5 w-2.5 mr-1 inline" />{t("monitor.online")}</>
+                  : <><WifiOff className="h-2.5 w-2.5 mr-1 inline" />{t("monitor.offline")}</>}
               </Badge>
             </div>
 
             {currentLocation ? (
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-medium">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> GPS lock acquired
+                  <CheckCircle2 className="h-3.5 w-3.5" /> {t("employee.gpsLockAcquired")}
                 </div>
                 <p className="text-[11px] font-mono text-slate-600 bg-white rounded-lg px-2 py-1.5 border border-slate-100">
                   {currentLocation.lat.toFixed(5)}, {currentLocation.lng.toFixed(5)}
                 </p>
                 <p className="text-[10px] text-slate-400 flex items-center gap-1">
-                  <Navigation className="h-3 w-3" /> ±{currentLocation.accuracy}m accuracy · auto-saved every 60s
+                  <Navigation className="h-3 w-3" /> {t("employee.gpsAccuracy", { accuracy: currentLocation.accuracy })}
                 </p>
               </div>
             ) : locationError ? (
@@ -267,12 +268,12 @@ export function ActivityTracker() {
                 <AlertCircle className="h-3.5 w-3.5" /> {locationError}
               </div>
             ) : (
-              <p className="text-xs text-slate-400">Acquiring GPS position…</p>
+              <p className="text-xs text-slate-400">{t("employee.acquiringGpsPos")}</p>
             )}
 
             {!isOnline && (
               <p className="text-[10px] text-amber-600 mt-2 bg-amber-50 rounded-lg px-2 py-1 border border-amber-100">
-                Offline — location updates queued and will sync on reconnect.
+                {t("employee.offlineQueueNote")}
               </p>
             )}
           </CardContent>
@@ -286,8 +287,8 @@ export function ActivityTracker() {
                 <Footprints className="h-5 w-5 text-blue-500" />
               </div>
               <p className="text-2xl font-bold text-slate-800">{steps.toLocaleString()}</p>
-              <p className="text-xs text-slate-400 mt-0.5">Steps today</p>
-              <p className="text-[10px] text-slate-300 mt-0.5">~{(steps * 0.000762).toFixed(2)} km</p>
+              <p className="text-xs text-slate-400 mt-0.5">{t("employee.stepsToday")}</p>
+              <p className="text-[10px] text-slate-300 mt-0.5">{t("employee.kmDistance", { km: (steps * 0.000762).toFixed(2) })}</p>
             </CardContent>
           </Card>
 
@@ -297,8 +298,8 @@ export function ActivityTracker() {
                 <Flame className="h-5 w-5 text-orange-500" />
               </div>
               <p className="text-2xl font-bold text-slate-800">{calories}</p>
-              <p className="text-xs text-slate-400 mt-0.5">Calories burned</p>
-              <p className="text-[10px] text-slate-300 mt-0.5">Estimated</p>
+              <p className="text-xs text-slate-400 mt-0.5">{t("employee.caloriesBurned")}</p>
+              <p className="text-[10px] text-slate-300 mt-0.5">{t("employee.estimated")}</p>
             </CardContent>
           </Card>
         </div>
@@ -309,10 +310,7 @@ export function ActivityTracker() {
       {!supported && (
         <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-700">
           <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-          <p>
-            Step counting uses the phone accelerometer.
-            On desktop browsers steps will always show 0 — use a mobile device for accurate counts.
-          </p>
+          <p>{t("employee.desktopNote")}</p>
         </div>
       )}
 

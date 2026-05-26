@@ -11,28 +11,22 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useOfflineQueue } from "@/hooks/useOfflineQueue";
+import { usePresence } from "@/hooks/usePresence";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { LiveClock } from "@/components/ui/LiveClock";
+import { TenantSettingsProvider } from "@/contexts/TenantSettingsContext";
 import { getInitials } from "@/lib/utils";
+import { useLanguage } from "@/hooks/useLanguage";
 import { useState } from "react";
 
-const NAV = [
-  { href: "/employee",            icon: LayoutDashboard, label: "Home",     exact: true  },
-  { href: "/employee/attendance", icon: Clock,           label: "Attendance", exact: false },
-  { href: "/employee/history",    icon: CalendarDays,    label: "History",  exact: false },
-  { href: "/employee/payroll",    icon: Banknote,        label: "Salary",   exact: false },
-  { href: "/employee/activity",   icon: Activity,        label: "Activity", exact: false },
-  { href: "/employee/profile",    icon: User,            label: "Profile",  exact: false },
+const NAV_ITEMS = [
+  { href: "/employee",            icon: LayoutDashboard, labelKey: "employee.navHome",        exact: true  },
+  { href: "/employee/attendance", icon: Clock,           labelKey: "sidebar.attendance",      exact: false },
+  { href: "/employee/history",    icon: CalendarDays,    labelKey: "employee.navHistory",     exact: false },
+  { href: "/employee/payroll",    icon: Banknote,        labelKey: "employee.navSalary",      exact: false },
+  { href: "/employee/activity",   icon: Activity,        labelKey: "employee.navActivity",    exact: false },
+  { href: "/employee/profile",    icon: User,            labelKey: "settings.profile",        exact: false },
 ];
-
-const PAGE_TITLES: Record<string, string> = {
-  "/employee":            "Dashboard",
-  "/employee/attendance": "Attendance",
-  "/employee/history":    "History",
-  "/employee/payroll":    "My Salary",
-  "/employee/profile":    "Profile",
-  "/employee/sites":      "My Sites",
-  "/employee/activity":   "Activity",
-};
 
 interface Props { children: React.ReactNode }
 
@@ -76,6 +70,7 @@ function SidebarContent({
   onSignOut: () => void;
   onClose?: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="flex flex-col h-full">
       {/* Brand */}
@@ -85,8 +80,8 @@ function SidebarContent({
             <span className="text-white text-xs font-bold">E</span>
           </div>
           <div>
-            <p className="text-sm font-bold text-slate-800 leading-none">Employee</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">Portal</p>
+            <p className="text-sm font-bold text-slate-800 leading-none">{t("employee.brandName")}</p>
+            <p className="text-[10px] text-slate-400 mt-0.5">{t("employee.brandSub")}</p>
           </div>
         </div>
         {onClose && (
@@ -120,11 +115,11 @@ function SidebarContent({
                 : "bg-red-50 text-red-500 border-red-200"
             )}>
               {isOnline ? <Wifi className="h-2.5 w-2.5" /> : <WifiOff className="h-2.5 w-2.5" />}
-              {isOnline ? "Online" : "Offline"}
+              {isOnline ? t("monitor.online") : t("monitor.offline")}
             </span>
             {queue.length > 0 && (
               <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-600">
-                {queue.length} pending
+                {t("employee.pendingActions", { n: queue.length })}
               </span>
             )}
           </div>
@@ -133,7 +128,7 @@ function SidebarContent({
 
       {/* Nav items */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {NAV.map(({ href, icon: Icon, label, exact }) => {
+        {NAV_ITEMS.map(({ href, icon: Icon, labelKey, exact }) => {
           const isActive = exact ? pathname === href : pathname.startsWith(href);
           return (
             <Link
@@ -148,7 +143,7 @@ function SidebarContent({
               )}
             >
               <Icon className={cn("h-4.5 w-4.5 flex-shrink-0", isActive ? "stroke-[2.5]" : "stroke-2")} />
-              {label}
+              {t(labelKey)}
               {isActive && <div className="ml-auto h-1.5 w-1.5 rounded-full bg-orange-500" />}
             </Link>
           );
@@ -162,7 +157,7 @@ function SidebarContent({
           className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-red-50 hover:text-red-500 transition-all"
         >
           <LogOut className="h-4 w-4 flex-shrink-0" />
-          Sign Out
+          {t("employee.signOut")}
         </button>
       </div>
     </div>
@@ -170,13 +165,25 @@ function SidebarContent({
 }
 
 export function EmployeePortalLayout({ children }: Props) {
+  const { t } = useLanguage();
   const pathname   = usePathname();
   const router     = useRouter();
   const { user, profile, loading, signOut } = useAuth();
   const { isOnline, queue } = useOfflineQueue();
+  // Broadcast online presence to admin monitor
+  usePresence();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  const pageTitle = PAGE_TITLES[pathname] ?? "Employee Portal";
+  const pageTitles: Record<string, string> = {
+    "/employee":            t("sidebar.dashboard"),
+    "/employee/attendance": t("sidebar.attendance"),
+    "/employee/history":    t("employee.navHistory"),
+    "/employee/payroll":    t("employee.mySalary"),
+    "/employee/profile":    t("settings.profile"),
+    "/employee/sites":      t("employee.mySites"),
+    "/employee/activity":   t("employee.navActivity"),
+  };
+  const pageTitle = pageTitles[pathname] ?? t("employee.portalTitle");
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -201,6 +208,7 @@ export function EmployeePortalLayout({ children }: Props) {
   };
 
   return (
+    <TenantSettingsProvider>
     <div className="min-h-screen bg-slate-50 flex">
 
       {/* ── Desktop Sidebar ──────────────────────────────────────── */}
@@ -237,8 +245,13 @@ export function EmployeePortalLayout({ children }: Props) {
               </button>
               <div>
                 <p className="text-sm font-bold text-slate-800">{pageTitle}</p>
-                <p className="text-[10px] text-slate-400 hidden sm:block">Employee Portal</p>
+                <p className="text-[10px] text-slate-400 hidden sm:block">{t("employee.portalTitle")}</p>
               </div>
+            </div>
+
+            {/* Live clock (desktop) */}
+            <div className="hidden md:flex items-center text-xs text-slate-400 font-medium tabular-nums">
+              <LiveClock showTimezone />
             </div>
 
             {/* Right: status + avatar (mobile only — desktop shows in sidebar) */}
@@ -250,7 +263,7 @@ export function EmployeePortalLayout({ children }: Props) {
                   : "bg-red-50 text-red-500 border-red-200"
               )}>
                 {isOnline ? <Wifi className="h-2.5 w-2.5" /> : <WifiOff className="h-2.5 w-2.5" />}
-                {isOnline ? "Online" : "Offline"}
+                {isOnline ? t("monitor.online") : t("monitor.offline")}
               </span>
               <Avatar className="h-7 w-7">
                 <AvatarImage src={profile?.avatar_url || ""} />
@@ -272,7 +285,7 @@ export function EmployeePortalLayout({ children }: Props) {
         {/* ── Mobile Bottom Nav ─────────────────────────────────── */}
         <nav className="fixed bottom-0 left-0 right-0 z-20 md:hidden bg-white border-t border-slate-100 shadow-lg safe-area-pb">
           <div className="flex items-stretch max-w-screen-sm mx-auto">
-            {NAV.map(({ href, icon: Icon, label, exact }) => {
+            {NAV_ITEMS.map(({ href, icon: Icon, labelKey, exact }) => {
               const isActive = exact ? pathname === href : pathname.startsWith(href);
               return (
                 <Link
@@ -286,7 +299,7 @@ export function EmployeePortalLayout({ children }: Props) {
                   <div className={cn("p-1.5 rounded-xl", isActive ? "bg-orange-50" : "")}>
                     <Icon className={cn("h-4.5 w-4.5", isActive ? "stroke-[2.5]" : "stroke-2")} />
                   </div>
-                  {label}
+                  {t(labelKey)}
                 </Link>
               );
             })}
@@ -294,5 +307,6 @@ export function EmployeePortalLayout({ children }: Props) {
         </nav>
       </div>
     </div>
+    </TenantSettingsProvider>
   );
 }

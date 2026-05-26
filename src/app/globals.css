@@ -24,3 +24,33 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ── RTL support ──────────────────────────────────────────────── */
+
+/* Arabic & Urdu: use system Arabic/Urdu fonts automatically */
+html[dir="rtl"] body {
+  font-family: "Segoe UI", "Noto Sans Arabic", "Noto Nastaliq Urdu",
+    "Arial Unicode MS", Arial, sans-serif;
+}
+
+/* Flip flex row gaps for RTL */
+html.rtl .space-x-2  > * + * { --tw-space-x-reverse: 1; }
+html.rtl .space-x-4  > * + * { --tw-space-x-reverse: 1; }
+
+/* Sidebar left → right in RTL */
+html.rtl aside { direction: rtl; }
+
+/* Ensure dialogs / modals text-align start */
+html.rtl [role="dialog"],
+html.rtl .dialog-content { text-align: start; }
+
+/* Input placeholders */
+html.rtl input::placeholder,
+html.rtl textarea::placeholder { text-align: start; }
+
+/* Table cell alignment in RTL */
+html.rtl th,
+html.rtl td { text-align: start; }
+
+/* Lucide icons — prevent mirroring (most look fine either way) */
+html.rtl svg { transform-origin: center; }

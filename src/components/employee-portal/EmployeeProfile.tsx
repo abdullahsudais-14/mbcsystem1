@@ -13,6 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/hooks/useLanguage";
 import { getInitials, formatDate, formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -35,6 +36,7 @@ interface EmployeeDetail {
 export function EmployeeProfile() {
   const supabase = useSupabase();
   const { profile, tenantId, user } = useAuth();
+  const { t } = useLanguage();
 
   const [employee, setEmployee]   = useState<EmployeeDetail | null>(null);
   const [loading,  setLoading]    = useState(true);
@@ -47,7 +49,6 @@ export function EmployeeProfile() {
 
   // Password change
   const [showPwForm,   setShowPwForm]   = useState(false);
-  const [currentPw,    setCurrentPw]    = useState("");
   const [newPw,        setNewPw]        = useState("");
   const [confirmPw,    setConfirmPw]    = useState("");
   const [showPws,      setShowPws]      = useState(false);
@@ -80,21 +81,21 @@ export function EmployeeProfile() {
       .update({ phone, address })
       .eq("id", employee.id);
     setSaving(false);
-    if (error) { toast.error("Failed to save changes"); return; }
+    if (error) { toast.error(t("errors.saveFailed")); return; }
     setEmployee((e) => e ? { ...e, phone, address } : e);
     setEditing(false);
-    toast.success("Profile updated");
+    toast.success(t("employee.profileUpdated"));
   };
 
   const handleChangePassword = async () => {
-    if (!newPw || newPw.length < 6) { toast.error("Password must be at least 6 characters"); return; }
-    if (newPw !== confirmPw) { toast.error("Passwords do not match"); return; }
+    if (!newPw || newPw.length < 6) { toast.error(t("employee.pwMinSix")); return; }
+    if (newPw !== confirmPw) { toast.error(t("employee.pwDontMatch")); return; }
     setPwLoading(true);
     const { error } = await supabase.auth.updateUser({ password: newPw });
     setPwLoading(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Password changed successfully");
-    setCurrentPw(""); setNewPw(""); setConfirmPw("");
+    toast.success(t("employee.pwChanged"));
+    setNewPw(""); setConfirmPw("");
     setShowPwForm(false);
   };
 
@@ -148,14 +149,14 @@ export function EmployeeProfile() {
       {/* ── Employment details ────────────────────────────────── */}
       <Card className="border-slate-100">
         <div className="px-4 py-3 border-b border-slate-100">
-          <p className="text-sm font-semibold text-slate-800">Employment Details</p>
+          <p className="text-sm font-semibold text-slate-800">{t("employee.employmentDetails")}</p>
         </div>
         <CardContent className="p-4">
-          <InfoRow icon={Briefcase}  label="Employment Type" value={employee?.employment_type?.replace("_", " ")} />
-          <InfoRow icon={Calendar}   label="Joining Date"    value={employee?.joining_date ? formatDate(employee.joining_date) : null} />
-          <InfoRow icon={CreditCard} label="Basic Salary"    value={employee?.basic_salary ? formatCurrency(employee.basic_salary) : null} />
+          <InfoRow icon={Briefcase}  label={t("employee.employmentType")} value={employee?.employment_type?.replace("_", " ")} />
+          <InfoRow icon={Calendar}   label={t("employee.joiningDate")}    value={employee?.joining_date ? formatDate(employee.joining_date) : null} />
+          <InfoRow icon={CreditCard} label={t("payroll.basicSalary")}     value={employee?.basic_salary ? formatCurrency(employee.basic_salary) : null} />
           {employee?.bank_name && (
-            <InfoRow icon={CreditCard} label="Bank"          value={`${employee.bank_name} — ${employee.bank_account || ""}`} />
+            <InfoRow icon={CreditCard} label={t("employee.bank")}         value={`${employee.bank_name} — ${employee.bank_account || ""}`} />
           )}
         </CardContent>
       </Card>
@@ -163,10 +164,10 @@ export function EmployeeProfile() {
       {/* ── Personal / contact (editable) ────────────────────── */}
       <Card className="border-slate-100">
         <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-          <p className="text-sm font-semibold text-slate-800">Personal Info</p>
+          <p className="text-sm font-semibold text-slate-800">{t("employee.personalInfo")}</p>
           {!editing ? (
             <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs text-orange-500 hover:text-orange-600" onClick={() => setEditing(true)}>
-              <Edit3 className="h-3.5 w-3.5" /> Edit
+              <Edit3 className="h-3.5 w-3.5" /> {t("common.edit")}
             </Button>
           ) : (
             <div className="flex gap-1.5">
@@ -174,43 +175,43 @@ export function EmployeeProfile() {
                 <X className="h-3.5 w-3.5" />
               </Button>
               <Button size="sm" className="h-7 gap-1.5 text-xs bg-orange-500 hover:bg-orange-600" loading={saving} onClick={handleSave}>
-                <Save className="h-3.5 w-3.5" /> Save
+                <Save className="h-3.5 w-3.5" /> {t("common.save")}
               </Button>
             </div>
           )}
         </div>
         <CardContent className="p-4 space-y-0">
           {/* CNIC (readonly) */}
-          <InfoRow icon={CreditCard} label="CNIC" value={employee?.cnic} />
+          <InfoRow icon={CreditCard} label={t("employees.cnic")} value={employee?.cnic} />
 
           {/* Phone (editable) */}
           {editing ? (
             <div className="py-3 border-b border-slate-50">
-              <Label className="text-[10px] text-slate-400 font-medium uppercase tracking-wide">Phone</Label>
+              <Label className="text-[10px] text-slate-400 font-medium uppercase tracking-wide">{t("common.phone")}</Label>
               <Input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="Phone number"
+                placeholder={t("common.phone")}
                 className="mt-1.5 border-slate-200 text-sm h-9"
               />
             </div>
           ) : (
-            <InfoRow icon={Phone} label="Phone" value={employee?.phone} />
+            <InfoRow icon={Phone} label={t("common.phone")} value={employee?.phone} />
           )}
 
           {/* Address (editable) */}
           {editing ? (
             <div className="py-3">
-              <Label className="text-[10px] text-slate-400 font-medium uppercase tracking-wide">Address</Label>
+              <Label className="text-[10px] text-slate-400 font-medium uppercase tracking-wide">{t("common.address")}</Label>
               <Input
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Home address"
+                placeholder={t("common.address")}
                 className="mt-1.5 border-slate-200 text-sm h-9"
               />
             </div>
           ) : (
-            <InfoRow icon={MapPin} label="Address" value={employee?.address} />
+            <InfoRow icon={MapPin} label={t("common.address")} value={employee?.address} />
           )}
         </CardContent>
       </Card>
@@ -225,21 +226,21 @@ export function EmployeeProfile() {
         >
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-slate-400" />
-            <p className="text-sm font-semibold text-slate-800">Change Password</p>
+            <p className="text-sm font-semibold text-slate-800">{t("employee.changePassword")}</p>
           </div>
-          <Badge variant="outline" className="text-xs border-slate-200">Security</Badge>
+          <Badge variant="outline" className="text-xs border-slate-200">{t("employee.security")}</Badge>
         </button>
 
         {showPwForm && (
           <CardContent className="p-4 pt-0 space-y-3 border-t border-slate-100">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">New Password</Label>
+              <Label className="text-xs text-slate-500">{t("settings.newPassword")}</Label>
               <div className="relative">
                 <Input
                   type={showPws ? "text" : "password"}
                   value={newPw}
                   onChange={(e) => setNewPw(e.target.value)}
-                  placeholder="Min 6 characters"
+                  placeholder={t("employees.minSixChars")}
                   className="border-slate-200 text-sm h-9 pr-9"
                 />
                 <button
@@ -252,12 +253,12 @@ export function EmployeeProfile() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Confirm Password</Label>
+              <Label className="text-xs text-slate-500">{t("auth.confirmPassword")}</Label>
               <Input
                 type={showPws ? "text" : "password"}
                 value={confirmPw}
                 onChange={(e) => setConfirmPw(e.target.value)}
-                placeholder="Re-enter password"
+                placeholder={t("employee.reenterPassword")}
                 className="border-slate-200 text-sm h-9"
               />
             </div>
@@ -265,7 +266,7 @@ export function EmployeeProfile() {
             {newPw && confirmPw && (
               <p className={`text-xs flex items-center gap-1 ${newPw === confirmPw ? "text-emerald-600" : "text-red-500"}`}>
                 <CheckCircle2 className="h-3 w-3" />
-                {newPw === confirmPw ? "Passwords match" : "Passwords don't match"}
+                {newPw === confirmPw ? t("employee.passwordsMatch") : t("auth.passwordsDontMatch")}
               </p>
             )}
 
@@ -274,7 +275,7 @@ export function EmployeeProfile() {
               loading={pwLoading}
               onClick={handleChangePassword}
             >
-              <Lock className="h-4 w-4" /> Update Password
+              <Lock className="h-4 w-4" /> {t("employee.updatePassword")}
             </Button>
           </CardContent>
         )}
@@ -283,8 +284,8 @@ export function EmployeeProfile() {
       {/* Account info */}
       <Card className="border-slate-100">
         <CardContent className="p-4">
-          <InfoRow icon={Mail} label="Email / Login" value={user?.email} />
-          <InfoRow icon={User} label="Role" value={profile?.role?.replace("_", " ")} />
+          <InfoRow icon={Mail} label={t("employee.emailLogin")} value={user?.email} />
+          <InfoRow icon={User} label={t("employees.type")}      value={profile?.role?.replace("_", " ")} />
         </CardContent>
       </Card>
     </div>

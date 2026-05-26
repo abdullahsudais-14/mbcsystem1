@@ -4,7 +4,8 @@ import { useEffect, useState, useCallback } from "react";
 import {
   MapPin, Clock, CheckCircle2, XCircle, Timer,
   Wifi, WifiOff, Activity, Users, RefreshCw, Navigation,
-  CalendarDays, ChevronDown, ChevronUp,
+  CalendarDays, ChevronDown, ChevronUp, Circle,
+  Footprints, Zap,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,8 +13,10 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { cn } from "@/lib/utils";
 import { getInitials } from "@/lib/utils";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface EmployeeStatus {
   id: string;
@@ -21,6 +24,7 @@ interface EmployeeStatus {
   employee_code: string;
   designation: string | null;
   site_name: string | null;
+  profile_id: string | null;
   attendance: {
     status: string | null;
     clock_in: string | null;
@@ -37,6 +41,9 @@ interface EmployeeStatus {
   } | null;
 }
 
+// Map of profile_id → last seen timestamp (from Realtime presence)
+type PresenceMap = Record<string, number>;
+
 const ATT_CONFIG: Record<string, { label: string; color: string; bg: string; icon: React.ReactNode }> = {
   present:  { label: "Present",  color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200", icon: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> },
   absent:   { label: "Absent",   color: "text-red-700",     bg: "bg-red-50 border-red-200",         icon: <XCircle className="h-3.5 w-3.5 text-red-500" /> },
@@ -45,16 +52,33 @@ const ATT_CONFIG: Record<string, { label: string; color: string; bg: string; ico
   leave:    { label: "On Leave", color: "text-blue-700",    bg: "bg-blue-50 border-blue-200",       icon: <CalendarDays className="h-3.5 w-3.5 text-blue-400" /> },
 };
 
-function minutesAgo(isoString: string): string {
+function minutesAgo(isoString: string, t: (key: string, params?: Record<string, string | number>) => string): string {
   const diff = Math.floor((Date.now() - new Date(isoString).getTime()) / 60_000);
-  if (diff < 1)  return "just now";
-  if (diff < 60) return `${diff}m ago`;
+  if (diff < 1)  return t("monitor.justNow");
+  if (diff < 60) return t("monitor.minutesAgo", { n: diff });
   const h = Math.floor(diff / 60);
-  return `${h}h ${diff % 60}m ago`;
+  return t("monitor.hoursAgo", { h, m: diff % 60 });
 }
 
-function EmployeeCard({ emp }: { emp: EmployeeStatus }) {
+function OnlineDot({ isOnline, lastSeen }: { isOnline: boolean; lastSeen?: number }) {
+  const { t } = useLanguage();
+  return (
+    <div className="flex items-center gap-1.5 flex-shrink-0">
+      <div className={cn(
+        "h-2.5 w-2.5 rounded-full flex-shrink-0 transition-all",
+        isOnline ? "bg-emerald-400 animate-pulse shadow-sm shadow-emerald-200" : "bg-slate-300"
+      )} />
+      <span className={cn("text-[10px] font-medium", isOnline ? "text-emerald-600" : "text-slate-400")}>
+        {isOnline ? t("monitor.online") : lastSeen ? `${minutesAgo(new Date(lastSeen).toISOString(), t)}` : t("monitor.offline")}
+      </span>
+    </div>
+  );
+}
+
+function EmployeeCard({ emp, presenceMap }: { emp: EmployeeStatus; presenceMap: PresenceMap }) {
   const [expanded, setExpanded] = useState(false);
+  const { fmtTime } = useTenantSettings();
+  const { t } = useLanguage();
   const att = emp.attendance;
   const loc = emp.last_location;
   const attCfg = att?.status ? ATT_CONFIG[att.status] : null;
@@ -67,6 +91,10 @@ function EmployeeCard({ emp }: { emp: EmployeeStatus }) {
     ? (Date.now() - new Date(loc.recorded_at).getTime()) < 5 * 60_000
     : false;
 
+  // Online status via presence — within last 5 minutes
+  const lastSeen = emp.profile_id ? presenceMap[emp.profile_id] : undefined;
+  const isOnline = lastSeen != null && Date.now() - lastSeen < 5 * 60_000;
+
   return (
     <div className="border border-slate-100 rounded-xl overflow-hidden bg-white hover:shadow-sm transition-all">
       {/* Main row */}
@@ -74,11 +102,18 @@ function EmployeeCard({ emp }: { emp: EmployeeStatus }) {
         className="flex items-center gap-3 px-4 py-3 cursor-pointer"
         onClick={() => setExpanded((e) => !e)}
       >
-        <Avatar className="h-9 w-9 flex-shrink-0">
-          <AvatarFallback className="bg-orange-100 text-orange-700 text-xs font-bold">
-            {getInitials(emp.full_name)}
-          </AvatarFallback>
-        </Avatar>
+        {/* Avatar with online ring */}
+        <div className="relative flex-shrink-0">
+          <Avatar className="h-9 w-9">
+            <AvatarFallback className="bg-orange-100 text-orange-700 text-xs font-bold">
+              {getInitials(emp.full_name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className={cn(
+            "absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white",
+            isOnline ? "bg-emerald-400" : "bg-slate-300"
+          )} />
+        </div>
 
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-slate-800 truncate">{emp.full_name}</p>
@@ -89,21 +124,29 @@ function EmployeeCard({ emp }: { emp: EmployeeStatus }) {
           </p>
         </div>
 
-        {/* Status badge */}
+        {/* Right side badges */}
         <div className="flex items-center gap-2 flex-shrink-0">
+          <OnlineDot isOnline={isOnline} lastSeen={lastSeen} />
           {attCfg ? (
             <Badge className={cn("text-[10px] gap-1 border font-medium", attCfg.bg, attCfg.color)}>
               {attCfg.icon}
-              {attCfg.label}
+              {att?.status === "present" ? t("attendance.present")
+                : att?.status === "absent" ? t("attendance.absent")
+                : att?.status === "late" ? t("attendance.late")
+                : att?.status === "half_day" ? t("attendance.halfDay")
+                : att?.status === "leave" ? t("attendance.onLeave")
+                : attCfg.label}
             </Badge>
           ) : (
             <Badge className="text-[10px] bg-slate-50 text-slate-500 border border-slate-200">
-              No record
+              {t("monitor.noRecord")}
             </Badge>
           )}
-          {/* Location freshness dot */}
-          <div className={cn("h-2 w-2 rounded-full flex-shrink-0", locFresh ? "bg-emerald-400" : "bg-slate-200")}
-               title={locFresh ? "Location updated recently" : "Location stale or unavailable"} />
+          {/* GPS freshness dot */}
+          <div
+            className={cn("h-2 w-2 rounded-full flex-shrink-0", locFresh ? "bg-blue-400" : "bg-slate-200")}
+            title={locFresh ? "Location updated recently" : "Location stale or unavailable"}
+          />
           {expanded ? <ChevronUp className="h-3.5 w-3.5 text-slate-400" /> : <ChevronDown className="h-3.5 w-3.5 text-slate-400" />}
         </div>
       </div>
@@ -112,25 +155,41 @@ function EmployeeCard({ emp }: { emp: EmployeeStatus }) {
       {expanded && (
         <div className="border-t border-slate-100 px-4 py-3 bg-slate-50 space-y-3">
 
+          {/* Online status card */}
+          <div className={cn(
+            "flex items-center gap-2.5 p-2.5 rounded-lg border text-xs",
+            isOnline
+              ? "bg-emerald-50 border-emerald-100 text-emerald-700"
+              : "bg-white border-slate-100 text-slate-500"
+          )}>
+            <Activity className={cn("h-4 w-4 flex-shrink-0", isOnline ? "text-emerald-500" : "text-slate-400")} />
+            <div>
+              {isOnline
+                ? <><span className="font-semibold">{t("monitor.appOpen")}</span> — {t("monitor.employeeActive")}</>
+                : lastSeen
+                  ? <>{t("monitor.lastSeenTime", { time: minutesAgo(new Date(lastSeen).toISOString(), t) })}</>
+                  : <>{t("monitor.noPortalActivity")}</>
+              }
+            </div>
+          </div>
+
           {/* Attendance detail */}
           {att?.clock_in && (
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div className="bg-white rounded-lg p-2 border border-slate-100">
-                <p className="text-slate-400 text-[10px]">Clock In</p>
+                <p className="text-slate-400 text-[10px]">{t("monitor.clockIn")}</p>
                 <p className="font-semibold text-slate-800">
-                  {new Date(att.clock_in).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+                  {fmtTime(att.clock_in)}
                 </p>
               </div>
               <div className="bg-white rounded-lg p-2 border border-slate-100">
-                <p className="text-slate-400 text-[10px]">Clock Out</p>
+                <p className="text-slate-400 text-[10px]">{t("monitor.clockOut")}</p>
                 <p className="font-semibold text-slate-800">
-                  {att.clock_out
-                    ? new Date(att.clock_out).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })
-                    : "—"}
+                  {att.clock_out ? fmtTime(att.clock_out) : "—"}
                 </p>
               </div>
               <div className="bg-white rounded-lg p-2 border border-slate-100">
-                <p className="text-slate-400 text-[10px]">Duration</p>
+                <p className="text-slate-400 text-[10px]">{t("monitor.duration")}</p>
                 <p className="font-semibold text-slate-800">
                   {att.working_hours != null
                     ? `${att.working_hours.toFixed(1)}h`
@@ -142,7 +201,7 @@ function EmployeeCard({ emp }: { emp: EmployeeStatus }) {
             </div>
           )}
 
-          {/* Last known location */}
+          {/* Last known GPS */}
           <div className={cn(
             "flex items-center gap-2.5 p-2.5 rounded-lg border text-xs",
             loc ? "bg-white border-slate-100" : "bg-slate-100 border-slate-200"
@@ -155,11 +214,11 @@ function EmployeeCard({ emp }: { emp: EmployeeStatus }) {
                   <span className="text-slate-400 ml-1">±{loc.accuracy}m</span>
                 </p>
                 <p className={cn("text-[10px] mt-0.5", locFresh ? "text-emerald-600" : "text-slate-400")}>
-                  {locFresh ? "• " : ""}{minutesAgo(loc.recorded_at)}
+                  {locFresh ? "• " : ""}{minutesAgo(loc.recorded_at, t)}
                 </p>
               </div>
             ) : (
-              <p className="text-slate-400">No location data</p>
+              <p className="text-slate-400">{t("monitor.noGpsData")}</p>
             )}
           </div>
 
@@ -167,7 +226,7 @@ function EmployeeCard({ emp }: { emp: EmployeeStatus }) {
           {att?.clock_in_lat && (
             <div className="flex items-center gap-2 text-[10px] text-slate-500">
               <MapPin className="h-3 w-3 text-slate-400" />
-              Clock-in GPS: {att.clock_in_lat.toFixed(4)}, {att.clock_in_lng?.toFixed(4)}
+              {t("monitor.clockInGps")} {att.clock_in_lat.toFixed(4)}, {att.clock_in_lng?.toFixed(4)}
             </div>
           )}
         </div>
@@ -179,11 +238,15 @@ function EmployeeCard({ emp }: { emp: EmployeeStatus }) {
 export function EmployeeMonitor() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
+  const { fmtTime } = useTenantSettings();
+  const { t } = useLanguage();
   const [employees, setEmployees] = useState<EmployeeStatus[]>([]);
   const [loading, setLoading]     = useState(true);
-  const [filter, setFilter]       = useState<"all" | "present" | "absent" | "no_record">("all");
+  const [filter, setFilter]       = useState<"all" | "present" | "absent" | "online" | "no_record">("all");
   const [now, setNow]             = useState(new Date());
+  const [presenceMap, setPresenceMap] = useState<PresenceMap>({});
 
+  // Tick every minute so relative timestamps stay fresh
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
@@ -195,20 +258,15 @@ export function EmployeeMonitor() {
 
     const todayStr = new Date().toISOString().split("T")[0];
 
-    // Fetch employees with today's attendance
     const { data: empData } = await supabase
       .from("employees")
-      .select(`
-        id, full_name, employee_code, designation,
-        sites ( name )
-      `)
+      .select("id, full_name, employee_code, designation, profile_id, sites ( name )")
       .eq("tenant_id", tenantId)
       .eq("status", "active")
       .order("full_name");
 
     if (!empData) { setLoading(false); return; }
 
-    // Fetch today's attendance for all employees in one query
     const empIds = empData.map((e) => e.id);
 
     const [attData, locData] = await Promise.all([
@@ -228,7 +286,6 @@ export function EmployeeMonitor() {
 
     const attMap = new Map((attData.data || []).map((a) => [a.employee_id, a]));
 
-    // Most recent location per employee (data is already ordered DESC so first entry wins)
     type LocRow = { employee_id: string; lat: number; lng: number; accuracy: number | null; recorded_at: string };
     const locMap = new Map<string, LocRow>();
     for (const loc of ((locData.data || []) as LocRow[])) {
@@ -236,28 +293,18 @@ export function EmployeeMonitor() {
     }
 
     const result: EmployeeStatus[] = empData.map((e) => {
-      const att = attMap.get(e.id) ?? null;
-      const loc = locMap.get(e.id) ?? null;
+      const att  = attMap.get(e.id) ?? null;
+      const loc  = locMap.get(e.id) ?? null;
       const site = (e.sites as { name: string } | null);
       return {
-        id: e.id,
-        full_name: e.full_name,
+        id:           e.id,
+        full_name:    e.full_name,
         employee_code: e.employee_code,
-        designation: e.designation ?? null,
-        site_name: site?.name ?? null,
-        attendance: att
-          ? {
-              status: att.status,
-              clock_in: att.clock_in,
-              clock_out: att.clock_out,
-              working_hours: att.working_hours,
-              clock_in_lat: att.clock_in_lat,
-              clock_in_lng: att.clock_in_lng,
-            }
-          : null,
-        last_location: loc
-          ? { lat: loc.lat, lng: loc.lng, accuracy: loc.accuracy ?? 0, recorded_at: loc.recorded_at }
-          : null,
+        designation:  e.designation ?? null,
+        site_name:    site?.name ?? null,
+        profile_id:   (e as unknown as { profile_id: string | null }).profile_id ?? null,
+        attendance:   att ? { status: att.status, clock_in: att.clock_in, clock_out: att.clock_out, working_hours: att.working_hours, clock_in_lat: att.clock_in_lat, clock_in_lng: att.clock_in_lng } : null,
+        last_location: loc ? { lat: loc.lat, lng: loc.lng, accuracy: loc.accuracy ?? 0, recorded_at: loc.recorded_at } : null,
       };
     });
 
@@ -265,17 +312,57 @@ export function EmployeeMonitor() {
     setLoading(false);
   }, [supabase, tenantId]);
 
+  // Supabase Realtime presence — track which profiles are online
+  useEffect(() => {
+    if (!tenantId) return;
+
+    const channel = supabase.channel(`presence:tenant:${tenantId}`, {
+      config: { presence: { key: "employee_presence" } },
+    });
+
+    channel
+      .on("presence", { event: "sync" }, () => {
+        const state = channel.presenceState<{ profileId: string; ts: number }>();
+        const map: PresenceMap = {};
+        Object.values(state).flat().forEach((p) => {
+          // Keep the most recent ts per profileId
+          if (!map[p.profileId] || map[p.profileId] < p.ts) map[p.profileId] = p.ts;
+        });
+        setPresenceMap({ ...map });
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [supabase, tenantId]);
+
   useEffect(() => { fetchData(); }, [fetchData]);
 
+  // Auto refresh every 60 seconds
+  useEffect(() => {
+    const t = setInterval(fetchData, 60_000);
+    return () => clearInterval(t);
+  }, [fetchData]);
+
+  const onlineCount = employees.filter((e) => {
+    if (!e.profile_id) return false;
+    const ls = presenceMap[e.profile_id];
+    return ls != null && Date.now() - ls < 5 * 60_000;
+  }).length;
+
   const filtered = employees.filter((e) => {
-    if (filter === "present")   return e.attendance?.status === "present" || e.attendance?.status === "late";
+    if (filter === "present")   return ["present", "late"].includes(e.attendance?.status ?? "");
     if (filter === "absent")    return e.attendance?.status === "absent";
     if (filter === "no_record") return !e.attendance;
+    if (filter === "online") {
+      if (!e.profile_id) return false;
+      const ls = presenceMap[e.profile_id];
+      return ls != null && Date.now() - ls < 5 * 60_000;
+    }
     return true;
   });
 
   const counts = {
-    present:   employees.filter((e) => e.attendance?.status === "present" || e.attendance?.status === "late").length,
+    present:   employees.filter((e) => ["present", "late"].includes(e.attendance?.status ?? "")).length,
     absent:    employees.filter((e) => e.attendance?.status === "absent").length,
     no_record: employees.filter((e) => !e.attendance).length,
   };
@@ -288,12 +375,13 @@ export function EmployeeMonitor() {
   return (
     <div className="space-y-5">
       {/* Summary tiles */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          { label: "Total Active",    value: employees.length, icon: Users,        color: "text-slate-600",   bg: "bg-slate-50"   },
-          { label: "Present Today",   value: counts.present,   icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
-          { label: "Absent Today",    value: counts.absent,    icon: XCircle,      color: "text-red-500",     bg: "bg-red-50"     },
-          { label: "Live Location",   value: locActive,        icon: Navigation,   color: "text-blue-500",    bg: "bg-blue-50"    },
+          { label: t("monitor.totalActive"),   value: employees.length,  icon: Users,        color: "text-slate-600",   bg: "bg-slate-50"   },
+          { label: t("monitor.presentToday"),  value: counts.present,    icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
+          { label: t("monitor.absentToday"),   value: counts.absent,     icon: XCircle,      color: "text-red-500",     bg: "bg-red-50"     },
+          { label: t("monitor.onlineNow"),     value: onlineCount,       icon: Zap,          color: "text-orange-500",  bg: "bg-orange-50"  },
+          { label: t("monitor.liveLocation"),  value: locActive,         icon: Navigation,   color: "text-blue-500",    bg: "bg-blue-50"    },
         ].map(({ label, value, icon: Icon, color, bg }) => (
           <Card key={label} className="border-slate-100">
             <CardContent className="p-4">
@@ -310,35 +398,48 @@ export function EmployeeMonitor() {
       {/* Filter + refresh */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex gap-2 flex-wrap">
-          {(["all", "present", "absent", "no_record"] as const).map((f) => (
+          {(["all", "online", "present", "absent", "no_record"] as const).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
               className={cn(
                 "text-xs font-semibold px-3 py-1.5 rounded-full border transition-all",
                 filter === f
-                  ? "bg-orange-500 text-white border-orange-500"
+                  ? f === "online"
+                    ? "bg-orange-500 text-white border-orange-500"
+                    : "bg-orange-500 text-white border-orange-500"
                   : "bg-white text-slate-500 border-slate-200 hover:border-slate-400"
               )}
             >
-              {f === "all"       ? `All (${employees.length})`       : ""}
-              {f === "present"   ? `Present (${counts.present})`     : ""}
-              {f === "absent"    ? `Absent (${counts.absent})`       : ""}
-              {f === "no_record" ? `No Record (${counts.no_record})` : ""}
+              {f === "all"       && `${t("common.all")} (${employees.length})`}
+              {f === "online"    && `🟢 ${t("monitor.online")} (${onlineCount})`}
+              {f === "present"   && `${t("attendance.present")} (${counts.present})`}
+              {f === "absent"    && `${t("attendance.absent")} (${counts.absent})`}
+              {f === "no_record" && `${t("monitor.noRecord")} (${counts.no_record})`}
             </button>
           ))}
         </div>
 
         <Button variant="outline" size="sm" onClick={fetchData} disabled={loading} className="gap-2">
           <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
-          Refresh
+          {t("common.refresh")}
         </Button>
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-4 text-[11px] text-slate-400">
-        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-400 inline-block" /> Location active (&lt;5 min)</span>
-        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-slate-200 inline-block" /> No recent location</span>
+      <div className="flex items-center gap-5 text-[11px] text-slate-400 flex-wrap">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse inline-block shadow-sm shadow-emerald-200" />
+          {t("monitor.legendOnline")}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-blue-400 inline-block" />
+          {t("monitor.legendGps")}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-slate-300 inline-block" />
+          {t("monitor.legendOffline")}
+        </span>
       </div>
 
       {/* Employee list */}
@@ -351,18 +452,18 @@ export function EmployeeMonitor() {
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
           <Users className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-          <p className="text-sm font-medium text-slate-500">No employees match this filter</p>
+          <p className="text-sm font-medium text-slate-500">{t("monitor.noEmployeesMatch")}</p>
         </div>
       ) : (
         <div className="space-y-2">
           {filtered.map((emp) => (
-            <EmployeeCard key={emp.id} emp={emp} />
+            <EmployeeCard key={emp.id} emp={emp} presenceMap={presenceMap} />
           ))}
         </div>
       )}
 
       <p className="text-center text-[11px] text-slate-400">
-        Last updated: {now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })} · Auto-refreshes every 60 seconds
+        {t("monitor.lastUpdated", { time: fmtTime(now) })} · {t("monitor.autoRefreshNote")}
       </p>
     </div>
   );

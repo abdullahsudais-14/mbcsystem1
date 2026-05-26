@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { portalLoginSchema, type PortalLoginInput } from "@/lib/validations";
 import { useSupabase } from "@/hooks/useSupabase";
+import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -62,6 +63,7 @@ export function PortalLoginForm({ config }: Props) {
   const router       = useRouter();
   const searchParams = useSearchParams();
   const redirect     = searchParams.get("redirect");
+  const { t }        = useLanguage();
 
   const { register, handleSubmit, formState: { errors } } = useForm<PortalLoginInput>({
     resolver: zodResolver(portalLoginSchema),
@@ -86,7 +88,7 @@ export function PortalLoginForm({ config }: Props) {
           password: demo.password,
         });
         if (demoErr) {
-          setFormError("Sign in failed — check your email and password.");
+          setFormError(t("auth.signInFailed"));
           return;
         }
       }
@@ -97,7 +99,7 @@ export function PortalLoginForm({ config }: Props) {
         ? (await supabase.from("profiles").select("role").eq("id", session.user.id).single()).data?.role
         : undefined;
 
-      toast.success("Welcome!");
+      toast.success(t("auth.welcome"));
       router.push(resolveDestination(role, config.defaultDest, redirect));
 
     } finally {
@@ -115,7 +117,7 @@ export function PortalLoginForm({ config }: Props) {
           className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 mb-3 transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          All portals
+          {t("auth.allPortals")}
         </Link>
 
         <div className="flex items-center gap-3">
@@ -134,7 +136,7 @@ export function PortalLoginForm({ config }: Props) {
 
           {/* Email */}
           <div className="space-y-1.5">
-            <Label htmlFor="email">Email Address</Label>
+            <Label htmlFor="email">{t("auth.email")}</Label>
             <Input
               id="email"
               type="email"
@@ -151,7 +153,7 @@ export function PortalLoginForm({ config }: Props) {
 
           {/* Password */}
           <div className="space-y-1.5">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t("auth.password")}</Label>
             <Input
               id="password"
               type={showPw ? "text" : "password"}
@@ -181,7 +183,7 @@ export function PortalLoginForm({ config }: Props) {
 
           <div className="flex items-center justify-between">
             <Link href="/forgot-password" className={cn("text-xs hover:underline", config.accent.text)}>
-              Forgot password?
+              {t("auth.forgotPasswordQ")}
             </Link>
           </div>
 
@@ -191,13 +193,13 @@ export function PortalLoginForm({ config }: Props) {
             loading={submitting}
             disabled={submitting}
           >
-            Sign In
+            {t("auth.signIn")}
           </Button>
         </form>
 
         {/* Demo credentials hint */}
         <div className="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <p className="text-[11px] font-semibold text-slate-500 mb-1">Demo credentials</p>
+          <p className="text-[11px] font-semibold text-slate-500 mb-1">{t("auth.demoCredentials")}</p>
           <p className="text-[11px] text-slate-600 font-mono">{demo.email}</p>
           <p className="text-[11px] text-slate-600 font-mono">Password: {demo.password}</p>
         </div>

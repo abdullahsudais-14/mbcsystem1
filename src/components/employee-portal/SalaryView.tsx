@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/hooks/useLanguage";
 import { formatCurrency, getStatusColor } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -29,8 +30,6 @@ interface PayrollRecord {
   notes: string | null;
 }
 
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-
 const METHOD_ICON: Record<string, React.ReactNode> = {
   cash:          <Banknote className="h-4 w-4 text-emerald-500" />,
   bank:          <CreditCard className="h-4 w-4 text-blue-500" />,
@@ -41,6 +40,7 @@ const METHOD_ICON: Record<string, React.ReactNode> = {
 export function SalaryView() {
   const supabase = useSupabase();
   const { profile, tenantId } = useAuth();
+  const { t, locale } = useLanguage();
 
   const today = new Date();
   const [viewMonth, setViewMonth] = useState(today.getMonth() + 1);
@@ -49,6 +49,9 @@ export function SalaryView() {
   const [history,   setHistory]   = useState<PayrollRecord[]>([]);
   const [expanded,  setExpanded]  = useState(false);
   const [loading,   setLoading]   = useState(true);
+
+  // Locale-aware month name
+  const monthName = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(viewYear, viewMonth - 1, 1));
 
   const fetchData = useCallback(async () => {
     if (!profile?.employee_id || !tenantId) { setLoading(false); return; }
@@ -86,7 +89,7 @@ export function SalaryView() {
         <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl" onClick={prev}>
           <ChevronLeft className="h-5 w-5" />
         </Button>
-        <p className="text-base font-bold text-slate-800">{MONTHS[viewMonth - 1]} {viewYear}</p>
+        <p className="text-base font-bold text-slate-800">{monthName} {viewYear}</p>
         <Button
           variant="ghost"
           size="icon"
@@ -109,8 +112,8 @@ export function SalaryView() {
         <Card className="border-slate-100">
           <CardContent className="py-12 text-center">
             <DollarSign className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-            <p className="font-semibold text-slate-500">No payroll for this month</p>
-            <p className="text-xs text-slate-400 mt-1">Contact your admin if this seems incorrect</p>
+            <p className="font-semibold text-slate-500">{t("employee.noPayroll")}</p>
+            <p className="text-xs text-slate-400 mt-1">{t("employee.contactAdmin")}</p>
           </CardContent>
         </Card>
       ) : (
@@ -122,7 +125,7 @@ export function SalaryView() {
         )}>
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-sm opacity-80">Net Salary</p>
+              <p className="text-sm opacity-80">{t("dashboard.netSalary")}</p>
               <p className="text-4xl font-bold mt-1">{formatCurrency(current.net_salary)}</p>
             </div>
             <Badge className={cn(
@@ -135,15 +138,15 @@ export function SalaryView() {
 
           <div className="grid grid-cols-3 gap-3 text-center border-t border-white/20 pt-3">
             <div>
-              <p className="text-xs opacity-60">Days Present</p>
+              <p className="text-xs opacity-60">{t("employee.daysPresent")}</p>
               <p className="font-bold text-lg">{current.present_days}</p>
             </div>
             <div>
-              <p className="text-xs opacity-60">Absent</p>
+              <p className="text-xs opacity-60">{t("attendance.absent")}</p>
               <p className="font-bold text-lg">{current.absent_days}</p>
             </div>
             <div>
-              <p className="text-xs opacity-60">OT Hours</p>
+              <p className="text-xs opacity-60">{t("employee.otHours")}</p>
               <p className="font-bold text-lg">{current.overtime_hours}</p>
             </div>
           </div>
@@ -151,7 +154,7 @@ export function SalaryView() {
           {current.payment_date && (
             <div className="flex items-center gap-1.5 mt-3 pt-3 border-t border-white/20 text-xs opacity-70">
               <Calendar className="h-3 w-3" />
-              Paid on {new Date(current.payment_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+              {t("employee.paidOn", { date: new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", year: "numeric" }).format(new Date(current.payment_date)) })}
             </div>
           )}
         </div>
@@ -164,20 +167,20 @@ export function SalaryView() {
             onClick={() => setExpanded((e) => !e)}
             className="w-full flex items-center justify-between px-4 py-3 border-b border-slate-100"
           >
-            <p className="text-sm font-semibold text-slate-800">Salary Breakdown</p>
+            <p className="text-sm font-semibold text-slate-800">{t("employee.salaryBreakdown")}</p>
             {expanded ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
           </button>
 
           {expanded && (
             <CardContent className="p-4 space-y-2 text-sm">
               {/* Earnings */}
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-1">Earnings</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-1">{t("employee.earnings")}</p>
               {[
-                { label: "Basic Salary",    value: current.basic_salary,    type: "+" },
-                { label: "Per-day Rate",    value: perDay.toFixed(2),        type: "=" },
-                { label: "Earned (days)",   value: perDay * current.present_days, type: "+" },
-                { label: "Overtime Pay",    value: current.overtime_amount,  type: "+" },
-                { label: "Allowances",      value: current.total_allowances, type: "+" },
+                { label: t("payroll.basicSalary"),      value: current.basic_salary,               type: "+" },
+                { label: t("employee.perDayRate"),       value: perDay.toFixed(2),                  type: "=" },
+                { label: t("employee.earnedDays"),       value: perDay * current.present_days,      type: "+" },
+                { label: t("employee.overtimePay"),      value: current.overtime_amount,            type: "+" },
+                { label: t("payroll.allowances"),        value: current.total_allowances,           type: "+" },
               ].map(({ label, value, type }) => (
                 <div key={label} className="flex items-center justify-between py-1.5 border-b border-slate-50">
                   <span className="text-slate-500">{label}</span>
@@ -188,11 +191,11 @@ export function SalaryView() {
               ))}
 
               {/* Deductions */}
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-3">Deductions</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mt-3">{t("payroll.deductions")}</p>
               {[
-                { label: "Absent Deductions", value: perDay * current.absent_days },
-                { label: "Other Deductions",  value: current.total_deductions },
-                { label: "Advance Deduction", value: current.advance_deduction },
+                { label: t("employee.absentDeductions"), value: perDay * current.absent_days },
+                { label: t("employee.otherDeductions"),  value: current.total_deductions },
+                { label: t("employee.advanceDeduction"), value: current.advance_deduction },
               ].map(({ label, value }) => (
                 <div key={label} className="flex items-center justify-between py-1.5 border-b border-slate-50">
                   <span className="text-slate-500">{label}</span>
@@ -202,7 +205,7 @@ export function SalaryView() {
 
               {/* Net */}
               <div className="flex items-center justify-between py-2 mt-2 border-t-2 border-slate-200">
-                <span className="font-bold text-slate-800">Net Salary</span>
+                <span className="font-bold text-slate-800">{t("dashboard.netSalary")}</span>
                 <span className="font-bold text-emerald-700 text-lg">{formatCurrency(current.net_salary)}</span>
               </div>
 
@@ -226,39 +229,42 @@ export function SalaryView() {
 
       {/* ── Payroll history (right column on desktop) ────────── */}
       <div>
-        <p className="text-sm font-semibold text-slate-800 mb-3">Payroll History</p>
+        <p className="text-sm font-semibold text-slate-800 mb-3">{t("employee.payrollHistory")}</p>
         {history.length === 0 ? (
-          <p className="text-sm text-slate-400 text-center py-6">No history yet</p>
+          <p className="text-sm text-slate-400 text-center py-6">{t("employee.noHistory")}</p>
         ) : (
           <div className="space-y-2">
-            {history.map((h) => (
-              <button
-                key={h.id}
-                onClick={() => { setViewMonth(h.month); setViewYear(h.year); }}
-                className={cn(
-                  "w-full text-left rounded-xl border border-slate-100 bg-white p-3 flex items-center gap-3 hover:shadow-sm transition-all",
-                  viewMonth === h.month && viewYear === h.year ? "ring-2 ring-orange-400" : ""
-                )}
-              >
-                <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center flex-shrink-0">
-                  {METHOD_ICON[h.payment_method] || <DollarSign className="h-4 w-4 text-slate-400" />}
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-slate-800">{MONTHS[h.month - 1]} {h.year}</p>
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${getStatusColor(h.status)}`}>
-                    {h.status}
-                  </span>
-                </div>
-                <div className="text-right">
-                  <p className="font-bold text-sm text-emerald-700">{formatCurrency(h.net_salary)}</p>
-                  {h.payment_date && (
-                    <p className="text-[10px] text-slate-400 mt-0.5">
-                      {new Date(h.payment_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                    </p>
+            {history.map((h) => {
+              const histMonthName = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(h.year, h.month - 1, 1));
+              return (
+                <button
+                  key={h.id}
+                  onClick={() => { setViewMonth(h.month); setViewYear(h.year); }}
+                  className={cn(
+                    "w-full text-left rounded-xl border border-slate-100 bg-white p-3 flex items-center gap-3 hover:shadow-sm transition-all",
+                    viewMonth === h.month && viewYear === h.year ? "ring-2 ring-orange-400" : ""
                   )}
-                </div>
-              </button>
-            ))}
+                >
+                  <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center flex-shrink-0">
+                    {METHOD_ICON[h.payment_method] || <DollarSign className="h-4 w-4 text-slate-400" />}
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-slate-800">{histMonthName} {h.year}</p>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${getStatusColor(h.status)}`}>
+                      {h.status}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-sm text-emerald-700">{formatCurrency(h.net_salary)}</p>
+                    {h.payment_date && (
+                      <p className="text-[10px] text-slate-400 mt-0.5">
+                        {new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(new Date(h.payment_date))}
+                      </p>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

@@ -12,10 +12,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { PlanGate } from "@/components/plan/PlanGate";
 import { toast } from "sonner";
 import type { Warehouse } from "@/types";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function WarehousesPage() {
   const supabase = useSupabase();
   const { tenantId, isAdmin } = useAuth();
+  const { t } = useLanguage();
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -33,8 +35,8 @@ export default function WarehousesPage() {
   const handleAdd = async () => {
     if (!tenantId || !form.name.trim()) return;
     const { error } = await supabase.from("warehouses").insert({ ...form, tenant_id: tenantId, is_active: true });
-    if (error) toast.error("Failed: " + error.message);
-    else { toast.success("Warehouse added"); setShowForm(false); setForm({ name: "", location: "" }); fetchWarehouses(); }
+    if (error) toast.error(t("errors.saveFailed") + ": " + error.message);
+    else { toast.success(t("warehouses.add")); setShowForm(false); setForm({ name: "", location: "" }); fetchWarehouses(); }
   };
 
   return (
@@ -42,13 +44,13 @@ export default function WarehousesPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Warehouses</h1>
-          <p className="text-sm text-slate-500">Manage storage locations</p>
+          <h1 className="text-xl font-bold text-slate-900">{t("warehouses.title")}</h1>
+          <p className="text-sm text-slate-500">{t("warehouses.manageDesc")}</p>
         </div>
         {isAdmin() && (
           <Button onClick={() => setShowForm(true)} className="gap-2">
             <Plus className="h-4 w-4" />
-            Add Warehouse
+            {t("warehouses.add")}
           </Button>
         )}
       </div>
@@ -63,7 +65,7 @@ export default function WarehousesPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm">{wh.name}</h3>
-                  <p className="text-xs text-slate-400">{wh.location || "No location"}</p>
+                  <p className="text-xs text-slate-400">{wh.location || t("warehouses.noLocation")}</p>
                 </div>
               </div>
             </CardContent>
@@ -72,7 +74,7 @@ export default function WarehousesPage() {
         {!loading && warehouses.length === 0 && (
           <div className="col-span-3 text-center py-12">
             <WarehouseIcon className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-            <p className="text-slate-500">No warehouses added yet</p>
+            <p className="text-slate-500">{t("warehouses.empty")}</p>
           </div>
         )}
       </div>
@@ -80,20 +82,20 @@ export default function WarehousesPage() {
       {showForm && (
         <Dialog open onOpenChange={() => setShowForm(false)}>
           <DialogContent>
-            <DialogHeader><DialogTitle>Add Warehouse</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{t("warehouses.addTitle")}</DialogTitle></DialogHeader>
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label>Warehouse Name *</Label>
+                <Label>{t("warehouses.name")} *</Label>
                 <Input value={form.name} onChange={(e) => setForm(p => ({ ...p, name: e.target.value }))} placeholder="Main Warehouse" />
               </div>
               <div className="space-y-1">
-                <Label>Location</Label>
+                <Label>{t("sites.location")}</Label>
                 <Input value={form.location} onChange={(e) => setForm(p => ({ ...p, location: e.target.value }))} placeholder="Industrial Area, Block 5" />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
-              <Button onClick={handleAdd}>Add Warehouse</Button>
+              <Button variant="outline" onClick={() => setShowForm(false)}>{t("common.cancel")}</Button>
+              <Button onClick={handleAdd}>{t("warehouses.add")}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

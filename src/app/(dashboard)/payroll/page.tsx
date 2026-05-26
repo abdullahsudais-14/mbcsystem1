@@ -1,23 +1,25 @@
+"use client";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PayrollList } from "@/components/payroll/PayrollList";
 import { SalaryCalculator } from "@/components/payroll/SalaryCalculator";
 import { PlanGate } from "@/components/plan/PlanGate";
-
-export const metadata = { title: "Payroll - MBC System" };
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function PayrollPage() {
+  const { t } = useLanguage();
   return (
     <PlanGate requiredPlan="starter" feature="Payroll">
       <div className="space-y-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Payroll</h1>
-          <p className="text-sm text-slate-500">Manage employee salaries and payments</p>
+          <h1 className="text-xl font-bold text-slate-900">{t("payroll.title")}</h1>
+          <p className="text-sm text-slate-500">{t("payroll.manageDesc")}</p>
         </div>
 
         <Tabs defaultValue="payroll">
           <TabsList>
-            <TabsTrigger value="payroll">Payroll Records</TabsTrigger>
-            <TabsTrigger value="calculator">Salary Calculator</TabsTrigger>
+            <TabsTrigger value="payroll">{t("payroll.records")}</TabsTrigger>
+            <TabsTrigger value="calculator">{t("payroll.calculator")}</TabsTrigger>
           </TabsList>
           <TabsContent value="payroll" className="mt-4">
             <PayrollList />
