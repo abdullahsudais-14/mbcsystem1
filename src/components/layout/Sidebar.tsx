@@ -208,7 +208,7 @@ export function Sidebar({ className }: SidebarProps) {
             )}
           >
             <TrendingUp className="h-3 w-3" />
-            {PLAN_LABELS[plan]} Plan
+            {PLAN_LABELS[plan]} {t("plan.plan")}
           </span>
         </div>
       )}
@@ -327,6 +327,7 @@ interface NavLinkProps {
 }
 
 function NavLink({ item, title, isActive, isAccessible, collapsed, upgradeMsg }: NavLinkProps) {
+  const { t } = useLanguage();
   return (
     <Link
       href={item.href}
@@ -374,7 +375,7 @@ function NavLink({ item, title, isActive, isAccessible, collapsed, upgradeMsg }:
       {!collapsed && !isAccessible && (
         <div className="absolute left-full ml-2 z-50 hidden group-hover:flex items-center whitespace-nowrap bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-2 shadow-xl pointer-events-none">
           {upgradeMsg}
-          <span className="ml-1 text-orange-400 font-medium">→ Upgrade</span>
+          <span className="ml-1 text-orange-400 font-medium">→ {t("plan.upgrade")}</span>
         </div>
       )}
     </Link>

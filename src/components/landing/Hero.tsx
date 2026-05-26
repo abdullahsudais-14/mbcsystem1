@@ -1,22 +1,27 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, MapPin, Smartphone, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const STATS = [
-  { value: "500+", label: "Companies" },
-  { value: "50,000+", label: "Workers Tracked" },
-  { value: "20%", label: "Avg. Payroll Savings" },
-  { value: "< 1 day", label: "To Go Live" },
-];
-
-const TRUST = [
-  "GPS geofencing attendance",
-  "Daily wage & monthly payroll",
-  "Works offline on mobile",
-  "Multi-site inventory control",
-];
+import { useLanguage } from "@/hooks/useLanguage";
 
 export function Hero() {
+  const { t } = useLanguage();
+
+  const STATS = [
+    { value: t("landing.hero.stat1Value"), label: t("landing.hero.stat1Label") },
+    { value: t("landing.hero.stat2Value"), label: t("landing.hero.stat2Label") },
+    { value: t("landing.hero.stat3Value"), label: t("landing.hero.stat3Label") },
+    { value: t("landing.hero.stat4Value"), label: t("landing.hero.stat4Label") },
+  ];
+
+  const TRUST = [
+    t("landing.hero.trust1"),
+    t("landing.hero.trust2"),
+    t("landing.hero.trust3"),
+    t("landing.hero.trust4"),
+  ];
+
   return (
     <section
       className="relative pt-28 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
@@ -30,24 +35,22 @@ export function Hero() {
       <div className="max-w-5xl mx-auto text-center">
         {/* Eyebrow badge */}
         <div className="inline-flex items-center gap-2 text-sm font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-4 py-1.5 rounded-full mb-8">
-          🏗️ Built exclusively for construction companies
+          🏗️ {t("landing.hero.badge")}
         </div>
 
-        {/* H1 — primary keyword in first 3 words */}
+        {/* H1 */}
         <h1 className="text-5xl md:text-[4.5rem] lg:text-[5rem] font-black text-slate-900 leading-[1.04] tracking-tight mb-7">
-          Construction ERP That{" "}
+          {t("landing.hero.heading")}{" "}
           <span className="text-orange-500 relative">
-            Actually Works
+            {t("landing.hero.headingHighlight")}
             <span className="absolute -bottom-1 left-0 right-0 h-1 bg-orange-200 rounded-full" />
           </span>{" "}
-          on the Site
+          {t("landing.hero.headingSuffix")}
         </h1>
 
-        {/* Value proposition — AEO-friendly definitional statement */}
+        {/* Value proposition */}
         <p className="text-xl md:text-2xl text-slate-600 leading-relaxed mb-10 max-w-3xl mx-auto">
-          MBC System replaces spreadsheets, WhatsApp groups, and paper registers.
-          Track workers by GPS, automate daily-wage payroll, manage materials
-          across sites, and see every project&apos;s progress — in real time.
+          {t("landing.hero.subtitle")}
         </p>
 
         {/* Trust checkmarks */}
@@ -66,7 +69,7 @@ export function Hero() {
           ))}
         </ul>
 
-        {/* Primary CTA — single, unambiguous */}
+        {/* Primary CTA */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center mb-4">
           <Button
             size="lg"
@@ -74,16 +77,16 @@ export function Hero() {
             className="text-base h-13 px-10 shadow-lg shadow-orange-200/70 hover:shadow-orange-300/80 transition-shadow"
           >
             <Link href="/register">
-              Start Free — No Card Required
+              {t("landing.hero.cta1")}
               <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
           <Button size="lg" variant="outline" asChild className="text-base h-13 px-8">
-            <a href="#how-it-works">See How It Works</a>
+            <a href="#how-it-works">{t("landing.hero.cta2")}</a>
           </Button>
         </div>
         <p className="text-sm text-slate-400 mb-16">
-          14 days full access · Cancel any time · Setup in under a day
+          {t("landing.hero.finePrint")}
         </p>
 
         {/* Social proof stat bar */}
@@ -108,15 +111,15 @@ export function Hero() {
         <div className="flex flex-wrap items-center justify-center gap-6 mt-10 text-xs text-slate-400 font-medium">
           <span className="flex items-center gap-1.5">
             <Shield className="h-3.5 w-3.5 text-green-400" />
-            SSL Encrypted
+            {t("landing.hero.trustSSL")}
           </span>
           <span className="flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 text-orange-400" />
-            GPS Verified Attendance
+            {t("landing.hero.trustGPS")}
           </span>
           <span className="flex items-center gap-1.5">
             <Smartphone className="h-3.5 w-3.5 text-blue-400" />
-            Works Offline (PWA)
+            {t("landing.hero.trustPWA")}
           </span>
         </div>
       </div>

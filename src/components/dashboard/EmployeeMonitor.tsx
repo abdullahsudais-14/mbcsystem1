@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
 import { cn } from "@/lib/utils";
 import { getInitials } from "@/lib/utils";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface EmployeeStatus {
   id: string;
@@ -51,15 +52,16 @@ const ATT_CONFIG: Record<string, { label: string; color: string; bg: string; ico
   leave:    { label: "On Leave", color: "text-blue-700",    bg: "bg-blue-50 border-blue-200",       icon: <CalendarDays className="h-3.5 w-3.5 text-blue-400" /> },
 };
 
-function minutesAgo(isoString: string): string {
+function minutesAgo(isoString: string, t: (key: string, params?: Record<string, string | number>) => string): string {
   const diff = Math.floor((Date.now() - new Date(isoString).getTime()) / 60_000);
-  if (diff < 1)  return "just now";
-  if (diff < 60) return `${diff}m ago`;
+  if (diff < 1)  return t("monitor.justNow");
+  if (diff < 60) return t("monitor.minutesAgo", { n: diff });
   const h = Math.floor(diff / 60);
-  return `${h}h ${diff % 60}m ago`;
+  return t("monitor.hoursAgo", { h, m: diff % 60 });
 }
 
 function OnlineDot({ isOnline, lastSeen }: { isOnline: boolean; lastSeen?: number }) {
+  const { t } = useLanguage();
   return (
     <div className="flex items-center gap-1.5 flex-shrink-0">
       <div className={cn(
@@ -67,7 +69,7 @@ function OnlineDot({ isOnline, lastSeen }: { isOnline: boolean; lastSeen?: numbe
         isOnline ? "bg-emerald-400 animate-pulse shadow-sm shadow-emerald-200" : "bg-slate-300"
       )} />
       <span className={cn("text-[10px] font-medium", isOnline ? "text-emerald-600" : "text-slate-400")}>
-        {isOnline ? "Online" : lastSeen ? `${minutesAgo(new Date(lastSeen).toISOString())}` : "Offline"}
+        {isOnline ? t("monitor.online") : lastSeen ? `${minutesAgo(new Date(lastSeen).toISOString(), t)}` : t("monitor.offline")}
       </span>
     </div>
   );
@@ -76,6 +78,7 @@ function OnlineDot({ isOnline, lastSeen }: { isOnline: boolean; lastSeen?: numbe
 function EmployeeCard({ emp, presenceMap }: { emp: EmployeeStatus; presenceMap: PresenceMap }) {
   const [expanded, setExpanded] = useState(false);
   const { fmtTime } = useTenantSettings();
+  const { t } = useLanguage();
   const att = emp.attendance;
   const loc = emp.last_location;
   const attCfg = att?.status ? ATT_CONFIG[att.status] : null;
@@ -127,11 +130,16 @@ function EmployeeCard({ emp, presenceMap }: { emp: EmployeeStatus; presenceMap: 
           {attCfg ? (
             <Badge className={cn("text-[10px] gap-1 border font-medium", attCfg.bg, attCfg.color)}>
               {attCfg.icon}
-              {attCfg.label}
+              {att?.status === "present" ? t("attendance.present")
+                : att?.status === "absent" ? t("attendance.absent")
+                : att?.status === "late" ? t("attendance.late")
+                : att?.status === "half_day" ? t("attendance.halfDay")
+                : att?.status === "leave" ? t("attendance.onLeave")
+                : attCfg.label}
             </Badge>
           ) : (
             <Badge className="text-[10px] bg-slate-50 text-slate-500 border border-slate-200">
-              No record
+              {t("monitor.noRecord")}
             </Badge>
           )}
           {/* GPS freshness dot */}
@@ -157,10 +165,10 @@ function EmployeeCard({ emp, presenceMap }: { emp: EmployeeStatus; presenceMap: 
             <Activity className={cn("h-4 w-4 flex-shrink-0", isOnline ? "text-emerald-500" : "text-slate-400")} />
             <div>
               {isOnline
-                ? <><span className="font-semibold">App is open</span> — employee is currently active</>
+                ? <><span className="font-semibold">{t("monitor.appOpen")}</span> — {t("monitor.employeeActive")}</>
                 : lastSeen
-                  ? <>Last seen {minutesAgo(new Date(lastSeen).toISOString())} · App was open</>
-                  : <>No portal activity recorded today</>
+                  ? <>{t("monitor.lastSeenTime", { time: minutesAgo(new Date(lastSeen).toISOString(), t) })}</>
+                  : <>{t("monitor.noPortalActivity")}</>
               }
             </div>
           </div>
@@ -169,19 +177,19 @@ function EmployeeCard({ emp, presenceMap }: { emp: EmployeeStatus; presenceMap: 
           {att?.clock_in && (
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div className="bg-white rounded-lg p-2 border border-slate-100">
-                <p className="text-slate-400 text-[10px]">Clock In</p>
+                <p className="text-slate-400 text-[10px]">{t("monitor.clockIn")}</p>
                 <p className="font-semibold text-slate-800">
                   {fmtTime(att.clock_in)}
                 </p>
               </div>
               <div className="bg-white rounded-lg p-2 border border-slate-100">
-                <p className="text-slate-400 text-[10px]">Clock Out</p>
+                <p className="text-slate-400 text-[10px]">{t("monitor.clockOut")}</p>
                 <p className="font-semibold text-slate-800">
                   {att.clock_out ? fmtTime(att.clock_out) : "—"}
                 </p>
               </div>
               <div className="bg-white rounded-lg p-2 border border-slate-100">
-                <p className="text-slate-400 text-[10px]">Duration</p>
+                <p className="text-slate-400 text-[10px]">{t("monitor.duration")}</p>
                 <p className="font-semibold text-slate-800">
                   {att.working_hours != null
                     ? `${att.working_hours.toFixed(1)}h`
@@ -206,11 +214,11 @@ function EmployeeCard({ emp, presenceMap }: { emp: EmployeeStatus; presenceMap: 
                   <span className="text-slate-400 ml-1">±{loc.accuracy}m</span>
                 </p>
                 <p className={cn("text-[10px] mt-0.5", locFresh ? "text-emerald-600" : "text-slate-400")}>
-                  {locFresh ? "• " : ""}{minutesAgo(loc.recorded_at)}
+                  {locFresh ? "• " : ""}{minutesAgo(loc.recorded_at, t)}
                 </p>
               </div>
             ) : (
-              <p className="text-slate-400">No GPS data available</p>
+              <p className="text-slate-400">{t("monitor.noGpsData")}</p>
             )}
           </div>
 
@@ -218,7 +226,7 @@ function EmployeeCard({ emp, presenceMap }: { emp: EmployeeStatus; presenceMap: 
           {att?.clock_in_lat && (
             <div className="flex items-center gap-2 text-[10px] text-slate-500">
               <MapPin className="h-3 w-3 text-slate-400" />
-              Clock-in GPS: {att.clock_in_lat.toFixed(4)}, {att.clock_in_lng?.toFixed(4)}
+              {t("monitor.clockInGps")} {att.clock_in_lat.toFixed(4)}, {att.clock_in_lng?.toFixed(4)}
             </div>
           )}
         </div>
@@ -231,6 +239,7 @@ export function EmployeeMonitor() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
   const { fmtTime } = useTenantSettings();
+  const { t } = useLanguage();
   const [employees, setEmployees] = useState<EmployeeStatus[]>([]);
   const [loading, setLoading]     = useState(true);
   const [filter, setFilter]       = useState<"all" | "present" | "absent" | "online" | "no_record">("all");
@@ -368,11 +377,11 @@ export function EmployeeMonitor() {
       {/* Summary tiles */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          { label: "Total Active",   value: employees.length,  icon: Users,        color: "text-slate-600",   bg: "bg-slate-50"   },
-          { label: "Present Today",  value: counts.present,    icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
-          { label: "Absent Today",   value: counts.absent,     icon: XCircle,      color: "text-red-500",     bg: "bg-red-50"     },
-          { label: "Online Now",     value: onlineCount,       icon: Zap,          color: "text-orange-500",  bg: "bg-orange-50"  },
-          { label: "Live Location",  value: locActive,         icon: Navigation,   color: "text-blue-500",    bg: "bg-blue-50"    },
+          { label: t("monitor.totalActive"),   value: employees.length,  icon: Users,        color: "text-slate-600",   bg: "bg-slate-50"   },
+          { label: t("monitor.presentToday"),  value: counts.present,    icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
+          { label: t("monitor.absentToday"),   value: counts.absent,     icon: XCircle,      color: "text-red-500",     bg: "bg-red-50"     },
+          { label: t("monitor.onlineNow"),     value: onlineCount,       icon: Zap,          color: "text-orange-500",  bg: "bg-orange-50"  },
+          { label: t("monitor.liveLocation"),  value: locActive,         icon: Navigation,   color: "text-blue-500",    bg: "bg-blue-50"    },
         ].map(({ label, value, icon: Icon, color, bg }) => (
           <Card key={label} className="border-slate-100">
             <CardContent className="p-4">
@@ -402,18 +411,18 @@ export function EmployeeMonitor() {
                   : "bg-white text-slate-500 border-slate-200 hover:border-slate-400"
               )}
             >
-              {f === "all"       && `All (${employees.length})`}
-              {f === "online"    && `🟢 Online (${onlineCount})`}
-              {f === "present"   && `Present (${counts.present})`}
-              {f === "absent"    && `Absent (${counts.absent})`}
-              {f === "no_record" && `No Record (${counts.no_record})`}
+              {f === "all"       && `${t("common.all")} (${employees.length})`}
+              {f === "online"    && `🟢 ${t("monitor.online")} (${onlineCount})`}
+              {f === "present"   && `${t("attendance.present")} (${counts.present})`}
+              {f === "absent"    && `${t("attendance.absent")} (${counts.absent})`}
+              {f === "no_record" && `${t("monitor.noRecord")} (${counts.no_record})`}
             </button>
           ))}
         </div>
 
         <Button variant="outline" size="sm" onClick={fetchData} disabled={loading} className="gap-2">
           <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
-          Refresh
+          {t("common.refresh")}
         </Button>
       </div>
 
@@ -421,15 +430,15 @@ export function EmployeeMonitor() {
       <div className="flex items-center gap-5 text-[11px] text-slate-400 flex-wrap">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse inline-block shadow-sm shadow-emerald-200" />
-          Online (app open, &lt;5 min)
+          {t("monitor.legendOnline")}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-blue-400 inline-block" />
-          GPS active (&lt;5 min)
+          {t("monitor.legendGps")}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-slate-300 inline-block" />
-          Offline / no data
+          {t("monitor.legendOffline")}
         </span>
       </div>
 
@@ -443,7 +452,7 @@ export function EmployeeMonitor() {
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
           <Users className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-          <p className="text-sm font-medium text-slate-500">No employees match this filter</p>
+          <p className="text-sm font-medium text-slate-500">{t("monitor.noEmployeesMatch")}</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -454,7 +463,7 @@ export function EmployeeMonitor() {
       )}
 
       <p className="text-center text-[11px] text-slate-400">
-        Last updated: {fmtTime(now)} · Auto-refreshes every 60s · Online status via real-time presence
+        {t("monitor.lastUpdated", { time: fmtTime(now) })} · {t("monitor.autoRefreshNote")}
       </p>
     </div>
   );

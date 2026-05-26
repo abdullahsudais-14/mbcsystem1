@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/hooks/useLanguage";
 import { formatCurrency, getStatusColor } from "@/lib/utils";
 import { exportToCsv } from "@/lib/csvExport";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
@@ -98,15 +99,16 @@ function SectionActions({
   onSort?: () => void;
   onExport?: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="flex items-center gap-1.5">
       <Button size="sm" variant="outline" className="h-7 gap-1.5 text-xs font-medium text-slate-500 border-slate-200" onClick={onFilter}>
         <Filter className="h-3 w-3" />
-        Filter
+        {t("common.filter")}
       </Button>
       <Button size="sm" variant="outline" className="h-7 gap-1.5 text-xs font-medium text-slate-500 border-slate-200" onClick={onSort}>
         <SlidersHorizontal className="h-3 w-3" />
-        Sort
+        {t("common.sort")}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -116,7 +118,7 @@ function SectionActions({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="text-xs">
           <DropdownMenuItem className="gap-2 text-xs" onClick={onExport}>
-            <Download className="h-3.5 w-3.5" /> Export CSV
+            <Download className="h-3.5 w-3.5" /> {t("dashboard.exportCsv")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -130,6 +132,7 @@ export function AdminDashboard() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
   const { fmtDate, config } = useTenantSettings();
+  const { t } = useLanguage();
 
   const [stats, setStats] = useState<DashboardStats>({
     totalEmployees: 0, presentToday: 0, absentToday: 0,
@@ -426,8 +429,8 @@ export function AdminDashboard() {
       {/* ── Page Header ────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Dashboard</h1>
-          <p className="text-sm text-slate-400 mt-0.5">Overview of your construction operations</p>
+          <h1 className="text-xl font-bold text-slate-900">{t("dashboard.title")}</h1>
+          <p className="text-sm text-slate-400 mt-0.5">{t("dashboard.overview")}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-500">
@@ -439,17 +442,17 @@ export function AdminDashboard() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="weekly">Weekly</SelectItem>
-              <SelectItem value="monthly">Monthly</SelectItem>
+              <SelectItem value="weekly">{t("dashboard.weekly")}</SelectItem>
+              <SelectItem value="monthly">{t("dashboard.monthly")}</SelectItem>
             </SelectContent>
           </Select>
           <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-slate-200 text-slate-500">
             <Filter className="h-3.5 w-3.5" />
-            Filter
+            {t("common.filter")}
           </Button>
           <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-slate-200 text-slate-500" onClick={exportDashboardSummary}>
             <Download className="h-3.5 w-3.5" />
-            Export
+            {t("common.export")}
           </Button>
         </div>
       </div>
@@ -457,47 +460,47 @@ export function AdminDashboard() {
       {/* ── Stats Grid ─────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <StatsCard
-          title="Total Employees"
+          title={t("dashboard.totalEmployees")}
           value={stats.totalEmployees}
-          subtitle={`${stats.presentToday} present today`}
+          subtitle={`${stats.presentToday} ${t("dashboard.presentToday").toLowerCase()}`}
           icon={Users}
           color="blue"
           trend={{ value: 3.2, positive: true }}
         />
         <StatsCard
-          title="Present Today"
+          title={t("dashboard.presentToday")}
           value={stats.presentToday}
-          subtitle={`${stats.absentToday} absent`}
+          subtitle={`${stats.absentToday} ${t("dashboard.absent").toLowerCase()}`}
           icon={Clock}
           color="green"
           trend={{ value: stats.totalEmployees > 0 ? Math.round((stats.presentToday / stats.totalEmployees) * 100) : 0, positive: true }}
         />
         <StatsCard
-          title="Active Projects"
+          title={t("dashboard.activeProjects")}
           value={stats.activeProjects}
-          subtitle="In progress"
+          subtitle={t("dashboard.inProgress")}
           icon={FolderOpen}
           color="orange"
         />
         <StatsCard
-          title="Low Stock Items"
+          title={t("dashboard.lowStockItems")}
           value={stats.lowStockItems}
-          subtitle="Need reorder"
+          subtitle={t("dashboard.needReorder")}
           icon={AlertTriangle}
           color="red"
           trend={stats.lowStockItems > 0 ? { value: stats.lowStockItems, positive: false } : undefined}
         />
         <StatsCard
-          title="Pending Payroll"
+          title={t("dashboard.pendingPayroll")}
           value={formatCurrency(stats.pendingPayroll)}
-          subtitle="This month"
+          subtitle={t("dashboard.thisMonth")}
           icon={DollarSign}
           color="purple"
         />
         <StatsCard
-          title="Overdue Invoices"
+          title={t("dashboard.overdueInvoices")}
           value={stats.pendingInvoices}
-          subtitle="Need attention"
+          subtitle={t("dashboard.needAttention")}
           icon={FileText}
           color="red"
           trend={stats.pendingInvoices > 0 ? { value: stats.pendingInvoices, positive: false } : undefined}
@@ -509,7 +512,7 @@ export function AdminDashboard() {
         <Card className="border-slate-100">
           <CardHeader className="pb-2 border-b border-slate-100">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold text-slate-800">Weekly Attendance</CardTitle>
+              <CardTitle className="text-sm font-semibold text-slate-800">{t("dashboard.weeklyAttendance")}</CardTitle>
               <SectionActions onExport={() => exportToCsv(`weekly_attendance_${todayStr}`, attendanceData.map((d) => ({ Day: d.name, Present: d.present, Absent: d.absent })))} />
             </div>
           </CardHeader>
@@ -524,8 +527,8 @@ export function AdminDashboard() {
                   cursor={{ fill: "#f8fafc" }}
                 />
                 <Legend wrapperStyle={{ fontSize: 11, color: "#94a3b8" }} />
-                <Bar dataKey="present" fill="#10b981" name="Present" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="absent"  fill="#f87171" name="Absent"  radius={[4, 4, 0, 0]} />
+                <Bar dataKey="present" fill="#10b981" name={t("dashboard.present")} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="absent"  fill="#f87171" name={t("dashboard.absent")}  radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -540,32 +543,32 @@ export function AdminDashboard() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-800">
               <Clock className="h-4 w-4 text-blue-500" />
-              Today&apos;s Attendance
+              {t("dashboard.todayAttendance")}
             </CardTitle>
             <div className="flex items-center gap-3 flex-wrap">
               {/* Status summary chips */}
               <div className="flex gap-2 text-xs">
                 <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-medium">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block" />
-                  Present: {attendancePresentCount}
+                  {t("dashboard.present")}: {attendancePresentCount}
                 </span>
                 <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-500 font-medium">
                   <span className="h-1.5 w-1.5 rounded-full bg-red-500 inline-block" />
-                  Absent: {attendanceAbsentCount}
+                  {t("dashboard.absent")}: {attendanceAbsentCount}
                 </span>
               </div>
               {/* Status filter */}
               <Select value={attendanceStatusFilter} onValueChange={setAttendanceStatusFilter}>
                 <SelectTrigger className="h-7 w-28 text-xs border-slate-200">
-                  <SelectValue placeholder="All Status" />
+                  <SelectValue placeholder={t("dashboard.allStatus")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="present">Present</SelectItem>
-                  <SelectItem value="absent">Absent</SelectItem>
-                  <SelectItem value="late">Late</SelectItem>
-                  <SelectItem value="half_day">Half Day</SelectItem>
-                  <SelectItem value="leave">Leave</SelectItem>
+                  <SelectItem value="all">{t("dashboard.allStatus")}</SelectItem>
+                  <SelectItem value="present">{t("dashboard.present")}</SelectItem>
+                  <SelectItem value="absent">{t("dashboard.absent")}</SelectItem>
+                  <SelectItem value="late">{t("dashboard.late")}</SelectItem>
+                  <SelectItem value="half_day">{t("dashboard.halfDay")}</SelectItem>
+                  <SelectItem value="leave">{t("dashboard.leave")}</SelectItem>
                 </SelectContent>
               </Select>
               <SectionActions onExport={exportAttendance} />
@@ -574,19 +577,19 @@ export function AdminDashboard() {
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
-            <p className="text-center py-8 text-sm text-slate-400">Loading...</p>
+            <p className="text-center py-8 text-sm text-slate-400">{t("dashboard.loading")}</p>
           ) : filteredAttendance.length === 0 ? (
-            <p className="text-center py-8 text-sm text-slate-400">No attendance records for today</p>
+            <p className="text-center py-8 text-sm text-slate-400">{t("dashboard.noAttendanceToday")}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-slate-50/80 border-b border-slate-100">
                   <tr>
-                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Employee</th>
-                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Status</th>
-                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Working Hrs</th>
-                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">OT Hrs</th>
-                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Site</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("employees.title")}</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("attendance.status")}</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("dashboard.workingHrs")}</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("dashboard.otHrs")}</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("dashboard.site")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -628,31 +631,31 @@ export function AdminDashboard() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-wrap">
             <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-800">
               <Banknote className="h-4 w-4 text-emerald-500" />
-              Monthly Earnings — {new Intl.DateTimeFormat(config.locale, { timeZone: config.timezone, month: "long", year: "numeric" }).format(new Date())}
+              {t("dashboard.monthlyEarnings")} — {new Intl.DateTimeFormat(config.locale, { timeZone: config.timezone, month: "long", year: "numeric" }).format(new Date())}
             </CardTitle>
             <div className="flex items-center gap-3 flex-wrap">
               {/* Summary chips */}
               <div className="flex gap-2 text-xs">
                 <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
-                  Total: {formatCurrency(payrollTotals.total)}
+                  {t("dashboard.total")}: {formatCurrency(payrollTotals.total)}
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-medium">
-                  Paid: {formatCurrency(payrollTotals.paid)}
+                  {t("dashboard.paid")}: {formatCurrency(payrollTotals.paid)}
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-orange-50 text-orange-500 font-medium">
-                  Pending: {formatCurrency(payrollTotals.pending)}
+                  {t("dashboard.pendingPayroll")}: {formatCurrency(payrollTotals.pending)}
                 </span>
               </div>
               {/* Status filter */}
               <Select value={payrollStatusFilter} onValueChange={setPayrollStatusFilter}>
                 <SelectTrigger className="h-7 w-28 text-xs border-slate-200">
-                  <SelectValue placeholder="All Status" />
+                  <SelectValue placeholder={t("dashboard.allStatus")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="draft">Draft</SelectItem>
-                  <SelectItem value="approved">Approved</SelectItem>
-                  <SelectItem value="paid">Paid</SelectItem>
+                  <SelectItem value="all">{t("dashboard.allStatus")}</SelectItem>
+                  <SelectItem value="draft">{t("dashboard.draft")}</SelectItem>
+                  <SelectItem value="approved">{t("dashboard.approved")}</SelectItem>
+                  <SelectItem value="paid">{t("dashboard.paid")}</SelectItem>
                 </SelectContent>
               </Select>
               <SectionActions onExport={exportEarnings} />
@@ -661,20 +664,20 @@ export function AdminDashboard() {
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
-            <p className="text-center py-8 text-sm text-slate-400">Loading...</p>
+            <p className="text-center py-8 text-sm text-slate-400">{t("dashboard.loading")}</p>
           ) : filteredPayroll.length === 0 ? (
-            <p className="text-center py-8 text-sm text-slate-400">No payroll records for this month</p>
+            <p className="text-center py-8 text-sm text-slate-400">{t("dashboard.noPayrollThisMonth")}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-slate-50/80 border-b border-slate-100">
                   <tr>
-                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Employee</th>
-                    <th className="text-right px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Basic Salary</th>
-                    <th className="text-right px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Days</th>
-                    <th className="text-right px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Net Salary</th>
-                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Method</th>
-                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Status</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("employees.title")}</th>
+                    <th className="text-right px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("dashboard.basicSalary")}</th>
+                    <th className="text-right px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("dashboard.days")}</th>
+                    <th className="text-right px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("dashboard.netSalary")}</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("dashboard.method")}</th>
+                    <th className="text-left px-4 py-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t("attendance.status")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -709,16 +712,16 @@ export function AdminDashboard() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <FolderOpen className="h-4 w-4 text-orange-500" />
-            <h2 className="text-sm font-semibold text-slate-800">Project Progress & Spending</h2>
+            <h2 className="text-sm font-semibold text-slate-800">{t("dashboard.projectProgress")}</h2>
           </div>
           <div className="flex items-center gap-2">
             <Select value={projectStatusFilter} onValueChange={setProjectStatusFilter}>
               <SelectTrigger className="h-7 w-32 text-xs border-slate-200">
-                <SelectValue placeholder="All Status" />
+                <SelectValue placeholder={t("dashboard.allStatus")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="all">{t("dashboard.allStatus")}</SelectItem>
+                <SelectItem value="active">{t("dashboard.approved")}</SelectItem>
                 <SelectItem value="planning">Planning</SelectItem>
                 <SelectItem value="on_hold">On Hold</SelectItem>
               </SelectContent>
@@ -727,10 +730,10 @@ export function AdminDashboard() {
           </div>
         </div>
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-slate-400">{t("dashboard.loading")}</p>
         ) : filteredProjects.length === 0 ? (
           <Card className="border-slate-100">
-            <CardContent className="py-8 text-center text-sm text-slate-400">No projects found</CardContent>
+            <CardContent className="py-8 text-center text-sm text-slate-400">{t("dashboard.noProjects")}</CardContent>
           </Card>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -753,7 +756,7 @@ export function AdminDashboard() {
                     {/* Completion progress */}
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-xs text-slate-500">
-                        <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" /> Completion</span>
+                        <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" /> {t("dashboard.completion")}</span>
                         <span className="font-semibold text-slate-700">{p.progress_percentage}%</span>
                       </div>
                       <Progress value={p.progress_percentage} className="h-1.5" />
@@ -762,7 +765,7 @@ export function AdminDashboard() {
                     {/* Budget vs actual */}
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-xs text-slate-500">
-                        <span className="flex items-center gap-1"><DollarSign className="h-3 w-3" /> Budget Spent</span>
+                        <span className="flex items-center gap-1"><DollarSign className="h-3 w-3" /> {t("dashboard.budgetSpent")}</span>
                         <span className={`font-semibold ${overBudget ? "text-red-500" : "text-slate-700"}`}>{spendPct}%</span>
                       </div>
                       <Progress
@@ -773,15 +776,15 @@ export function AdminDashboard() {
 
                     <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
                       <div>
-                        <p className="text-slate-400">Contract</p>
+                        <p className="text-slate-400">{t("dashboard.contract")}</p>
                         <p className="font-semibold text-slate-700 mt-0.5">{formatCurrency(p.contract_value)}</p>
                       </div>
                       <div>
-                        <p className="text-slate-400">Budget</p>
+                        <p className="text-slate-400">{t("dashboard.budget")}</p>
                         <p className="font-semibold text-slate-700 mt-0.5">{formatCurrency(p.budget)}</p>
                       </div>
                       <div>
-                        <p className="text-slate-400">Spent</p>
+                        <p className="text-slate-400">{t("dashboard.spent")}</p>
                         <p className={`font-semibold mt-0.5 ${overBudget ? "text-red-500" : "text-emerald-700"}`}>{formatCurrency(p.actual_cost)}</p>
                       </div>
                     </div>
@@ -798,15 +801,15 @@ export function AdminDashboard() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-blue-500" />
-            <h2 className="text-sm font-semibold text-slate-800">Active Sites Overview</h2>
+            <h2 className="text-sm font-semibold text-slate-800">{t("dashboard.activeSites")}</h2>
           </div>
           <SectionActions onExport={exportSites} />
         </div>
         {loading ? (
-          <p className="text-sm text-slate-400">Loading...</p>
+          <p className="text-sm text-slate-400">{t("dashboard.loading")}</p>
         ) : sites.length === 0 ? (
           <Card className="border-slate-100">
-            <CardContent className="py-8 text-center text-sm text-slate-400">No active sites</CardContent>
+            <CardContent className="py-8 text-center text-sm text-slate-400">{t("dashboard.noActiveSites")}</CardContent>
           </Card>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -826,15 +829,15 @@ export function AdminDashboard() {
                   <div className="grid grid-cols-3 pt-2 border-t border-slate-100 text-xs text-center gap-1">
                     <div>
                       <p className="text-xl font-bold text-emerald-600">{s.workersToday}</p>
-                      <p className="text-slate-400 mt-0.5 leading-tight">Workers Today</p>
+                      <p className="text-slate-400 mt-0.5 leading-tight">{t("dashboard.workersToday")}</p>
                     </div>
                     <div>
                       <p className="text-xl font-bold text-orange-500">{s.projectCount}</p>
-                      <p className="text-slate-400 mt-0.5 leading-tight">Projects</p>
+                      <p className="text-slate-400 mt-0.5 leading-tight">{t("dashboard.projects")}</p>
                     </div>
                     <div>
                       <p className="text-xl font-bold text-slate-700">{formatCurrency(s.totalExpenses)}</p>
-                      <p className="text-slate-400 mt-0.5 leading-tight">Expenses</p>
+                      <p className="text-slate-400 mt-0.5 leading-tight">{t("dashboard.expenses")}</p>
                     </div>
                   </div>
                 </CardContent>

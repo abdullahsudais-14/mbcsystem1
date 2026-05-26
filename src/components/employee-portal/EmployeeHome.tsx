@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { LiveClock } from "@/components/ui/LiveClock";
 import { useTenantSettings } from "@/hooks/useTenantSettings";
+import { useLanguage } from "@/hooks/useLanguage";
 import type { Attendance } from "@/types";
 
 interface MonthStats {
@@ -64,6 +65,7 @@ interface SelfieCaptureProps {
 }
 
 function SelfieCapture({ onCapture, onClose }: SelfieCaptureProps) {
+  const { t } = useLanguage();
   const videoRef   = useRef<HTMLVideoElement>(null);
   const canvasRef  = useRef<HTMLCanvasElement>(null);
   const streamRef  = useRef<MediaStream | null>(null);
@@ -88,7 +90,7 @@ function SelfieCapture({ onCapture, onClose }: SelfieCaptureProps) {
           await videoRef.current.play();
         }
       } catch {
-        if (!cancelled) setCameraErr("Camera unavailable — proceeding without selfie");
+        if (!cancelled) setCameraErr(t("employee.cameraUnavailable"));
       }
     };
 
@@ -156,7 +158,7 @@ function SelfieCapture({ onCapture, onClose }: SelfieCaptureProps) {
                 <Camera className="h-16 w-16 text-white/40" />
                 <p className="text-white/70 text-sm">{cameraErr}</p>
                 <Button onClick={() => onCapture("", gps)} className="bg-orange-500 hover:bg-orange-600">
-                  Continue Without Selfie
+                  {t("employee.continueWithoutSelfie")}
                 </Button>
               </div>
             ) : (
@@ -179,7 +181,7 @@ function SelfieCapture({ onCapture, onClose }: SelfieCaptureProps) {
                 gps ? "bg-emerald-500/80 text-white" : gpsLoading ? "bg-amber-500/80 text-white" : "bg-black/40 text-white/70"
               )}>
                 {gpsLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />}
-                {gps ? `GPS ±${gps.accuracy}m` : gpsLoading ? "Getting GPS…" : "No GPS"}
+                {gps ? `GPS ±${gps.accuracy}m` : gpsLoading ? t("employee.gettingGps") : "No GPS"}
               </div>
             </div>
           </>
@@ -193,7 +195,7 @@ function SelfieCapture({ onCapture, onClose }: SelfieCaptureProps) {
       <div className="bg-black/90 py-6 px-6 flex items-center justify-center gap-8">
         {!preview ? (
           <>
-            <button onClick={onClose} className="text-white/60 text-sm font-medium">Cancel</button>
+            <button onClick={onClose} className="text-white/60 text-sm font-medium">{t("common.cancel")}</button>
             <button
               onClick={capture}
               className="w-18 h-18 rounded-full border-4 border-white bg-white/20 hover:bg-white/30 transition-all flex items-center justify-center"
@@ -206,13 +208,13 @@ function SelfieCapture({ onCapture, onClose }: SelfieCaptureProps) {
         ) : (
           <>
             <button onClick={retake} className="flex items-center gap-2 text-white/70 text-sm font-medium hover:text-white">
-              <RotateCcw className="h-4 w-4" /> Retake
+              <RotateCcw className="h-4 w-4" /> {t("employee.retake")}
             </button>
             <button
               onClick={() => onCapture(preview, gps)}
               className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm px-8 py-3 rounded-2xl flex items-center gap-2 transition-colors"
             >
-              <CheckCircle2 className="h-5 w-5" /> Confirm
+              <CheckCircle2 className="h-5 w-5" /> {t("common.confirm")}
             </button>
           </>
         )}
@@ -223,6 +225,7 @@ function SelfieCapture({ onCapture, onClose }: SelfieCaptureProps) {
 
 // ── Main EmployeeHome ─────────────────────────────────────────────
 export function EmployeeHome() {
+  const { t } = useLanguage();
   const supabase = useSupabase();
   const { profile, tenantId } = useAuth();
   const { clockIn, clockOut, resumeWork, getTodayAttendance, loading: attLoading } = useAttendance();
@@ -323,7 +326,7 @@ export function EmployeeHome() {
       localStorage.setItem("emp_clock_in_time", new Date().toISOString());
       setTodayAtt(att);
       setTrackingActive(true);
-      toast.success("Clocked in! Activity + GPS tracking started.");
+      toast.success(t("employee.clockedInSuccess"));
     }
     setClockinIn(false);
   };
@@ -336,7 +339,7 @@ export function EmployeeHome() {
       localStorage.removeItem("emp_clock_in_time");
       setTodayAtt(att);
       setTrackingActive(false);
-      toast.success(`Paused. ${att.working_hours?.toFixed(1)}h worked so far.`);
+      toast.success(t("employee.pausedHours", { h: att.working_hours?.toFixed(1) ?? "0" }));
     }
   };
 
@@ -365,7 +368,7 @@ export function EmployeeHome() {
     : status === "leave"   ? "bg-blue-400"
     : "bg-orange-300";
 
-  const greeting = now.getHours() < 12 ? "Good morning" : now.getHours() < 17 ? "Good afternoon" : "Good evening";
+  const greeting = now.getHours() < 12 ? t("employee.goodMorning") : now.getHours() < 17 ? t("employee.goodAfternoon") : t("employee.goodEvening");
 
   return (
     <>
@@ -412,7 +415,7 @@ export function EmployeeHome() {
             {clockingIn ? (
               <>
                 <Loader2 className="h-12 w-12 text-orange-400 animate-spin" />
-                <p className="text-sm font-semibold text-orange-700">Recording attendance…</p>
+                <p className="text-sm font-semibold text-orange-700">{t("employee.recordingAttendance")}</p>
               </>
             ) : (
               <>
@@ -420,14 +423,14 @@ export function EmployeeHome() {
                   <Camera className="h-8 w-8 text-white" />
                 </div>
                 <div className="text-center">
-                  <p className="text-base font-bold text-orange-700">Tap to Start Your Day</p>
-                  <p className="text-xs text-orange-500 mt-1">Take a selfie to clock in · GPS + activity tracking starts automatically</p>
+                  <p className="text-base font-bold text-orange-700">{t("employee.tapToStartDay")}</p>
+                  <p className="text-xs text-orange-500 mt-1">{t("employee.selfieDesc")}</p>
                 </div>
                 <div className="flex items-center gap-4 text-[10px] text-orange-400 font-medium mt-1">
                   <span className="flex items-center gap-1"><Camera className="h-3 w-3" /> Selfie</span>
                   <span className="flex items-center gap-1"><Navigation className="h-3 w-3" /> GPS</span>
-                  <span className="flex items-center gap-1"><Footprints className="h-3 w-3" /> Steps</span>
-                  <span className="flex items-center gap-1"><Flame className="h-3 w-3" /> Calories</span>
+                  <span className="flex items-center gap-1"><Footprints className="h-3 w-3" /> {t("employee.steps")}</span>
+                  <span className="flex items-center gap-1"><Flame className="h-3 w-3" /> {t("employee.calories")}</span>
                 </div>
               </>
             )}
@@ -437,13 +440,13 @@ export function EmployeeHome() {
           <Card className="border-emerald-100 overflow-hidden shadow-sm">
             <div className="bg-emerald-500 px-4 py-3 flex items-center justify-between">
               <div>
-                <p className="text-xs text-emerald-100 font-medium">Working Since</p>
+                <p className="text-xs text-emerald-100 font-medium">{t("employee.workingSince")}</p>
                 <p className="text-white font-bold text-lg">
                   {fmtTime(todayAtt!.clock_in!)}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-emerald-100">Duration</p>
+                <p className="text-xs text-emerald-100">{t("employee.duration")}</p>
                 <p className="text-white font-mono font-bold text-lg">
                   {liveWorkHours != null
                     ? `${Math.floor(liveWorkHours)}h ${Math.floor((liveWorkHours % 1) * 60)}m`
@@ -462,7 +465,7 @@ export function EmployeeHome() {
                     className="w-full flex items-center justify-center gap-2 bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs font-semibold text-amber-700 hover:bg-amber-100 transition-colors"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Tap to enable step &amp; calorie tracking →
+                    {t("employee.enableMotion")}
                   </button>
                 )}
 
@@ -470,12 +473,12 @@ export function EmployeeHome() {
                   <div className="px-4 py-3 border-r border-slate-100 text-center">
                     <Footprints className="h-4 w-4 text-blue-500 mx-auto mb-0.5" />
                     <p className="text-lg font-bold text-slate-800">{steps.toLocaleString()}</p>
-                    <p className="text-[10px] text-slate-400">Steps</p>
+                    <p className="text-[10px] text-slate-400">{t("employee.steps")}</p>
                   </div>
                   <div className="px-4 py-3 border-r border-slate-100 text-center">
                     <Flame className="h-4 w-4 text-orange-500 mx-auto mb-0.5" />
                     <p className="text-lg font-bold text-slate-800">{calories}</p>
-                    <p className="text-[10px] text-slate-400">Calories</p>
+                    <p className="text-[10px] text-slate-400">{t("employee.calories")}</p>
                   </div>
                   <div className="px-4 py-3 text-center">
                     <div className={cn(
@@ -483,7 +486,7 @@ export function EmployeeHome() {
                       activityState === "active" ? "bg-emerald-400 animate-pulse" : "bg-slate-300"
                     )} />
                     <p className="text-sm font-bold text-slate-800 capitalize">{activityState}</p>
-                    <p className="text-[10px] text-slate-400">Activity</p>
+                    <p className="text-[10px] text-slate-400">{t("employee.activity")}</p>
                   </div>
                 </div>
               </>
@@ -495,7 +498,7 @@ export function EmployeeHome() {
                 onClick={handleClockOut}
                 loading={attLoading}
               >
-                <PauseCircle className="h-4 w-4" /> Pause / Clock Out
+                <PauseCircle className="h-4 w-4" /> {t("employee.pauseClockOut")}
               </Button>
             </CardContent>
           </Card>
@@ -505,13 +508,13 @@ export function EmployeeHome() {
             <div className="bg-gradient-to-r from-slate-600 to-slate-700 px-4 py-4 text-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-slate-300 font-medium">Session Paused</p>
+                  <p className="text-xs text-slate-300 font-medium">{t("employee.sessionPaused")}</p>
                   <p className="font-bold text-base mt-0.5">
                     {fmtTime(todayAtt!.clock_in!)} → {fmtTime(todayAtt!.clock_out!)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-slate-300">Worked</p>
+                  <p className="text-xs text-slate-300">{t("employee.worked")}</p>
                   <p className="text-xl font-bold font-mono">{todayAtt?.working_hours?.toFixed(1) ?? "0.0"}h</p>
                 </div>
               </div>
@@ -523,11 +526,11 @@ export function EmployeeHome() {
                 <div className="grid grid-cols-2 gap-2">
                   <div className="text-center bg-blue-50 rounded-xl p-2.5 border border-blue-100">
                     <p className="text-lg font-bold text-blue-700">{steps.toLocaleString()}</p>
-                    <p className="text-[10px] text-blue-500">Steps</p>
+                    <p className="text-[10px] text-blue-500">{t("employee.steps")}</p>
                   </div>
                   <div className="text-center bg-orange-50 rounded-xl p-2.5 border border-orange-100">
                     <p className="text-lg font-bold text-orange-700">{calories}</p>
-                    <p className="text-[10px] text-orange-500">Calories</p>
+                    <p className="text-[10px] text-orange-500">{t("employee.calories")}</p>
                   </div>
                 </div>
               )}
@@ -536,7 +539,7 @@ export function EmployeeHome() {
                 onClick={handleResume}
                 loading={attLoading}
               >
-                <Play className="h-4 w-4" /> Resume Work
+                <Play className="h-4 w-4" /> {t("employee.resumeWork")}
               </Button>
             </CardContent>
           </Card>
@@ -544,15 +547,15 @@ export function EmployeeHome() {
 
         {/* ── Monthly Stats ───────────────────────────────────────── */}
         <div>
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2.5">This Month</p>
+          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2.5">{t("employee.thisMonth")}</p>
           <div className="grid grid-cols-3 md:grid-cols-6 gap-2.5 md:gap-3">
             {[
-              { label: "Present",     value: monthStats.present,                   icon: CheckCircle2, color: "emerald" },
-              { label: "Absent",      value: monthStats.absent,                    icon: XCircle,      color: "red"     },
-              { label: "OT (h)",      value: monthStats.overtime.toFixed(1),       icon: TrendingUp,   color: "blue"    },
-              { label: "Net Pay",     value: formatCurrency(monthStats.netSalary), icon: DollarSign,   color: "orange"  },
-              { label: "Leaves",      value: monthStats.paidLeaves,                icon: Umbrella,     color: "purple"  },
-              { label: "Late Days",   value: monthStats.late,                      icon: Timer,        color: "orange"  },
+              { label: t("employee.statPresent"),   value: monthStats.present,                   icon: CheckCircle2, color: "emerald" },
+              { label: t("employee.statAbsent"),    value: monthStats.absent,                    icon: XCircle,      color: "red"     },
+              { label: t("employee.statOt"),        value: monthStats.overtime.toFixed(1),       icon: TrendingUp,   color: "blue"    },
+              { label: t("employee.statNetPay"),    value: formatCurrency(monthStats.netSalary), icon: DollarSign,   color: "orange"  },
+              { label: t("employee.statLeaves"),    value: monthStats.paidLeaves,                icon: Umbrella,     color: "purple"  },
+              { label: t("employee.statLateDays"),  value: monthStats.late,                      icon: Timer,        color: "orange"  },
             ].map(({ label, value, icon: Icon, color }) => {
               const colors = STAT_TILE_COLORS[color];
               return (
@@ -572,13 +575,13 @@ export function EmployeeHome() {
 
         {/* ── Quick Actions ─────────────────────────────────────────── */}
         <div>
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2.5">Quick Access</p>
+          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2.5">{t("employee.quickAccess")}</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { href: "/employee/history",  icon: CalendarDays, label: "Attendance",    sub: "View history",     color: "text-purple-500 bg-purple-50" },
-              { href: "/employee/payroll",  icon: DollarSign,   label: "My Salary",     sub: "Payslips",         color: "text-emerald-500 bg-emerald-50" },
-              { href: "/employee/activity", icon: Footprints,   label: "Activity",      sub: "Steps & calories", color: "text-blue-500 bg-blue-50" },
-              { href: "/employee/profile",  icon: MapPin,       label: "My Profile",    sub: "Info & settings",  color: "text-orange-500 bg-orange-50" },
+              { href: "/employee/history",  icon: CalendarDays, label: t("employee.attendanceLabel"), sub: t("employee.viewHistory"),    color: "text-purple-500 bg-purple-50" },
+              { href: "/employee/payroll",  icon: DollarSign,   label: t("employee.mySalary"),         sub: t("employee.payslips"),       color: "text-emerald-500 bg-emerald-50" },
+              { href: "/employee/activity", icon: Footprints,   label: t("employee.activityLabel"),    sub: t("employee.stepsCalories"),  color: "text-blue-500 bg-blue-50" },
+              { href: "/employee/profile",  icon: MapPin,       label: t("employee.myProfile"),        sub: t("employee.infoSettings"),   color: "text-orange-500 bg-orange-50" },
             ].map(({ href, icon: Icon, label, sub, color }) => (
               <Link key={href} href={href}>
                 <Card className="border-slate-100 hover:shadow-md transition-all cursor-pointer h-full shadow-sm">
@@ -600,10 +603,10 @@ export function EmployeeHome() {
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
             <p className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
               <Clock className="h-4 w-4 text-orange-500" />
-              Recent Attendance
+              {t("employee.recentAttendance")}
             </p>
             <Link href="/employee/history" className="text-xs text-orange-500 font-medium flex items-center gap-0.5 hover:text-orange-600">
-              See all <ChevronRight className="h-3.5 w-3.5" />
+              {t("employee.seeAll")} <ChevronRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <CardContent className="p-0">
@@ -620,7 +623,7 @@ export function EmployeeHome() {
                 ))}
               </div>
             ) : recent.length === 0 ? (
-              <p className="text-center py-8 text-sm text-slate-400">No attendance records yet</p>
+              <p className="text-center py-8 text-sm text-slate-400">{t("employee.noAttendanceRecords")}</p>
             ) : (
               <div className="divide-y divide-slate-50">
                 {recent.map((r) => {
@@ -636,12 +639,19 @@ export function EmployeeHome() {
                         </p>
                         <p className="text-xs text-slate-400 mt-0.5">
                           {r.clock_in
-                            ? fmtTime(r.clock_in) + (r.clock_out ? ` – ${fmtTime(r.clock_out)}` : " (no clock-out)")
-                            : "No check-in"}
+                            ? fmtTime(r.clock_in) + (r.clock_out ? ` – ${fmtTime(r.clock_out)}` : ` ${t("employee.noClockOut")}`)
+                            : t("employee.noCheckIn")}
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-1">
-                        <span className={`text-xs font-semibold ${cfg.color}`}>{cfg.label}</span>
+                        <span className={`text-xs font-semibold ${cfg.color}`}>
+                          {r.status === "present" ? t("attendance.present")
+                            : r.status === "absent" ? t("attendance.absent")
+                            : r.status === "late" ? t("attendance.late")
+                            : r.status === "half_day" ? t("attendance.halfDay")
+                            : r.status === "leave" ? t("attendance.onLeave")
+                            : cfg.label}
+                        </span>
                         {r.working_hours != null && <span className="text-[10px] text-slate-400">{r.working_hours.toFixed(1)}h</span>}
                       </div>
                     </div>

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/hooks/useLanguage";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, LineChart, Line, Legend,
@@ -40,6 +41,7 @@ interface SiteActivity {
 export function ActivityAnalytics() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
+  const { t } = useLanguage();
 
   const [weekData, setWeekData]         = useState<DailyActivity[]>([]);
   const [topWorkers, setTopWorkers]     = useState<TopWorker[]>([]);
@@ -62,7 +64,7 @@ export function ActivityAnalytics() {
         const d = new Date();
         d.setDate(d.getDate() - i);
         const dateStr = d.toISOString().split("T")[0];
-        const name = i === 0 ? "Today" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        const name = i === 0 ? t("dashboard.today") : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
         const { data } = await supabase
           .from("attendance")
@@ -174,7 +176,7 @@ export function ActivityAnalytics() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2">
           <Activity className="h-4 w-4 text-purple-500" />
-          <h2 className="text-sm font-semibold text-slate-800">Workforce Activity Analytics</h2>
+          <h2 className="text-sm font-semibold text-slate-800">{t("dashboard.workforceAnalytics")}</h2>
         </div>
         <div className="flex gap-1">
           {(["7", "14", "30"] as const).map((p) => (
@@ -197,10 +199,10 @@ export function ActivityAnalytics() {
       {/* KPI chips */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { icon: Users,       label: "Avg Daily Present",  value: avgPresent,                                color: "text-emerald-600", bg: "bg-emerald-50" },
-          { icon: Clock,       label: "Total Hours Worked",  value: `${totalHours.toFixed(0)}h`,              color: "text-blue-600",    bg: "bg-blue-50"    },
-          { icon: TrendingUp,  label: "Days Tracked",        value: parseInt(period),                         color: "text-orange-600",  bg: "bg-orange-50"  },
-          { icon: BarChart2,   label: "Active Sites Today",  value: siteActivity.length,                      color: "text-purple-600",  bg: "bg-purple-50"  },
+          { icon: Users,       label: t("dashboard.avgDailyPresent"),  value: avgPresent,                     color: "text-emerald-600", bg: "bg-emerald-50" },
+          { icon: Clock,       label: t("dashboard.totalHoursWorked"), value: `${totalHours.toFixed(0)}h`,    color: "text-blue-600",    bg: "bg-blue-50"    },
+          { icon: TrendingUp,  label: t("dashboard.daysTracked"),      value: parseInt(period),               color: "text-orange-600",  bg: "bg-orange-50"  },
+          { icon: BarChart2,   label: t("dashboard.activeSitesToday"), value: siteActivity.length,            color: "text-purple-600",  bg: "bg-purple-50"  },
         ].map(({ icon: Icon, label, value, color, bg }) => (
           <Card key={label} className="border-slate-100">
             <CardContent className="p-4">
@@ -222,7 +224,7 @@ export function ActivityAnalytics() {
           <CardHeader className="pb-2 border-b border-slate-100">
             <CardTitle className="text-sm flex items-center gap-2 text-slate-800">
               <Users className="h-4 w-4 text-emerald-500" />
-              Daily Presence ({period} days)
+              {t("dashboard.dailyPresence")} ({period} {t("dashboard.days")})
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
@@ -247,7 +249,7 @@ export function ActivityAnalytics() {
           <CardHeader className="pb-2 border-b border-slate-100">
             <CardTitle className="text-sm flex items-center gap-2 text-slate-800">
               <Clock className="h-4 w-4 text-blue-500" />
-              Avg Working Hours / Day
+              {t("dashboard.avgWorkingHours")}
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
@@ -276,7 +278,7 @@ export function ActivityAnalytics() {
           <CardHeader className="pb-2 border-b border-slate-100">
             <CardTitle className="text-sm flex items-center gap-2 text-slate-800">
               <Zap className="h-4 w-4 text-orange-500" />
-              Top Performers — {period} days
+              {t("dashboard.topPerformers")} — {period} {t("dashboard.days")}
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-3 p-0">
@@ -285,7 +287,7 @@ export function ActivityAnalytics() {
                 {[...Array(5)].map((_, i) => <div key={i} className="h-10 bg-slate-100 rounded-lg animate-pulse" />)}
               </div>
             ) : topWorkers.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-8">No attendance data for this period</p>
+              <p className="text-sm text-slate-400 text-center py-8">{t("dashboard.noAttendanceForPeriod")}</p>
             ) : (
               <div className="divide-y divide-slate-50">
                 {topWorkers.map((w, idx) => (
@@ -324,7 +326,7 @@ export function ActivityAnalytics() {
           <CardHeader className="pb-2 border-b border-slate-100">
             <CardTitle className="text-sm flex items-center gap-2 text-slate-800">
               <MapPin className="h-4 w-4 text-blue-500" />
-              Today&apos;s Site Activity
+              {t("dashboard.todaySiteActivity")}
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-3 p-0">
@@ -333,7 +335,7 @@ export function ActivityAnalytics() {
                 {[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-slate-100 rounded-lg animate-pulse" />)}
               </div>
             ) : siteActivity.length === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-8">No site activity recorded today</p>
+              <p className="text-sm text-slate-400 text-center py-8">{t("dashboard.noSiteActivityToday")}</p>
             ) : (
               <div className="divide-y divide-slate-50">
                 {siteActivity.map((s) => (
@@ -347,11 +349,11 @@ export function ActivityAnalytics() {
                     <div className="flex items-center gap-3 flex-shrink-0">
                       <div className="text-right">
                         <p className="text-sm font-bold text-emerald-700">{s.workers}</p>
-                        <p className="text-[10px] text-slate-400">workers</p>
+                        <p className="text-[10px] text-slate-400">{t("dashboard.workers")}</p>
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-bold text-blue-600">{s.avg_hours}h</p>
-                        <p className="text-[10px] text-slate-400">avg hrs</p>
+                        <p className="text-[10px] text-slate-400">{t("dashboard.avgHrs")}</p>
                       </div>
                     </div>
                   </div>

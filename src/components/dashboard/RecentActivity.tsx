@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDateTime } from "@/lib/utils";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface ActivityItem {
   id: string;
@@ -18,6 +19,7 @@ interface ActivityItem {
 export function RecentActivity() {
   const supabase = useSupabase();
   const { tenantId } = useAuth();
+  const { t } = useLanguage();
   const [activities, setActivities] = useState<ActivityItem[]>([]);
 
   useEffect(() => {
@@ -44,11 +46,11 @@ export function RecentActivity() {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-semibold">Recent Activity</CardTitle>
+        <CardTitle className="text-sm font-semibold">{t("dashboard.recentActivity")}</CardTitle>
       </CardHeader>
       <CardContent>
         {activities.length === 0 ? (
-          <p className="text-sm text-slate-400 text-center py-4">No recent activity</p>
+          <p className="text-sm text-slate-400 text-center py-4">{t("dashboard.noRecentActivity")}</p>
         ) : (
           <div className="space-y-3">
             {activities.map((activity) => (

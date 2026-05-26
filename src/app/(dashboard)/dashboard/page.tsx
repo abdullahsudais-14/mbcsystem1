@@ -5,9 +5,11 @@ import { AdminDashboard } from "@/components/dashboard/AdminDashboard";
 import { SupervisorDashboard } from "@/components/dashboard/SupervisorDashboard";
 import { EmployeeDashboard } from "@/components/dashboard/EmployeeDashboard";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function DashboardPage() {
   const { profile, loading } = useAuth();
+  const { t } = useLanguage();
 
   if (loading) {
     return (
@@ -24,7 +26,7 @@ export default function DashboardPage() {
   }
 
   if (!profile) {
-    return <div className="text-center py-8 text-slate-500">Loading your profile...</div>;
+    return <div className="text-center py-8 text-slate-500">{t("dashboard.loadingProfile")}</div>;
   }
 
   if (profile.role === "super_admin" || profile.role === "admin" || profile.role === "accountant") {

@@ -11,11 +11,13 @@ import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { useAttendance } from "@/hooks/useAttendance";
 import { formatDate, formatCurrency } from "@/lib/utils";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export function EmployeeDashboard() {
   const supabase = useSupabase();
   const { profile, tenantId } = useAuth();
   const { clockIn, clockOut, getTodayAttendance, loading } = useAttendance();
+  const { t } = useLanguage();
   const [todayAtt, setTodayAtt] = useState<{
     id: string;
     clock_in: string | null;
@@ -101,8 +103,8 @@ export function EmployeeDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">My Dashboard</h1>
-        <p className="text-sm text-slate-500">Welcome back, {profile?.full_name}!</p>
+        <h1 className="text-xl font-bold text-slate-900">{t("dashboard.myDashboard")}</h1>
+        <p className="text-sm text-slate-500">{t("dashboard.welcome")}, {profile?.full_name}!</p>
       </div>
 
       {/* Clock In/Out Card */}
@@ -110,7 +112,7 @@ export function EmployeeDashboard() {
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="font-semibold text-slate-900">Today&apos;s Attendance</h2>
+              <h2 className="font-semibold text-slate-900">{t("dashboard.todayAttendance")}</h2>
               <p className="text-sm text-slate-600 mt-1">
                 {new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
               </p>
@@ -146,16 +148,16 @@ export function EmployeeDashboard() {
               {!todayAtt?.clock_in ? (
                 <Button onClick={handleClockIn} loading={loading} className="gap-2">
                   <Clock className="h-4 w-4" />
-                  Clock In
+                  {t("dashboard.clockIn")}
                 </Button>
               ) : !todayAtt?.clock_out ? (
                 <Button onClick={handleClockOutClick} loading={loading} variant="outline" className="gap-2">
                   <CheckCircle className="h-4 w-4" />
-                  Clock Out
+                  {t("dashboard.clockOut")}
                 </Button>
               ) : (
                 <Badge variant="success">
-                  {savedWork ? `✓ ${savedWork.tasks.length} tasks logged` : "Completed"}
+                  {savedWork ? `✓ ${t("dashboard.tasksLogged", { n: savedWork.tasks.length })}` : t("dashboard.completed")}
                 </Badge>
               )}
             </div>
@@ -165,9 +167,9 @@ export function EmployeeDashboard() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatsCard title="Present This Month" value={monthStats.present} subtitle="days" icon={Calendar} color="green" />
-        <StatsCard title="Absent This Month" value={monthStats.absent} subtitle="days" icon={Clock} color="red" />
-        <StatsCard title="Net Salary" value={formatCurrency(monthStats.netSalary)} subtitle="this month" icon={DollarSign} color="orange" />
+        <StatsCard title={t("dashboard.presentThisMonth")} value={monthStats.present} subtitle={t("dashboard.days")} icon={Calendar} color="green" />
+        <StatsCard title={t("dashboard.absentThisMonth")} value={monthStats.absent} subtitle={t("dashboard.days")} icon={Clock} color="red" />
+        <StatsCard title={t("dashboard.netSalary")} value={formatCurrency(monthStats.netSalary)} subtitle={t("dashboard.thisMonth")} icon={DollarSign} color="orange" />
       </div>
 
       {/* Work Entry Modal */}

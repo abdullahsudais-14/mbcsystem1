@@ -3,9 +3,21 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { FAQ_ITEMS } from "@/lib/faq-data";
+import { useLanguage } from "@/hooks/useLanguage";
+
+const FAQ_KEYS = [
+  { qKey: "landing.faq.q1", aKey: "landing.faq.a1" },
+  { qKey: "landing.faq.q2", aKey: "landing.faq.a2" },
+  { qKey: "landing.faq.q3", aKey: "landing.faq.a3" },
+  { qKey: "landing.faq.q4", aKey: "landing.faq.a4" },
+  { qKey: "landing.faq.q5", aKey: "landing.faq.a5" },
+  { qKey: "landing.faq.q6", aKey: "landing.faq.a6" },
+  { qKey: "landing.faq.q7", aKey: "landing.faq.a7" },
+  { qKey: "landing.faq.q8", aKey: "landing.faq.a8" },
+];
 
 export function FAQ() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState<number | null>(0);
 
   return (
@@ -18,16 +30,16 @@ export function FAQ() {
         {/* Heading */}
         <div className="text-center mb-12">
           <p className="text-sm font-semibold text-orange-600 uppercase tracking-widest mb-3">
-            FAQ
+            {t("landing.faq.eyebrow")}
           </p>
           <h2
             id="faq-heading"
             className="text-3xl md:text-4xl font-bold text-slate-900 mb-4"
           >
-            Frequently Asked Questions
+            {t("landing.faq.title")}
           </h2>
           <p className="text-lg text-slate-600">
-            Everything you need to know about MBC System.
+            {t("landing.faq.subtitle")}
           </p>
         </div>
 
@@ -38,7 +50,7 @@ export function FAQ() {
           itemScope
           itemType="https://schema.org/FAQPage"
         >
-          {FAQ_ITEMS.map((item, idx) => (
+          {FAQ_KEYS.map(({ qKey, aKey }, idx) => (
             <div
               key={idx}
               className="bg-white border border-slate-200 rounded-2xl overflow-hidden"
@@ -59,7 +71,7 @@ export function FAQ() {
                 aria-controls={`faq-answer-${idx}`}
               >
                 <span className="font-semibold text-[15px] leading-snug" itemProp="name">
-                  {item.q}
+                  {t(qKey)}
                 </span>
                 <ChevronDown
                   className={cn(
@@ -78,7 +90,7 @@ export function FAQ() {
                   itemType="https://schema.org/Answer"
                 >
                   <p className="text-slate-600 leading-relaxed text-[15px]" itemProp="text">
-                    {item.a}
+                    {t(aKey)}
                   </p>
                 </div>
               )}
@@ -88,12 +100,12 @@ export function FAQ() {
 
         {/* Support link */}
         <p className="text-center text-sm text-slate-500 mt-8">
-          Still have questions?{" "}
+          {t("landing.faq.stillQuestions")}{" "}
           <a
             href="mailto:support@mbcsystem.com"
             className="text-orange-500 hover:underline font-medium"
           >
-            Contact our support team →
+            {t("landing.faq.contactSupport")}
           </a>
         </p>
       </div>
