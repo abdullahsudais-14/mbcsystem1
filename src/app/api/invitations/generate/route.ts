@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { createClient as createAdminSupabase } from "@supabase/supabase-js";
 
 function encodeToken(payload: object): string {
   return Buffer.from(JSON.stringify(payload)).toString("base64url");
@@ -14,14 +13,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "employeeId is required" }, { status: 400 });
     }
 
-    // Use the caller's session to verify they're an admin
+    // Use the caller's session client — works for both admin and super_admin
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Get caller's profile to know their tenant
+    // Verify caller is an active admin/supervisor
     const { data: callerProfile } = await supabase
       .from("profiles")
       .select("role, tenant_id, is_active")
@@ -32,26 +31,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized — admin access required" }, { status: 403 });
     }
 
-    // Use admin client to fetch employee (bypasses RLS, no tenant mismatch risk)
-    const adminUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const adminKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-    const admin = createAdminSupabase(adminUrl, adminKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
-
-    const { data: emp, error } = await admin
+    // Build the employee query — filter by tenant for non-super-admins so RLS is respected
+    let empQuery = supabase
       .from("employees")
       .select("id, full_name, email, phone, designation, status, tenant_id")
-      .eq("id", employeeId)
-      .single();
+      .eq("id", employeeId);
 
-    if (error || !emp) {
-      return NextResponse.json({ error: "Employee not found" }, { status: 404 });
+    if (callerProfile.role !== "super_admin") {
+      empQuery = empQuery.eq("tenant_id", callerProfile.tenant_id as string);
     }
 
-    // Ensure the admin belongs to the same tenant as the employee
-    if (callerProfile.role !== "super_admin" && emp.tenant_id !== callerProfile.tenant_id) {
-      return NextResponse.json({ error: "Access denied" }, { status: 403 });
+    const { data: emp, error } = await empQuery.single();
+
+    if (error || !emp) {
+      return NextResponse.json({ error: "Employee not found or access denied" }, { status: 404 });
     }
 
     if (emp.status !== "active") {
