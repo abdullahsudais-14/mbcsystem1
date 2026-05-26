@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Zap, Lock, AlertTriangle, Phone, Mail } from "lucide-react";
+import { Check, Zap, AlertTriangle, Phone, Mail, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -225,10 +225,13 @@ export function BillingSettings() {
                     {loadingPlan === p.id ? (
                       <span className="flex items-center gap-2">
                         <span className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                        {t("billing.redirecting")}
+                        {t("billing.switching")}
                       </span>
                     ) : (
-                      t("billing.upgradeToPlan", { name: p.name })
+                      <span className="flex items-center gap-2">
+                        <Zap className="h-3.5 w-3.5" />
+                        {t("billing.upgradeToPlan", { name: p.name })}
+                      </span>
                     )}
                   </Button>
                 )}
@@ -238,42 +241,23 @@ export function BillingSettings() {
         })}
       </div>
 
-      {/* ── Dev / Test mode panel ───────────────────────────────── */}
-      <div className="border border-dashed border-amber-300 bg-amber-50 rounded-xl p-5">
-        <div className="flex items-start gap-3 mb-4">
-          <AlertTriangle className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold text-amber-800 text-sm">{t("billing.testMode")}</p>
-            <p className="text-xs text-amber-700 mt-0.5">
-              {t("billing.testModeDesc")}
+      {/* ── Testing notice ──────────────────────────────────────── */}
+      <div className="border border-dashed border-blue-200 bg-blue-50 rounded-xl p-4">
+        <div className="flex items-start gap-3">
+          <FlaskConical className="h-4 w-4 text-blue-500 flex-shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="font-semibold text-blue-800 text-sm">Testing Mode — No payment required</p>
+            <p className="text-xs text-blue-600 mt-0.5">
+              Clicking any upgrade button instantly activates that plan. Payments will be enabled when the system goes live.
             </p>
           </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {(["trial", "starter", "professional", "enterprise"] as const).map((p) => (
-            <button
-              key={p}
-              disabled={plan === p || loadingPlan === p}
-              onClick={() =>
-                p === "enterprise"
-                  ? setShowEnterprise(true)
-                  : p === "trial"
-                  ? handleResetToTrial()
-                  : handleUpgrade(p)
-              }
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
-                plan === p
-                  ? "bg-orange-500 text-white border-orange-500"
-                  : "bg-white text-slate-700 border-slate-300 hover:border-orange-400 hover:text-orange-600"
-              }`}
-            >
-              {loadingPlan === p
-                ? t("billing.switching")
-                : plan === p
-                ? `✓ ${PLAN_LABELS[p]}`
-                : t("billing.switchTo", { name: PLAN_LABELS[p] })}
-            </button>
-          ))}
+          <button
+            onClick={handleResetToTrial}
+            disabled={plan === "trial" || loadingPlan === "trial"}
+            className="text-xs text-blue-500 hover:text-blue-700 font-medium underline underline-offset-2 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+          >
+            {loadingPlan === "trial" ? "Resetting…" : "Reset to Trial"}
+          </button>
         </div>
       </div>
 

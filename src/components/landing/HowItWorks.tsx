@@ -10,14 +10,14 @@ function AttendanceIllustration() {
     <div className="bg-white rounded-xl border border-slate-100 p-3 shadow-sm mt-3">
       <p className="text-[9px] text-slate-400 mb-2 font-medium">Manual Attendance Sheet</p>
       <div className="space-y-1.5">
-        {["Ahmed — Site A — ?", "Ali — Site B — Late?", "Sara — Site C — Absent?"].map((row) => (
+        {["Employee X — Site A — ?", "Employee Y — Site B — Late?", "Employee Z — Site C — Absent?"].map((row) => (
           <div key={row} className="flex items-center gap-2">
             <div className="flex-1 h-5 bg-slate-100 rounded text-[8px] text-slate-400 flex items-center px-2">{row}</div>
             <AlertCircle className="h-3 w-3 text-red-400 flex-shrink-0" />
           </div>
         ))}
       </div>
-      <p className="text-[8px] text-red-500 mt-2 font-semibold">⚠ No GPS verification — errors possible</p>
+      <p className="text-[8px] text-red-500 mt-2 font-semibold">⚠ No location proof — attendance unverified</p>
     </div>
   );
 }
@@ -130,12 +130,13 @@ export function HowItWorks() {
           </p>
         </div>
 
-        {/* Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {PAIN_POINTS.map(({ number, icon: Icon, titleKey, descKey, timeKey, illustration, accentColor, accentLight }, idx) => (
+        {/* Cards — horizontal scroll on mobile, grid on md+ */}
+        <div className="-mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 overflow-x-auto pb-3 md:overflow-visible md:pb-0">
+        <div className="flex gap-6 md:grid md:grid-cols-3 w-max md:w-auto">
+          {PAIN_POINTS.map(({ number, icon: Icon, titleKey, descKey, timeKey, illustration, accentColor, accentLight }) => (
             <article
               key={number}
-              className="bg-white border border-slate-200 rounded-2xl p-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 group"
+              className="bg-white border border-slate-200 rounded-2xl p-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 group flex-shrink-0 w-[300px] md:w-auto"
             >
               {/* Icon + number */}
               <div className="flex items-start justify-between mb-4">
@@ -157,6 +158,7 @@ export function HowItWorks() {
               {illustration}
             </article>
           ))}
+        </div>
         </div>
 
         {/* CTA */}

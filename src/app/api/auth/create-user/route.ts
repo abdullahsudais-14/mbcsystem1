@@ -31,16 +31,27 @@ export async function POST(request: Request) {
     // Use a real email if provided; otherwise derive one from phone so auth works
     const authEmail = email?.trim() || `${phone.replace(/\D/g, "")}@buildcore.internal`;
 
-    // Check if a profile with this phone already exists in this tenant
-    const { data: existing } = await supabase
+    // Check for existing phone in this tenant
+    const { data: existingByPhone } = await supabase
       .from("profiles")
       .select("id")
       .eq("phone", phone)
       .eq("tenant_id", tenantId)
       .maybeSingle();
 
-    if (existing) {
+    if (existingByPhone) {
       return NextResponse.json({ error: "A user with this phone number already exists in your company." }, { status: 409 });
+    }
+
+    // Check for existing email across all tenants (auth.users has a global unique constraint on email)
+    const { data: existingByEmail } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("email", authEmail)
+      .maybeSingle();
+
+    if (existingByEmail) {
+      return NextResponse.json({ error: "An account with this email address already exists. Each email can only be registered once." }, { status: 409 });
     }
 
     // Create Supabase Auth user (email_confirm bypassed — admin-created accounts are pre-confirmed)
@@ -54,7 +65,15 @@ export async function POST(request: Request) {
     });
 
     if (authError || !authData.user) {
-      return NextResponse.json({ error: authError?.message || "Failed to create auth user" }, { status: 400 });
+      // Surface duplicate-email constraint as a user-friendly message
+      const msg = authError?.message ?? "";
+      if (msg.includes("duplicate") || msg.includes("already exists") || msg.includes("unique constraint")) {
+        return NextResponse.json(
+          { error: "An account with this email or phone already exists. Use a different contact or reset the existing account's password." },
+          { status: 409 }
+        );
+      }
+      return NextResponse.json({ error: msg || "Failed to create auth user" }, { status: 400 });
     }
 
     const userId = authData.user.id;

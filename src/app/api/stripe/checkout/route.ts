@@ -3,8 +3,14 @@ import { getStripe, PLANS } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
 import type { SubscriptionPlan } from "@/types";
 
-/** True only when real Stripe keys + price IDs are all present */
+/**
+ * Payments are only active when PAYMENTS_ENABLED=true AND all Stripe keys are present.
+ * Default is false — upgrades apply instantly without payment (test/demo mode).
+ */
+const PAYMENTS_ENABLED = process.env.PAYMENTS_ENABLED === "true";
+
 const STRIPE_READY =
+  PAYMENTS_ENABLED &&
   !!process.env.STRIPE_SECRET_KEY &&
   !process.env.STRIPE_SECRET_KEY.includes("your-stripe") &&
   !!process.env.STRIPE_PRICE_STARTER_MONTHLY &&
