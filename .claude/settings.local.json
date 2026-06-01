@@ -22,7 +22,9 @@
       "PowerShell(Get-Command node -ErrorAction SilentlyContinue | Select-Object Source; Get-Command npm -ErrorAction SilentlyContinue | Select-Object Source; $env:PATH -split ';' | Where-Object {$_ -match \"node|npm\"})",
       "PowerShell(Get-ChildItem \"C:\\\\\", \"$env:ProgramFiles\", \"$env:LOCALAPPDATA\" -Filter \"node.exe\" -Recurse -ErrorAction SilentlyContinue -Depth 5 | Select-Object -First 5 FullName)",
       "PowerShell(cmd /c \"where node\" 2>&1)",
-      "PowerShell(cmd /c \"where npm\" 2>&1)"
+      "PowerShell(cmd /c \"where npm\" 2>&1)",
+      "Bash(git commit -m ' *)",
+      "Bash(git config *)"
     ]
   }
 }
