@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Plus, Search, FolderOpen } from "lucide-react";
+import { useEffect, useState, useCallback } from "react";
+import { Plus, Search, FolderOpen, Pencil } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
+import { useRealtime } from "@/hooks/useRealtime";
 import { formatCurrency, formatDate, getStatusColor } from "@/lib/utils";
 import { ProjectForm } from "./ProjectForm";
 import type { Project } from "@/types";
@@ -22,13 +22,14 @@ interface ProjectRecord extends Project {
 export function ProjectList() {
   const supabase = useSupabase();
   const { tenantId, isAdmin, isSupervisor } = useAuth();
-  const [projects, setProjects] = useState<ProjectRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [projects, setProjects]         = useState<ProjectRecord[]>([]);
+  const [loading, setLoading]           = useState(true);
+  const [search, setSearch]             = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm]         = useState(false);
+  const [editingProject, setEditingProject] = useState<ProjectRecord | null>(null);
 
-  const fetchProjects = async () => {
+  const fetchProjects = useCallback(async () => {
     if (!tenantId) return;
     setLoading(true);
     let query = supabase
@@ -43,9 +44,14 @@ export function ProjectList() {
     const { data } = await query;
     setProjects((data || []) as unknown as ProjectRecord[]);
     setLoading(false);
-  };
+  }, [tenantId, search, statusFilter, supabase]);
 
-  useEffect(() => { fetchProjects(); }, [tenantId, search, statusFilter]);
+  useEffect(() => { fetchProjects(); }, [fetchProjects]);
+
+  // Auto-refresh list on any realtime change
+  useRealtime("projects", tenantId, fetchProjects, fetchProjects, fetchProjects);
+
+  const closeForm = () => { setShowForm(false); setEditingProject(null); };
 
   return (
     <div className="space-y-4">
@@ -89,54 +95,67 @@ export function ProjectList() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
           {projects.map((project) => (
-            <Link href={`/projects/${project.id}`} key={project.id}>
-              <Card className="hover:shadow-md transition-shadow cursor-pointer">
-                <CardContent className="p-5">
-                  <div className="flex items-start justify-between mb-3">
-                    <div>
-                      <h3 className="font-semibold text-slate-900">{project.name}</h3>
-                      <p className="text-xs text-slate-400">{project.clients?.name || "Internal"}</p>
-                    </div>
+            <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between mb-3">
+                  <Link href={`/projects/${project.id}`} className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-slate-900 hover:text-orange-600 transition-colors">{project.name}</h3>
+                    <p className="text-xs text-slate-400">{project.clients?.name || "Internal"}</p>
+                  </Link>
+                  <div className="flex items-center gap-1.5 ml-2 shrink-0">
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(project.status)}`}>
                       {project.status.replace("_", " ")}
                     </span>
+                    {(isAdmin() || isSupervisor()) && (
+                      <button
+                        onClick={() => setEditingProject(project)}
+                        className="p-1 rounded-md text-slate-400 hover:text-orange-500 hover:bg-orange-50 transition-colors"
+                        title="Edit project"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
+                </div>
 
-                  <div className="space-y-2 mb-3">
-                    <div className="flex justify-between text-xs text-slate-500">
-                      <span>Progress</span>
-                      <span>{project.progress_percentage}%</span>
-                    </div>
-                    <Progress value={project.progress_percentage} className="h-1.5" />
+                <div className="space-y-2 mb-3">
+                  <div className="flex justify-between text-xs text-slate-500">
+                    <span>Progress</span>
+                    <span>{project.progress_percentage}%</span>
                   </div>
+                  <Progress value={project.progress_percentage} className="h-1.5" />
+                </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <p className="text-slate-400">Contract Value</p>
-                      <p className="font-semibold">{formatCurrency(project.contract_value)}</p>
-                    </div>
-                    <div>
-                      <p className="text-slate-400">Budget</p>
-                      <p className="font-semibold">{formatCurrency(project.budget)}</p>
-                    </div>
-                    <div>
-                      <p className="text-slate-400">Start Date</p>
-                      <p className="font-medium">{formatDate(project.start_date)}</p>
-                    </div>
-                    <div>
-                      <p className="text-slate-400">End Date</p>
-                      <p className="font-medium">{formatDate(project.end_date)}</p>
-                    </div>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <p className="text-slate-400">Contract Value</p>
+                    <p className="font-semibold">{formatCurrency(project.contract_value)}</p>
                   </div>
-                </CardContent>
-              </Card>
-            </Link>
+                  <div>
+                    <p className="text-slate-400">Budget</p>
+                    <p className="font-semibold">{formatCurrency(project.budget)}</p>
+                  </div>
+                  <div>
+                    <p className="text-slate-400">Start Date</p>
+                    <p className="font-medium">{formatDate(project.start_date)}</p>
+                  </div>
+                  <div>
+                    <p className="text-slate-400">End Date</p>
+                    <p className="font-medium">{formatDate(project.end_date)}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
 
-      {showForm && (
-        <ProjectForm onClose={() => setShowForm(false)} onSuccess={() => { setShowForm(false); fetchProjects(); }} />
+      {(showForm || editingProject) && (
+        <ProjectForm
+          project={editingProject}
+          onClose={closeForm}
+          onSuccess={() => { closeForm(); fetchProjects(); }}
+        />
       )}
     </div>
   );

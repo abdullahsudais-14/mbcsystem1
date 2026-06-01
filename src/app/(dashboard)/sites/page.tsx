@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Plus, MapPin, Lock } from "lucide-react";
+import { useEffect, useState, useCallback } from "react";
+import { Plus, MapPin, Lock, Pencil } from "lucide-react";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { siteSchema, type SiteInput } from "@/lib/validations";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlan } from "@/hooks/usePlan";
+import { useRealtime } from "@/hooks/useRealtime";
 import { PlanGate } from "@/components/plan/PlanGate";
 import { formatDate, getStatusColor } from "@/lib/utils";
 import { toast } from "sonner";
@@ -25,30 +26,67 @@ export default function SitesPage() {
   const { tenantId, isAdmin } = useAuth();
   const { canAddSite, maxSites } = usePlan();
   const { t } = useLanguage();
-  const [sites, setSites] = useState<Site[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
 
-  const { register, handleSubmit, setValue, reset, formState: { errors } } = useForm<SiteInput>({
+  const [sites, setSites]             = useState<Site[]>([]);
+  const [loading, setLoading]         = useState(true);
+  const [showForm, setShowForm]       = useState(false);
+  const [editingSite, setEditingSite] = useState<Site | null>(null);
+
+  const { register, handleSubmit, setValue, reset, watch, formState: { errors } } = useForm<SiteInput>({
     resolver: zodResolver(siteSchema) as unknown as Resolver<SiteInput>,
     defaultValues: { status: "active", radius_meters: 100 },
   });
 
-  const fetchSites = async () => {
+  const fetchSites = useCallback(async () => {
     if (!tenantId) return;
     const { data } = await supabase.from("sites").select("*").eq("tenant_id", tenantId).order("name");
     setSites((data || []) as Site[]);
     setLoading(false);
-  };
+  }, [tenantId, supabase]);
 
-  useEffect(() => { fetchSites(); }, [tenantId]);
+  useEffect(() => { fetchSites(); }, [fetchSites]);
+
+  // Auto-refresh list on realtime changes
+  useRealtime("sites", tenantId, fetchSites, fetchSites, fetchSites);
+
+  // Pre-fill form when editing an existing site
+  useEffect(() => {
+    if (editingSite) {
+      reset({
+        name:          editingSite.name,
+        location:      editingSite.location ?? "",
+        latitude:      editingSite.latitude ?? undefined,
+        longitude:     editingSite.longitude ?? undefined,
+        radius_meters: editingSite.radius_meters,
+        status:        editingSite.status as SiteInput["status"],
+        start_date:    editingSite.start_date ?? "",
+        end_date:      editingSite.end_date ?? "",
+      });
+    } else {
+      reset({ status: "active", radius_meters: 100 });
+    }
+  }, [editingSite, reset]);
+
+  const isEditing = !!editingSite;
+  const currentStatus = watch("status");
 
   const onSubmit = async (data: SiteInput) => {
     if (!tenantId) return;
-    const { error } = await supabase.from("sites").insert({ ...data, tenant_id: tenantId });
-    if (error) toast.error(t("errors.saveFailed") + ": " + error.message);
-    else { toast.success(t("sites.add") + "!"); setShowForm(false); reset(); fetchSites(); }
+    if (isEditing) {
+      const { error } = await supabase.from("sites").update({ ...data }).eq("id", editingSite.id).eq("tenant_id", tenantId);
+      if (error) toast.error(t("errors.saveFailed") + ": " + error.message);
+      else { toast.success(t("sites.updated") || "Site updated!"); closeForm(); fetchSites(); }
+    } else {
+      const { error } = await supabase.from("sites").insert({ ...data, tenant_id: tenantId });
+      if (error) toast.error(t("errors.saveFailed") + ": " + error.message);
+      else { toast.success(t("sites.add") + "!"); closeForm(); fetchSites(); }
+    }
   };
+
+  const closeForm = () => { setShowForm(false); setEditingSite(null); };
+
+  const openEdit = (site: Site) => { setEditingSite(site); setShowForm(true); };
+  const openAdd  = () => { setEditingSite(null); setShowForm(true); };
 
   return (
     <PlanGate requiredPlan="starter" feature="Sites">
@@ -67,7 +105,7 @@ export default function SitesPage() {
         </div>
         {isAdmin() && (
           canAddSite(sites.length) ? (
-            <Button onClick={() => setShowForm(true)} className="gap-2">
+            <Button onClick={openAdd} className="gap-2">
               <Plus className="h-4 w-4" />
               {t("sites.add")}
             </Button>
@@ -77,10 +115,7 @@ export default function SitesPage() {
               className="gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
               onClick={() =>
                 toast.error(t("sites.siteLimitError", { max: String(maxSites) }), {
-                  action: {
-                    label: t("plan.upgrade"),
-                    onClick: () => (window.location.href = "/settings?tab=billing"),
-                  },
+                  action: { label: t("plan.upgrade"), onClick: () => (window.location.href = "/settings?tab=billing") },
                 })
               }
             >
@@ -101,16 +136,27 @@ export default function SitesPage() {
             <Card key={site.id} className="hover:shadow-md transition-shadow">
               <CardContent className="p-5">
                 <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-orange-500 mt-0.5" />
-                    <div>
-                      <h3 className="font-semibold text-sm">{site.name}</h3>
-                      <p className="text-xs text-slate-400">{site.location || t("sites.noLocation")}</p>
+                  <div className="flex items-start gap-2 flex-1 min-w-0">
+                    <MapPin className="h-4 w-4 text-orange-500 mt-0.5 shrink-0" />
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-sm truncate">{site.name}</h3>
+                      <p className="text-xs text-slate-400 truncate">{site.location || t("sites.noLocation")}</p>
                     </div>
                   </div>
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(site.status)}`}>
-                    {site.status.replace("_", " ")}
-                  </span>
+                  <div className="flex items-center gap-1.5 ml-2 shrink-0">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(site.status)}`}>
+                      {site.status.replace("_", " ")}
+                    </span>
+                    {isAdmin() && (
+                      <button
+                        onClick={() => openEdit(site)}
+                        className="p-1 rounded-md text-slate-400 hover:text-orange-500 hover:bg-orange-50 transition-colors"
+                        title="Edit site"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
@@ -135,9 +181,11 @@ export default function SitesPage() {
       )}
 
       {showForm && (
-        <Dialog open onOpenChange={() => setShowForm(false)}>
+        <Dialog open onOpenChange={closeForm}>
           <DialogContent>
-            <DialogHeader><DialogTitle>{t("sites.addTitle")}</DialogTitle></DialogHeader>
+            <DialogHeader>
+              <DialogTitle>{isEditing ? t("sites.editTitle") || "Edit Site" : t("sites.addTitle")}</DialogTitle>
+            </DialogHeader>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2 space-y-1">
@@ -151,11 +199,11 @@ export default function SitesPage() {
                 </div>
                 <div className="space-y-1">
                   <Label>{t("sites.latitude")}</Label>
-                  <Input {...register("latitude")} type="number" step="0.000001" placeholder="24.8607" />
+                  <Input {...register("latitude")} type="number" step="0.000001" placeholder="11.5886" />
                 </div>
                 <div className="space-y-1">
                   <Label>{t("sites.longitude")}</Label>
-                  <Input {...register("longitude")} type="number" step="0.000001" placeholder="67.0011" />
+                  <Input {...register("longitude")} type="number" step="0.000001" placeholder="43.1450" />
                 </div>
                 <div className="space-y-1">
                   <Label>{t("sites.gpsRadiusM")}</Label>
@@ -163,7 +211,10 @@ export default function SitesPage() {
                 </div>
                 <div className="space-y-1">
                   <Label>{t("common.status")}</Label>
-                  <Select onValueChange={(v) => setValue("status", v as SiteInput["status"])} defaultValue="active">
+                  <Select
+                    value={currentStatus}
+                    onValueChange={(v) => setValue("status", v as SiteInput["status"])}
+                  >
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="active">{t("common.active")}</SelectItem>
@@ -182,8 +233,8 @@ export default function SitesPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setShowForm(false)}>{t("common.cancel")}</Button>
-                <Button type="submit">{t("sites.add")}</Button>
+                <Button type="button" variant="outline" onClick={closeForm}>{t("common.cancel")}</Button>
+                <Button type="submit">{isEditing ? t("common.save") || "Save Changes" : t("sites.add")}</Button>
               </DialogFooter>
             </form>
           </DialogContent>

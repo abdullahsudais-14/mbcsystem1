@@ -44,6 +44,23 @@ export function usePlan() {
     }
   }, [profile, fetchTenant]);
 
+  // Realtime: auto-refresh whenever the tenant row changes (plan upgrade, status change, etc.)
+  useEffect(() => {
+    const tenantId = profile?.tenant_id;
+    if (!tenantId) return;
+
+    const channel = supabase
+      .channel(`tenant-plan:${tenantId}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "tenants", filter: `id=eq.${tenantId}` },
+        () => fetchTenant(tenantId)
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [supabase, profile?.tenant_id, fetchTenant]);
+
   const plan: SubscriptionPlan = (tenant?.subscription_plan as SubscriptionPlan) ?? "trial";
   const planInfo = PLANS[plan];
 
