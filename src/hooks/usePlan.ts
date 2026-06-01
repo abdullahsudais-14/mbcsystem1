@@ -52,20 +52,23 @@ export function usePlan() {
     }
   }, [profile, fetchTenant]);
 
-  // Keep a ref so the realtime handler always calls the latest fetchTenant
-  // without the subscription effect needing fetchTenant as a dependency.
+  // Stable ref so the realtime handler always calls the latest fetchTenant
+  // without being in the subscription effect's dependency array.
   const fetchTenantRef = useRef(fetchTenant);
   useEffect(() => { fetchTenantRef.current = fetchTenant; }, [fetchTenant]);
 
-  // Realtime: auto-refresh whenever the tenant row changes (plan upgrade, status change, etc.)
-  // Depends only on tenantId — NOT on fetchTenant — so the channel is never
-  // re-subscribed mid-session, which caused "cannot add callbacks after subscribe()".
+  // Unique channel id per hook instance — multiple components (DashboardLayout,
+  // Sidebar, PlanGate) all call usePlan(). Supabase caches channels by name, so
+  // sharing a name caused "cannot add callbacks after subscribe()" when the second
+  // instance tried to call .on() on an already-subscribed channel object.
+  const channelId = useRef(`tenant-plan:${Math.random().toString(36).slice(2)}`);
+
   useEffect(() => {
     const tenantId = profile?.tenant_id;
     if (!tenantId) return;
 
     const channel = supabase
-      .channel(`tenant-plan:${tenantId}`)
+      .channel(channelId.current)
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "tenants", filter: `id=eq.${tenantId}` },
@@ -74,7 +77,7 @@ export function usePlan() {
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [supabase, profile?.tenant_id]); // fetchTenant intentionally excluded — use ref above
+  }, [supabase, profile?.tenant_id]);
 
   const plan: SubscriptionPlan = (tenant?.subscription_plan as SubscriptionPlan) ?? "trial";
   const planInfo = PLANS[plan];
