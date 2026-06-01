@@ -16,6 +16,15 @@ export const portalLoginSchema = z.object({
 });
 export type PortalLoginInput = z.infer<typeof portalLoginSchema>;
 
+export const otpEmailSchema = z.object({
+  email: z.string().email("Enter a valid email address"),
+});
+export const otpCodeSchema = z.object({
+  otp: z.string().length(6, "Must be exactly 6 digits"),
+});
+export type OtpEmailInput = z.infer<typeof otpEmailSchema>;
+export type OtpCodeInput  = z.infer<typeof otpCodeSchema>;
+
 export const registerSchema = z.object({
   companyName: z.string().min(2, "Company name must be at least 2 characters"),
   fullName: z.string().min(2, "Full name must be at least 2 characters"),
