@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useAuth } from "./useAuth";
 import { useSupabase } from "./useSupabase";
 import { PLANS } from "@/lib/stripe";
@@ -52,7 +52,14 @@ export function usePlan() {
     }
   }, [profile, fetchTenant]);
 
+  // Keep a ref so the realtime handler always calls the latest fetchTenant
+  // without the subscription effect needing fetchTenant as a dependency.
+  const fetchTenantRef = useRef(fetchTenant);
+  useEffect(() => { fetchTenantRef.current = fetchTenant; }, [fetchTenant]);
+
   // Realtime: auto-refresh whenever the tenant row changes (plan upgrade, status change, etc.)
+  // Depends only on tenantId — NOT on fetchTenant — so the channel is never
+  // re-subscribed mid-session, which caused "cannot add callbacks after subscribe()".
   useEffect(() => {
     const tenantId = profile?.tenant_id;
     if (!tenantId) return;
@@ -62,12 +69,12 @@ export function usePlan() {
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "tenants", filter: `id=eq.${tenantId}` },
-        () => fetchTenant(tenantId, true) // bust cache on realtime update
+        () => fetchTenantRef.current(tenantId, true)
       )
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [supabase, profile?.tenant_id, fetchTenant]);
+  }, [supabase, profile?.tenant_id]); // fetchTenant intentionally excluded — use ref above
 
   const plan: SubscriptionPlan = (tenant?.subscription_plan as SubscriptionPlan) ?? "trial";
   const planInfo = PLANS[plan];
