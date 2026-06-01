@@ -17,7 +17,12 @@
       "mcp__claude_ai_Vercel__get_deployment_build_logs",
       "PowerShell(ssh -T git@github.com 2>&1)",
       "PowerShell(cd \"f:\\\\Decodes\\\\monarking 2\\\\Monarkeing-System\"; npx tsc --noEmit --skipLibCheck 2>&1 | Where-Object { $_ -notmatch \"\\\\.next\" } | Select-Object -First 30)",
-      "PowerShell(cd \"f:\\\\Decodes\\\\monarking 2\\\\Monarkeing-System\"; npx tsc --noEmit --skipLibCheck 2>&1 | Where-Object { $_ -notmatch \"\\\\.next\" -and $_.Trim\\(\\) -ne \"\" })"
+      "PowerShell(cd \"f:\\\\Decodes\\\\monarking 2\\\\Monarkeing-System\"; npx tsc --noEmit --skipLibCheck 2>&1 | Where-Object { $_ -notmatch \"\\\\.next\" -and $_.Trim\\(\\) -ne \"\" })",
+      "Bash(npm --version)",
+      "PowerShell(Get-Command node -ErrorAction SilentlyContinue | Select-Object Source; Get-Command npm -ErrorAction SilentlyContinue | Select-Object Source; $env:PATH -split ';' | Where-Object {$_ -match \"node|npm\"})",
+      "PowerShell(Get-ChildItem \"C:\\\\\", \"$env:ProgramFiles\", \"$env:LOCALAPPDATA\" -Filter \"node.exe\" -Recurse -ErrorAction SilentlyContinue -Depth 5 | Select-Object -First 5 FullName)",
+      "PowerShell(cmd /c \"where node\" 2>&1)",
+      "PowerShell(cmd /c \"where npm\" 2>&1)"
     ]
   }
 }
