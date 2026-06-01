@@ -21,6 +21,12 @@ function getAdminClient() {
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
+function getAnonClient() {
+  const url  = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const key  = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+}
+
 export async function POST(request: Request) {
   try {
     const authHeader = request.headers.get("authorization") ?? "";
@@ -44,13 +50,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const supabase = getAdminClient();
-
-    // Verify the bearer token belongs to userId
-    const { data: { user }, error: userErr } = await supabase.auth.admin.getUserById(userId);
-    if (userErr || !user) {
-      return NextResponse.json({ error: "Invalid session" }, { status: 401 });
+    // Verify the bearer token is genuine and belongs to the claimed userId
+    const anonClient = getAnonClient();
+    const { data: { user: tokenUser }, error: tokenErr } = await anonClient.auth.getUser(bearerToken);
+    if (tokenErr || !tokenUser || tokenUser.id !== userId) {
+      return NextResponse.json({ error: "Invalid or mismatched session token" }, { status: 401 });
     }
+
+    const supabase = getAdminClient();
 
     // Verify employee still belongs to tenant and is active
     const { data: emp, error: empErr } = await supabase

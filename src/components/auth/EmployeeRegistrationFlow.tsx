@@ -33,23 +33,20 @@ interface InvitePayload {
 
 function decodeToken(raw: string): InvitePayload | null {
   try {
-    const json = Buffer.from(raw, "base64url").toString("utf-8");
-    return JSON.parse(json) as InvitePayload;
+    // Normalize base64url → standard base64, then decode (no Node.js Buffer needed)
+    const b64 = raw
+      .replace(/-/g, "+")
+      .replace(/_/g, "/")
+      .padEnd(raw.length + ((4 - (raw.length % 4)) % 4), "=");
+    return JSON.parse(atob(b64)) as InvitePayload;
   } catch {
-    try {
-      // fallback: standard base64
-      const json = atob(raw);
-      return JSON.parse(json) as InvitePayload;
-    } catch {
-      return null;
-    }
+    return null;
   }
 }
 
 // ── Zod schemas ───────────────────────────────────────────────────────────────
 
 const contactSchema = z.object({
-  contactType: z.enum(["email", "phone"]),
   contact: z.string().min(4, "Required"),
 });
 type ContactInput = z.infer<typeof contactSchema>;
@@ -138,7 +135,7 @@ export function EmployeeRegistrationFlow() {
   }, [resendCooldown]);
 
   // ── Step 0 forms ─────────────────────────────────────────────────
-  const contactForm = useForm<ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: { contactType: "email", contact: "" } });
+  const contactForm = useForm<ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: { contact: "" } });
   const otpForm     = useForm<OtpInput>({ resolver: zodResolver(otpSchema) });
   const pwForm      = useForm<PasswordInput>({ resolver: zodResolver(passwordSchema) });
 
@@ -147,7 +144,7 @@ export function EmployeeRegistrationFlow() {
     if (payload) {
       const pre = payload.prefill_email || payload.prefill_phone || "";
       contactForm.setValue("contact", pre);
-      contactForm.setValue("contactType", payload.prefill_phone && !payload.prefill_email ? "phone" : "email");
+      if (payload.prefill_phone && !payload.prefill_email) setContactType("phone");
     }
   }, [payload]);
 
@@ -155,10 +152,9 @@ export function EmployeeRegistrationFlow() {
   const sendOtp = async (data: ContactInput) => {
     if (!payload) return;
     setOtpSending(true);
-    setContactType(data.contactType);
     const rawContact = data.contact.trim();
 
-    if (data.contactType === "email") {
+    if (contactType === "email") {
       const { error } = await supabase.auth.signInWithOtp({
         email: rawContact,
         options: {
@@ -173,9 +169,9 @@ export function EmployeeRegistrationFlow() {
       }
       setContact(rawContact);
     } else {
-      // Phone OTP — requires Twilio to be configured in Supabase
+      // Generic E.164: use as-is if already prefixed with +, otherwise prepend +
       const digits = rawContact.replace(/\D/g, "");
-      const e164   = digits.startsWith("0") ? "+92" + digits.slice(1) : digits.startsWith("+") ? rawContact : "+" + digits;
+      const e164   = rawContact.startsWith("+") ? rawContact : "+" + digits;
       const { error } = await supabase.auth.signInWithOtp({ phone: e164 });
       if (error) {
         contactForm.setError("contact", { message: error.message + " — try email instead." });
@@ -185,7 +181,7 @@ export function EmployeeRegistrationFlow() {
       setContact(e164);
     }
 
-    toast.success("Verification code sent! Check your " + (data.contactType === "email" ? "inbox" : "SMS"));
+    toast.success("Verification code sent! Check your " + (contactType === "email" ? "inbox" : "SMS"));
     setResendCooldown(60);
     setResendCount((n) => n + 1);
     setStep(1);
@@ -260,10 +256,10 @@ export function EmployeeRegistrationFlow() {
     setSubmitting(false);
   };
 
-  const resendOtp = () => {
-    if (resendCooldown > 0) return;
-    setStep(0);
+  const resendOtp = async () => {
+    if (resendCooldown > 0 || !payload) return;
     otpForm.reset();
+    await sendOtp({ contact });
   };
 
   // ── Token Error ────────────────────────────────────────────────────
@@ -364,10 +360,10 @@ export function EmployeeRegistrationFlow() {
                   <button
                     key={t}
                     type="button"
-                    onClick={() => { contactForm.setValue("contactType", t); setContactType(t); }}
+                    onClick={() => setContactType(t)}
                     className={cn(
                       "flex items-center gap-2 p-3 rounded-xl border text-sm font-medium transition-all",
-                      contactForm.watch("contactType") === t
+                      contactType === t
                         ? "border-orange-400 bg-orange-50 text-orange-700"
                         : "border-slate-200 text-slate-500 hover:border-slate-300"
                     )}
@@ -381,18 +377,18 @@ export function EmployeeRegistrationFlow() {
 
             <div className="space-y-1.5">
               <Label htmlFor="contact">
-                {contactForm.watch("contactType") === "email" ? "Email Address" : "Phone Number"}
+                {contactType === "email" ? "Email Address" : "Phone Number"}
               </Label>
               <Input
                 id="contact"
-                type={contactForm.watch("contactType") === "email" ? "email" : "tel"}
+                type={contactType === "email" ? "email" : "tel"}
                 placeholder={
-                  contactForm.watch("contactType") === "email"
+                  contactType === "email"
                     ? "you@email.com"
                     : "+92 300 0000000"
                 }
                 leftIcon={
-                  contactForm.watch("contactType") === "email"
+                  contactType === "email"
                     ? <Mail className="h-4 w-4" />
                     : <Phone className="h-4 w-4" />
                 }
@@ -409,7 +405,7 @@ export function EmployeeRegistrationFlow() {
             <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-700">
               <p className="font-semibold mb-0.5">How it works</p>
               <p>We&apos;ll send a 6-digit verification code to confirm your identity before creating your account.</p>
-              {contactForm.watch("contactType") === "phone" && (
+              {contactType === "phone" && (
                 <p className="mt-1 text-amber-700 font-medium">
                   ⚠ Phone OTP requires SMS gateway configuration. Use email if you don&apos;t receive an SMS.
                 </p>
