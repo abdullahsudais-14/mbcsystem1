@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { queryCache } from "@/lib/query-cache";
 import type { Profile } from "@/types";
 
 interface AuthState {
@@ -45,12 +46,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => { mountedRef.current = false; };
   }, []);
 
-  const fetchProfile = useCallback(async (userId: string): Promise<Profile | null> => {
+  const fetchProfile = useCallback(async (userId: string, bustCache = false): Promise<Profile | null> => {
+    const cacheKey = `profile:${userId}`;
+    if (bustCache) queryCache.invalidate(cacheKey);
+
+    const cached = queryCache.get<Profile>(cacheKey);
+    if (cached) return cached;
+
     const { data } = await supabase
       .from("profiles")
-      .select("*")
+      .select("id, email, full_name, role, tenant_id, is_active, avatar_url, phone, employee_id, last_login_at, updated_at, created_at")
       .eq("id", userId)
       .single();
+    if (data) queryCache.set(cacheKey, data as Profile, 120_000); // 2 min TTL
     return data as Profile | null;
   }, [supabase]);
 
@@ -62,13 +70,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!mountedRef.current) return;
 
         if (event === "SIGNED_OUT" || !session?.user) {
+          queryCache.clear(); // wipe cached data on sign-out
           setState({ user: null, profile: null, loading: false, error: null });
           if (event === "SIGNED_OUT") router.push("/login");
           return;
         }
 
-        // INITIAL_SESSION, SIGNED_IN, TOKEN_REFRESHED, USER_UPDATED
-        const profile = await fetchProfile(session.user.id);
+        // INITIAL_SESSION: use cache; SIGNED_IN/USER_UPDATED: bust cache
+        const bustCache = event === "SIGNED_IN" || event === "USER_UPDATED";
+        const profile = await fetchProfile(session.user.id, bustCache);
         if (mountedRef.current) {
           setState({ user: session.user, profile, loading: false, error: null });
         }

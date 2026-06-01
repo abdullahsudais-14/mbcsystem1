@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "./useAuth";
 import { useSupabase } from "./useSupabase";
 import { PLANS } from "@/lib/stripe";
+import { queryCache } from "@/lib/query-cache";
 import {
   PLAN_FEATURES,
   PLAN_ORDER,
@@ -24,12 +25,19 @@ export function usePlan() {
   const [loading, setLoading] = useState(true);
 
   const fetchTenant = useCallback(
-    async (tenantId: string) => {
+    async (tenantId: string, bustCache = false) => {
+      const cacheKey = `tenant:${tenantId}`;
+      if (bustCache) queryCache.invalidate(cacheKey);
+
+      const cached = queryCache.get<Tenant>(cacheKey);
+      if (cached) { setTenant(cached); setLoading(false); return; }
+
       const { data } = await supabase
         .from("tenants")
         .select("*")
         .eq("id", tenantId)
         .single();
+      if (data) queryCache.set(cacheKey, data, 60_000); // 60s TTL
       setTenant(data as Tenant | null);
       setLoading(false);
     },
@@ -54,7 +62,7 @@ export function usePlan() {
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "tenants", filter: `id=eq.${tenantId}` },
-        () => fetchTenant(tenantId)
+        () => fetchTenant(tenantId, true) // bust cache on realtime update
       )
       .subscribe();
 
