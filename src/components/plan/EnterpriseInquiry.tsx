@@ -121,7 +121,7 @@ export function EnterpriseInquiry({ open, onClose }: EnterpriseInquiryProps) {
                     required
                     value={form.phone}
                     onChange={set("phone")}
-                    placeholder="+92 300 1234567"
+                    placeholder="+253 77 12 34 56"
                   />
                 </Field>
               </div>

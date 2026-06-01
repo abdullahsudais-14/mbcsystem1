@@ -385,7 +385,7 @@ export function EmployeeRegistrationFlow() {
                 placeholder={
                   contactType === "email"
                     ? "you@email.com"
-                    : "+92 300 0000000"
+                    : "+253 77 00 00 00"
                 }
                 leftIcon={
                   contactType === "email"

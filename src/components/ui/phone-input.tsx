@@ -5,32 +5,32 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const COUNTRIES = [
-  { code: "PK", dial: "+92", flag: "🇵🇰", name: "Pakistan" },
-  { code: "US", dial: "+1", flag: "🇺🇸", name: "United States" },
-  { code: "GB", dial: "+44", flag: "🇬🇧", name: "United Kingdom" },
+  { code: "DJ", dial: "+253", flag: "🇩🇯", name: "Djibouti" },
+  { code: "ET", dial: "+251", flag: "🇪🇹", name: "Ethiopia" },
+  { code: "SO", dial: "+252", flag: "🇸🇴", name: "Somalia" },
+  { code: "ER", dial: "+291", flag: "🇪🇷", name: "Eritrea" },
+  { code: "YE", dial: "+967", flag: "🇾🇪", name: "Yemen" },
   { code: "AE", dial: "+971", flag: "🇦🇪", name: "UAE" },
   { code: "SA", dial: "+966", flag: "🇸🇦", name: "Saudi Arabia" },
+  { code: "EG", dial: "+20", flag: "🇪🇬", name: "Egypt" },
   { code: "QA", dial: "+974", flag: "🇶🇦", name: "Qatar" },
   { code: "KW", dial: "+965", flag: "🇰🇼", name: "Kuwait" },
   { code: "BH", dial: "+973", flag: "🇧🇭", name: "Bahrain" },
   { code: "OM", dial: "+968", flag: "🇴🇲", name: "Oman" },
-  { code: "IN", dial: "+91", flag: "🇮🇳", name: "India" },
-  { code: "BD", dial: "+880", flag: "🇧🇩", name: "Bangladesh" },
-  { code: "AF", dial: "+93", flag: "🇦🇫", name: "Afghanistan" },
-  { code: "EG", dial: "+20", flag: "🇪🇬", name: "Egypt" },
-  { code: "TR", dial: "+90", flag: "🇹🇷", name: "Turkey" },
-  { code: "MY", dial: "+60", flag: "🇲🇾", name: "Malaysia" },
-  { code: "CA", dial: "+1", flag: "🇨🇦", name: "Canada" },
-  { code: "AU", dial: "+61", flag: "🇦🇺", name: "Australia" },
-  { code: "DE", dial: "+49", flag: "🇩🇪", name: "Germany" },
+  { code: "US", dial: "+1", flag: "🇺🇸", name: "United States" },
+  { code: "GB", dial: "+44", flag: "🇬🇧", name: "United Kingdom" },
   { code: "FR", dial: "+33", flag: "🇫🇷", name: "France" },
+  { code: "DE", dial: "+49", flag: "🇩🇪", name: "Germany" },
+  { code: "IN", dial: "+91", flag: "🇮🇳", name: "India" },
+  { code: "PK", dial: "+92", flag: "🇵🇰", name: "Pakistan" },
   { code: "CN", dial: "+86", flag: "🇨🇳", name: "China" },
+  { code: "AU", dial: "+61", flag: "🇦🇺", name: "Australia" },
 ] as const;
 
 type CountryCode = (typeof COUNTRIES)[number]["code"];
 
 function parsePhoneValue(val?: string): { countryCode: CountryCode; number: string } {
-  if (!val) return { countryCode: "PK", number: "" };
+  if (!val) return { countryCode: "DJ", number: "" };
   // Sort longest dial code first to avoid "+1" matching "+91"
   const sorted = [...COUNTRIES].sort((a, b) => b.dial.length - a.dial.length);
   for (const c of sorted) {
@@ -38,7 +38,7 @@ function parsePhoneValue(val?: string): { countryCode: CountryCode; number: stri
       return { countryCode: c.code as CountryCode, number: val.slice(c.dial.length) };
     }
   }
-  return { countryCode: "PK", number: val };
+  return { countryCode: "DJ", number: val };
 }
 
 interface PhoneInputProps {
@@ -110,7 +110,7 @@ export function PhoneInput({ value, onChange, className, disabled }: PhoneInputP
         value={number}
         onChange={handleNumberChange}
         disabled={disabled}
-        placeholder="300 1234567"
+        placeholder="77 12 34 56"
         className="flex-1 min-w-0 bg-transparent px-3 focus:outline-none placeholder:text-slate-400 disabled:cursor-not-allowed rounded-r-md"
       />
     </div>

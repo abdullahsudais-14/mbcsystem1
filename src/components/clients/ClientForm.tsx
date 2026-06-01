@@ -93,7 +93,7 @@ export function ClientForm({ client, onClose, onSuccess }: ClientFormProps) {
             </div>
             <div className="space-y-1">
               <Label>Phone</Label>
-              <Input {...register("phone")} placeholder="+92 300 1234567" />
+              <Input {...register("phone")} placeholder="+253 77 12 34 56" />
             </div>
             <div className="space-y-1">
               <Label>Email</Label>

@@ -261,7 +261,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                 </div>
                 <div className="space-y-1">
                   <Label>{t("employees.phoneLoginHint")}</Label>
-                  <Input {...register("phone")} placeholder="03001234567" />
+                  <Input {...register("phone")} placeholder="+253 77 12 34 56" />
                   {errors.phone && <p className="text-xs text-red-500">{errors.phone.message}</p>}
                 </div>
                 <div className="space-y-1">
@@ -361,7 +361,7 @@ export function EmployeeForm({ employee, onClose, onSuccess }: EmployeeFormProps
                 </div>
                 <div className="space-y-1">
                   <Label>{t("employees.emergencyPhone")}</Label>
-                  <Input {...register("emergency_phone")} placeholder="+1234567890" />
+                  <Input {...register("emergency_phone")} placeholder="+253 77 12 34 56" />
                 </div>
               </div>
             </TabsContent>

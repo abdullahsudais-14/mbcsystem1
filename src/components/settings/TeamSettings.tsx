@@ -237,7 +237,7 @@ export function TeamSettings() {
 
             <div className="space-y-1.5">
               <Label>{t("employees.phoneLoginHint")}</Label>
-              <Input {...register("phone")} placeholder="03001234567" />
+              <Input {...register("phone")} placeholder="+253 77 12 34 56" />
               {errors.phone && <p className="text-xs text-red-500">{errors.phone.message}</p>}
             </div>
 
