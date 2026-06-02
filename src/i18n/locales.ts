@@ -3,10 +3,10 @@
  * Adding a new locale = add entry here + create messages/<locale>.json
  */
 
-export const SUPPORTED_LOCALES = ["en-US", "en-GB", "ar", "ur", "fr", "so"] as const;
+export const SUPPORTED_LOCALES = ["en-US", "ar", "fr"] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
-export const RTL_LOCALES: Locale[] = ["ar", "ur"];
+export const RTL_LOCALES: Locale[] = ["ar"];
 
 export interface LocaleMeta {
   locale: Locale;
@@ -38,15 +38,6 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     dir: "ltr",
     bcp47: "en-US",
   },
-  "en-GB": {
-    locale: "en-GB",
-    nativeName: "English (UK)",
-    englishName: "English (UK)",
-    badge: "UK",
-    badgeBg: "bg-indigo-500",
-    dir: "ltr",
-    bcp47: "en-GB",
-  },
   ar: {
     locale: "ar",
     nativeName: "العربية",
@@ -56,15 +47,6 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     dir: "rtl",
     bcp47: "ar",
   },
-  ur: {
-    locale: "ur",
-    nativeName: "اردو",
-    englishName: "Urdu",
-    badge: "UR",
-    badgeBg: "bg-green-600",
-    dir: "rtl",
-    bcp47: "ur",
-  },
   fr: {
     locale: "fr",
     nativeName: "Français",
@@ -73,15 +55,6 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     badgeBg: "bg-violet-500",
     dir: "ltr",
     bcp47: "fr",
-  },
-  so: {
-    locale: "so",
-    nativeName: "Soomaali",
-    englishName: "Somali",
-    badge: "SO",
-    badgeBg: "bg-amber-500",
-    dir: "ltr",
-    bcp47: "so",
   },
 };
 

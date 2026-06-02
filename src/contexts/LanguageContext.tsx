@@ -3,8 +3,8 @@
 /**
  * LanguageContext
  *
- * Provides multi-language support for 6 locales:
- *   en-US · en-GB · ar (RTL) · ur (RTL) · fr · so
+ * Provides multi-language support for 3 locales:
+ *   en-US · ar (RTL) · fr
  *
  * - Persists choice in localStorage key "mbc-locale"
  * - Auto-detects browser language on first visit
